@@ -1,0 +1,29 @@
+name: Verify
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Check independent reference cases
+        run: python3 -B -S -m unittest discover -q
+      - name: Recompute the offline evaluation
+        run: python3 -B -S audit.py > "$RUNNER_TEMP/evaluation.json"
+      - name: Load the interactive shift in headless Chrome
+        shell: bash
+        run: |
+          set -eu
+          python3 -B -S app.py &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          curl -fsS --retry 5 --retry-connrefused --retry-delay 1 http://127.0.0.1:8712/ > /dev/null
+          google-chrome --headless --no-first-run --disable-background-networking --user-data-dir="$RUNNER_TEMP/verify-profile" --virtual-time-budget=5000 --dump-dom http://127.0.0.1:8712/ > "$RUNNER_TEMP/page.html"
+          grep -q '54 feasible trips' "$RUNNER_TEMP/page.html"
