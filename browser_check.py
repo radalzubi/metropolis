@@ -1,6 +1,7 @@
 """Exercise the shared clock, exact counterfactual and delay panel in Chrome."""
 
 from chrome_flow import check
+from verify_replay import verify
 
 
 def exercise(d):
@@ -10,6 +11,9 @@ def exercise(d):
     d.wait("#outcome", "133")
     d.wait("#rider", "07:53")
     d.capture("rider")
+    key = verify(d.download('[data-act="export"]', "shift-*.json"))
+    if key != "f87de84a3a53":
+        raise AssertionError(f"Unexpected seed 7 shift {key}")
     d.click('[data-act="detour"]')
     d.wait("#outcome", "22 newly late")
     d.click('[data-act="risk"]')
