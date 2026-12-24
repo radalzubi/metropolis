@@ -1,66 +1,88 @@
-# What If NYC? One bus before 8 a.m.
+# Metropolis
 
-A hypothetical disruption near York Street delays part of a morning shift. Two shuttle loops serve a workplace. Where and when should a planner add a single trip?
+**One spare bus. An 8 a.m. shift. Can you beat the planner?** A hypothetical F train bypass at York Street leaves 156 people competing for shuttle seats. Decide where to send the spare, then follow a rider who misses it and still arrives ten minutes earlier.
 
-**Every person, trip time, seat count, delay and outcome is synthetic.** The Brooklyn Navy Yard inspired the names. This experiment makes no service recommendations and has no connection to the operator.
+[One-minute walkthrough](#one-minute-walkthrough) · [Operator memo](Shift_recommendation.pdf) · [Paired measurements](checks/measurement.json) · [Past-disruption pilot](PILOT.md)
+
+![The simulation at 07:41. R021 rides a regular DUMBO bus behind the earlier spare.](checks/shift.png)
+
+*The application's canvas at 07:41, rendered from the seed 7 event log. Station anchors are historical. Trips, people, road movements and operating limits are fictional.*
 
 ## Run locally
 
-Use Python 3.10+ from this directory. No network, credentials or external packages are required.
+Use Python 3.10+ with a system time-zone database on macOS or Linux. No installation, account, model, map key or network access is required.
 
 ```sh
-python engine.py
-python engine.py --seed 19 --capacity 18 --delay 12 --rider R045
-python engine.py --delay 0
-python -m unittest -v
+python3 -B app.py
 ```
 
-The JSON contains all candidate scores, the no-extra-trip baseline, the selected option, IDs moving across the deadline and a rider's paired trip record. Use `--rider R001` through `R156` to inspect an individual rider, or omit it for the first changed outcome. Change `--capacity` (1–100 seats on every bus), `--delay` (0–60 extra minutes for the affected cohort) or `--seed` (an integer). Compare disruptions by changing delay with a fixed seed.
+Open [Metropolis on this computer](http://127.0.0.1:8712/). Stop with Control-C. The server listens on loopback only, restricts the origin, serves a fixed web directory and accepts bounded JSON. It retains short-lived sessions and a bounded cache of synthetic results. Downloads stay on disk. There is no live dispatch.
 
-## A result worth checking
+For a single-file demo, run `python3 -B portable.py > Metropolis.html` and open it in a current browser with gzip stream support. It includes 258 shift packets and all 14,190 decisions. The offline file reconstructs individual timelines from actual boarding lists. The server adds custom shifts, editable operating constraints, clock forks and the printable memo.
 
-With seed 7 the spare trip leaves DUMBO at 07:33. Rider R021 reaches the stop two minutes later and still benefits. Clearing people ahead of them lets them board the 07:40 regular bus instead of the 07:50. Their modeled arrival changes from 08:03 to 07:53. The spare trip improves total on-time arrivals from 111 to 133 out of 156 in this scenario.
+## One-minute walkthrough
 
-An extra trip can also make things worse. Try locating Atlantic Terminal at 07:39 in the ranked plans. Seven riders become on time and 22 become late. The spare takes a longer route and people board the first available vehicle. They cannot see the vehicle behind them. Test whether that boarding assumption holds before drawing conclusions about actual behavior.
+1. **0–15 s** · Leave DUMBO at 07:33. Choose **Lock in & race**. The extra bus lifts on-time arrivals from 111 to 133. The planner was trained on other shifts. Hindsight knows the entire manifest.
+2. **15–30 s** · Follow **R021**. They enter the queue at 07:35, two minutes after the spare leaves. It cleared enough seats for them to board at 07:40 instead of 07:50. Their arrival moves from 08:03 to 07:53. Click either time to move the map.
+3. **30–40 s** · Try **Atlantic 07:39**. Seven people make the deadline and 22 lose it. Inspect a newly late passenger. The slower spare departed before the regular service and riders accepted the first seat.
+4. **40–55 s** · Open **Stress test**. Move the spare delay limit from zero to nine minutes. Compare the same additional 64 shifts for every plan. Try the new choice and open surge 1315 in the original stress table to see where the original planner hurts.
+5. **55–60 s** · Choose **Try challenge 02**. The best score with 100 seats and no bypass is 154 either way. The tie-break keeps the spare parked.
 
-## How it works
+Tab selects controls. Arrow keys move both time sliders. Space toggles a focused button. Reduced motion suppresses autoplay. **Fork here** starts from regular service at the selected minute and enforces notice before a new departure. Save a replay and run `python3 -B verify_replay.py /path/to/shift.json` to regenerate the entire event record. Replay IDs identify simulation configurations, not people.
 
-- Generate the same eight arrival waves once per seed. Each rider has a fixed tie order. In this model, each DUMBO rider has a 72% chance of taking the longer walk.
-- Each loop represents one aggregate boarding point. Six regular buses on each loop depart every ten minutes from 07:20 to 08:10. Regular trips take 13 and 17 minutes. A spare takes six extra minutes for assumed additional stops. Each vehicle serves a single trip.
-- Try all 54 spare departures between 07:21 and 07:49 excluding regular departure minutes. Also allow no action. Everyone boards the first bus with room in queue order. Being ready exactly at departure counts. Arrivals through 08:00 count as on time. Late includes everyone still waiting after the last modeled trip.
-- Maximize on-time arrivals, then minimize newly late riders. Resolve ties by preferring no extra trip, then earlier times and alphabetical loop order. Saved and harmed count deadline crossings, not smaller changes in travel time.
-- The optimizer knows the whole hypothetical manifest. This is a hindsight comparison over a finite decision set. It has no live traffic, cost, driver scheduling, pedestrian network, rerouting or future uncertainty. For prospective use, choose a departure on training scenarios and evaluate on separate hidden seeds with operator-approved empirical data.
+## What is being optimized?
 
-## References
+Each stop has six fixed departures between 07:20 and 08:10. The extra trip may leave between 07:21 and 07:49, excluding regular slots. This yields 54 possible placements plus no action. A feasible trip needs an authorized pickup, accessible vehicle, driver, notice and one-way duty time. Regular trips take 13 or 17 minutes. Add six for the spare and reserve at least three for uncertainty. A realized trip can overrun. The model omits deadheading, return trips, fleet rotation, rerouting and adaptive passenger choices.
 
-- [Brooklyn Navy Yard 2025 shuttle RFP, pages 5, 7 and 9](https://www.brooklynnavyyard.org/wp-content/uploads/2025/02/FINAL-SHUTTLE-BUS-RFP.pdf) describes two shuttle loops and an operations planning process. The RFP is historical.
-- [MTA schedules and service alerts](https://www.mta.info/developers) could supply timetable changes for a later version. The supplemented schedule omits some changes.
-- [MTA subway origin-destination estimates](https://data.ny.gov/Transportation/MTA-Subway-Origin-Destination-Ridership-Estimate-2/y2qv-fytt) describe aggregated ridership. They do not establish which people commute to this workplace.
+Riders queue by ready time, seeded tie order and ID. The first vehicle with room wins. Boarding at the exact departure minute is allowed. Arriving at 08:00 counts as on time. Unserved riders are late. Optimize the total on time, then minimize newly late riders, prefer no action, then earlier departure and alphabetical loop. Every alternative shares a manifest and traffic draw.
 
-The program does not ingest any of these data sources.
+**Why the bitset works.** Each departure serves one contiguous interval of the sorted queue. A binary search finds everyone ready. Capacity caps the interval. Its bits are set only when arrival meets the cutoff. Even a late trip advances the queue head. Two bit differences give the exact people saved and harmed. The other loop stays unchanged. The slower event simulator still produces the audit trail and tests the fast scorer independently.
 
-## Can one departure work on shifts we haven't seen?
+### What changed after the first experiment
+
+The [starting experiment](REFERENCE.md) selected 07:41 by assuming every drive took exactly 19 minutes. One extra minute erased the entire average gain on the original stress split. The new planner learns on 32 variable shifts. For each loop the demand rate is drawn uniformly from 0.85–1.15, with independent thinning or at most one clone per anchor. Road shocks are drawn from −1, 0, 0, 0, 1, 2 minutes. Spare delays come from 0, 0, 0, 1, 2, 3. The second stream uses 82193 plus the shift seed. Surges add 0.28 to the rates and two minutes to the road shocks, with a spare delay of five to nine minutes.
+
+| Mean riders on time | Regular | Midpoint | Frozen planner | Hindsight |
+| --- | ---: | ---: | ---: | ---: |
+| Fresh 1100–1131 | 111.906 | 128.500 | 128.500 | 129.781 |
+| Surge 1300–1331 | 111.531 | 112.031 | 112.031 | 128.406 |
+
+The selected 07:35 departure **tied the midpoint rule on all 32 fresh days**. The bus explains the gain. On surge 1315 it made 22 riders newly late and helped 19, moving the total from 113 to 110. Surge 1316 also lost three. Inspect the raw paired rows before adopting a policy.
+
+| Replay | Configuration | What to inspect |
+| --- | --- | --- |
+| `f87de84a3a53` | DUMBO 07:33 | Missing the spare still helps |
+| `4b2fe81e1c8d` | Atlantic 07:39 | 22 newly late |
+| `30aa9b492df4` | Quiet, no action | Spare cannot improve the cutoff |
+| `26f25d665031` | Surge 1315 | Positive average hides a negative day |
+
+### How much delay to allow
+
+[protection.py](protection.py) freezes one plan per allowance from 0–12 on training seeds 1000–1031. For a fixed boarding order, increasing the spare's drive time can only decrease or preserve the number on time. Evaluating its longest allowed drive therefore solves the worst case for that specific uncertainty. Staffing must cover the nominal drive plus the larger of three minutes or the allowance plus two minutes of training traffic. Other shocks can still exceed this budget.
+
+The [second evaluation](checks/coverage.json) keeps realized traffic and demand fixed across slider settings. It uses two further, disjoint synthetic panels. Values below are mean changes against regular service.
+
+| Allowance | Frozen choice | Fresh 2100–2131 | Surge 2300–2331 | Newly late per surge |
+| --- | --- | ---: | ---: | ---: |
+| 0 min | DUMBO 07:35 | +15.72 | +0.69 | 21.31 |
+| 6 min | DUMBO 07:33 | +14.63 | +4.78 | 16.31 |
+| 9 min | DUMBO 07:32 | +11.78 | +10.13 | 8.25 |
+| 12 min | Park | 0 | 0 | 0 |
+
+Leaving three minutes earlier trades fresh-day gains for fewer late riders during surges. Picking the most attractive row after seeing these panels would require another test. These shifts are synthetic, with no observed passenger counts or estimate of how often a surge occurs.
+
+## Reproduce
 
 ```sh
-python holdout.py
-python holdout.py --train-start 100 --test-start 130 --count 30 --delay 12 --capacity 18
-python -m unittest -v test_holdout
+python3 -B -S -m unittest discover -q && python3 -B -S audit.py
 ```
 
-The default run fits one fixed departure on 20 synthetic manifests (seeds 0–19). The frozen schedule competes on another 20 manifests (seeds 20–39) against two alternatives. Each policy faces exactly the same riders in each shift. The naive spare leaves at 07:35, halfway between the 07:30 and 07:40 departures on the affected DUMBO loop. It has the same capacity and route duration as the selected spare.
+The audit alternates timing order across 90 shared shifts, 55 actions each. The [recorded run](checks/measurement.json) on Darwin arm64 with Python 3.14.3 matched **4,950 of 4,950** reference scores. Median scoring time for all choices fell from 6.708 ms to 0.093 ms, with p95 from 6.914 ms to 0.102 ms. Scoring excludes rendering and serialization. Process peak RSS was 26,574,848 bytes. The profiler caught per-passenger time formatting in the scoring loop. Keeping rich formatting in replay eliminated that work.
 
-| Policy | Mean on time out of 156 |
-| --- | ---: |
-| Regular service only | 112.15 |
-| Spare at DUMBO at 07:35 | 130.10 |
-| Training-selected spare at DUMBO at 07:41 | 132.75 |
+Run `python3 -B protection.py` for all 64 × 55 per-action outcomes. Run `python3 -B pilot.py` to reconcile a sample aggregate day. The test suite independently checks 432 aggregate counterfactuals against individual timelines. Optional `node test_dom.cjs` uses jsdom 25.0.1 and @napi-rs/canvas 0.1.100. Set DOM_AXE=1 with axe-core 4.14.1 to check DOM semantics. These tests do not measure native layout, contrast or touch behavior.
 
-On that split, changing the timing of the same spare added an average of **2.65** on-time arrivals per shift. The selected plan beat 07:35 in 18 shifts and tied twice. The larger 20.60 improvement over regular service includes the extra vehicle. The JSON includes every paired outcome, sample standard deviations and total counts for each pickup group. The DUMBO cohort accounts for all gains over regular service. The 1,480 Atlantic Terminal rider observations saw no change.
+## Data and attribution
 
-The seed split measures generalization to new draws from the same small synthetic generator. Every shift has the same total demand and timetable. In particular, 07:41 is the last feasible DUMBO spare departure under the fixed travel-time assumption. Actual traffic could easily erase that advantage. A real pilot would need independent days with measured demand, travel-time variation and operator cost. Do not tune on the reported holdout and then call it unseen.
-
-## The one-minute stress test
-
-Run `python3 stress.py`. A new set of 20 synthetic shifts (seeds 200–219) compares two plans fixed on the same training shifts (seeds 0–19). One optimizes for the stated travel time. The other assumes the spare could take up to three extra minutes. Given fixed boarding order and departure times, additional drive time can only hurt. Planning for the upper end of the interval maximizes the training mean in that worst case.
-
-The nominal solution leaves at 07:41 and reaches the workplace exactly at the inclusive 08:00 cutoff. Just one more minute takes its mean from 132.60 riders on time to 112.60. The plan with a margin leaves at 07:35 and stays at 128.95 in both conditions. That is also the simple fixed heuristic. Seven extra minutes defeat that earlier trip too. Because riders board the first available vehicle, some incur more delay than if they had waited. This is a consequence of the modeled boarding behavior, common deadline and fixed remaining travel time. Test those assumptions before recommending a service change.
+- The [2025 Brooklyn Navy Yard shuttle RFP](https://www.brooklynnavyyard.org/wp-content/uploads/2025/02/FINAL-SHUTTLE-BUS-RFP.pdf) motivates the two-loop problem. No current schedule, affiliation or recommendation to dispatch is implied.
+- The north-up illustration places York St, High St, Jay St and Atlantic Terminal from a [historical MTA GTFS station snapshot](https://github.com/jrkinley/mta-rag-chat/blob/main/gtfs-reference/stops.txt). [US Census geography](https://www2.census.gov/geo/maps/dc10map/GUBlock/st36_ny/county/c36047_kings/DC10BLK_C36047_A01.pdf) informed the original generalized street drawing. The map linearly interpolates event times along illustrative paths. It cannot provide directions or certify access.
+- [MTA data](https://www.mta.info/developers), [feed terms](https://www.mta.info/developers/terms-and-conditions) and the [GTFS specification](https://gtfs.org/documentation/schedule/reference/) govern separate schedule checks. See [the pilot guide](PILOT.md) before acquiring data. No raw agency feed ships here.

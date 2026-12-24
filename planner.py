@@ -31,6 +31,9 @@ BUILD = "dispatch.2"
 TRAIN = tuple(range(1000, 1032))
 HOLD = tuple(range(1100, 1132))
 SHOCK = tuple(range(1300, 1332))
+FRESH = tuple(range(2100, 2132))
+SURGE = tuple(range(2300, 2332))
+SAMPLES = HOLD + SHOCK + FRESH + SURGE
 
 
 @dataclass(frozen=True)
@@ -52,7 +55,10 @@ class Rules:
             ("lead", 0, 20),
             ("now", 15, 70),
         ]:
-            if type(getattr(self, name)) is not int or not lo <= getattr(self, name) <= hi:
+            if (
+                type(getattr(self, name)) is not int
+                or not lo <= getattr(self, name) <= hi
+            ):
                 raise ValueError(f"{name} must be a whole number from {lo} to {hi}")
         if (
             self.allow not in ("both", *LOOPS, "none")
@@ -136,7 +142,9 @@ class Batch:
     def __init__(self, w, seats):
         self.w = w
         self.seats = seats
-        self.ready = {loop: sorted(p.ready for p in w.people if p.loop == loop) for loop in LOOPS}
+        self.ready = {
+            loop: sorted(p.ready for p in w.people if p.loop == loop) for loop in LOOPS
+        }
         self.base = {loop: self.mask(loop, None) for loop in LOOPS}
         self.total = sum(b.bit_count() for b in self.base.values())
 
@@ -169,7 +177,9 @@ def rank(a, scores):
 
 
 def record(action, score=None):
-    row = dict(loop=action.loop if action else None, depart=action.depart if action else None)
+    row = dict(
+        loop=action.loop if action else None, depart=action.depart if action else None
+    )
     if score is not None:
         row.update(on=score[0], saved=score[1], harmed=score[2])
     return row
@@ -289,7 +299,9 @@ def replay(w, seats, action):
             arrive = depart + w.runtime(loop, spare)
             ids = [p.id for p in line[head:end]]
             for rid in ids:
-                riders[rid].update(trip=t, depart=depart, arrive=arrive, on=arrive <= DEADLINE)
+                riders[rid].update(
+                    trip=t, depart=depart, arrive=arrive, on=arrive <= DEADLINE
+                )
             trips.append(
                 dict(
                     id=t,
@@ -310,9 +322,15 @@ def replay(w, seats, action):
 def scenario(rules, seed, overrun, action, *, sample=False):
     if action not in rules.choices():
         raise ValueError("That departure violates your operating limits")
-    if sample and seed not in HOLD + SHOCK:
+    if sample and seed not in SAMPLES:
         raise ValueError("Choose a test shift")
-    w = world(seed, rules, variable=sample, shock=sample and seed in SHOCK, overrun=overrun)
+    w = world(
+        seed,
+        rules,
+        variable=sample,
+        shock=sample and seed in (SHOCK + SURGE),
+        overrun=overrun,
+    )
     batch = Batch(w, rules.capacity)
     scores = {a: batch.score(a) for a in rules.choices()}
     picked, risk = plan(rules)
@@ -338,7 +356,9 @@ def scenario(rules, seed, overrun, action, *, sample=False):
                 yours=b.score(action)[0],
                 fixed=b.score(picked)[0],
                 simple=b.score(heuristic(rules))[0],
-                nominal=b.score(Extra(LOOPS[0], 41))[0] if Extra(LOOPS[0], 41) in scores else None,
+                nominal=b.score(Extra(LOOPS[0], 41))[0]
+                if Extra(LOOPS[0], 41) in scores
+                else None,
             )
         )
     config = dict(

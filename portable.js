@@ -1,4 +1,4 @@
-/* The offline edition stores 130 independent shift packets produced by the
+/* The offline edition stores 258 independent shift packets produced by the
    Python engine. Each includes the actual boarding lists of all 55 options.
    Expand only the selected packet. Rebuild each rider's record from that list. */
 const packets=JSON.parse(document.getElementById("packets").textContent);
@@ -9,6 +9,7 @@ async function unpack(key){
   return JSON.parse(await new Response(text).text())
 }
 async function call(path,payload){
+  if(path==='coverage')return packets["coverage-"+payload.rules.capacity];
   const key=payload.rules.capacity+"-"+payload.seed;
   if(currentKey!==key){
     currentKey=key;

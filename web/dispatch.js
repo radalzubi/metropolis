@@ -90,6 +90,7 @@ function jump(id){$(id).scrollIntoView({block:'start',behavior:matchMedia('(pref
 function showTab(tab,scroll=false){
   all('#review article').forEach(el=>el.hidden=el.id!==tab);
   all('[data-tab]').forEach(b=>{b.classList.toggle('selected',b.dataset.tab===tab);b.setAttribute('aria-pressed',b.dataset.tab===tab)});
+  if(tab==='risk')Coverage.open(forecast);
   if(scroll)jump('review')
 }
 async function refresh(race=false,action=null,sample=null){
@@ -105,7 +106,7 @@ async function refresh(race=false,action=null,sample=null){
     if(race){
       route=result.user.loop;depart=result.user.depart||33;
       filter='all';focus=result.changes.harmed[0]||'R021';
-      $('fork').textContent=sample==null?fmt(cut)+'  /  DECISION':(sample>=1300?'SURGE':'HOLDOUT')+'  /  '+sample;
+      $('fork').textContent=sample==null?fmt(cut)+'  /  DECISION':((sample>=2300||sample>=1300&&sample<1400)?'SURGE':'HOLDOUT')+'  /  '+sample;
       if(!result.branch.riders[focus])focus=Object.keys(result.branch.riders)[0];
       t=Math.max(cut,(result.user.depart||32)-1);
       setMode('branch');score();story();log();risk();options();showTab('rider');
@@ -188,7 +189,7 @@ function risk(){
     table(['Plan','Mean on time'],[['Regular',m.normal],['Simple',m.simple],['Frozen',m.fixed],['Hindsight',m.hindsight]])+
     '<p class="detail">Worse than regular on '+trial.lower_than_base+' of 32 shifts. Mean newly late '+m.harmed+'. Duty overrun on '+trial.late_shifts+' shifts.</p></div>'
   };
-  $('risk').innerHTML='<span class="tag">Paired test · Synthetic demand and traffic</span><h2>Does the plan travel?</h2><p>Training seeds 1000–1031 picked <b>'+nameOf(r.policy)+'</b>. The simple rule chooses the permitted DUMBO departure nearest 07:35, falling back to Atlantic, or parks if neither works. Here it picked <b>'+nameOf(r.heuristic)+'</b>.</p>'+
+  $('risk').innerHTML='<section id="coverage" aria-label="Compare delay limits"></section><span class="tag">Paired test · Synthetic demand and traffic</span><h2>Does the plan travel?</h2><p>Training seeds 1000–1031 picked <b>'+nameOf(r.policy)+'</b>. The simple rule chooses the permitted DUMBO departure nearest 07:35, falling back to Atlantic, or parks if neither works. Here it picked <b>'+nameOf(r.heuristic)+'</b>.</p>'+
    '<div class="analytics">'+panel('Fresh shifts · 1100–1131',r.held)+panel('Surge · 1300–1331',r.shock)+'</div>'+
    '<p>Fresh shifts vary the number of riders and driving time. The surge adds 28 percentage points to the demand rates, 2 minutes to both routes and a 5–9 minute spare delay. Hindsight optimizes each shift separately.</p>'+
    '<h3>One more minute on the spare</h3><p>Your exact manifest. Only the spare’s total extra delay changes. A late departure can lose all its benefit at once.</p>'+
@@ -218,6 +219,7 @@ document.addEventListener('click',e=>{
   if('person' in d){filter='all';focus=d.person;story();draw();showTab('rider',true)}
   if('time' in d){pause();t=Number(d.time);setMode(d.view);jump('map')}
   const sample=forecast?.config.sample?forecast.config.seed:null;
+  if('panelSeed' in d){refresh(true,actionOf(forecast.options[Number(d.pick)]),Number(d.panelSeed));jump('fork')}
   if('sample' in d){refresh(true,actionOf(forecast.fixed),Number(d.sample));jump('fork')}
   if('plan' in d){refresh(true,actionOf(forecast.options[Number(d.plan)]),sample);jump('fork')}
   switch(d.act){

@@ -5,7 +5,8 @@ from hashlib import sha256
 import gzip
 import json
 from pathlib import Path
-from planner import Rules, HOLD, SHOCK, scenario
+from planner import Rules, SAMPLES, scenario
+from protection import compact
 
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT / "web"
@@ -14,7 +15,8 @@ WEB = ROOT / "web"
 def packed():
     archive = {}
     for rules in (Rules(), Rules(capacity=100, delay=0)):
-        for seed in (7, *HOLD, *SHOCK):
+        archive[f"coverage-{rules.capacity}"] = compact(rules)
+        for seed in (7, *SAMPLES):
             alts = []
             for act in rules.choices():
                 r = scenario(rules, seed, 0, act, sample=seed != 7)
@@ -55,7 +57,13 @@ def build():
         "Check the local server or settings, then try again.",
         "Reopen the complete file in a current browser with gzip decompression support.",
     )
-    js = (WEB / "map.js").read_text() + "\n" + js
+    js = (
+        (WEB / "map.js").read_text()
+        + "\n"
+        + (WEB / "protection.js").read_text()
+        + "\n"
+        + js
+    )
     csp = f"default-src 'none'; script-src {lock(js)}; style-src {lock(css)}; img-src data:; base-uri 'none'; form-action 'none'"
     head = f'<meta http-equiv="Content-Security-Policy" content="{csp}"><style>{css}</style>'
     index = (
@@ -71,7 +79,7 @@ def build():
     )
     index = index.replace(
         "Forking copies the regular-service history through that minute. Only later trips with sufficient notice are available.",
-        "This offline edition contains 7,150 computed choices. The full local app adds custom rules, a shift memo and forks from the shared clock.",
+        "This offline edition contains 14,190 computed choices. The full local app adds custom rules, a shift memo and forks from the shared clock.",
     )
     index = index.replace(
         "Independent simulation ·", "Offline replay · Two fixed challenges ·"

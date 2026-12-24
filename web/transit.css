@@ -644,3 +644,102 @@ footer button {
     height: 39px;
   }
 }
+#coverage {
+  padding: clamp(16px, 2vw, 28px);
+  color: var(--paper);
+  background: #102732;
+  border-radius: 12px;
+  margin-bottom: 32px;
+}
+#coverage .tag, #coverage .detail, #coverage small, #coverage .cover-choice {
+  color: #bdd0d2;
+}
+#coverage h2 {
+  max-width: 21ch;
+}
+#coverage .cover-top, #advice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+#coverage .cover-choice {
+  min-width: min(275px, 30vw);
+  font: 600 14px var(--mono);
+}
+#bound, #advice strong {
+  display: block;
+  color: var(--amber);
+  font-size: 26px;
+  letter-spacing: -1px;
+}
+#buffer {
+  accent-color: var(--amber);
+}
+#advice {
+  background: #203e49;
+  padding: 15px;
+  border-radius: 8px;
+  margin-top: 10px;
+}
+#coverage button {
+  color: #112630;
+  background: var(--mint);
+  border-color: transparent;
+}
+#coverage caption {
+  text-align: left;
+  padding-block: 8px;
+  font: 600 14px system-ui, sans-serif;
+  white-space: normal;
+}
+#coverage th, #coverage td {
+  position: static;
+  background: transparent;
+  border-color: #38505a;
+  letter-spacing: 0;
+  text-transform: none;
+}
+#coverage th small {
+  font-weight: 400;
+}
+#coverage tr:last-child td strong {
+  color: var(--mint);
+}
+#coverage details {
+  border-color: #38505a;
+  margin-bottom: 0;
+}
+@media (max-width: 740px) {
+  #coverage .cover-top, #advice {
+    display: block;
+  }
+  #coverage button {
+    margin-top: 10px;
+  }
+  #coverage table, #coverage th {
+    font-size: 12px;
+    white-space: normal;
+  }
+  #coverage th, #coverage td {
+    padding: 10px 4px;
+  }
+  #coverage small {
+    line-height: 1.4;
+  }
+  #coverage th small {
+    display: block;
+  }
+  #coverage {
+    padding: 15px;
+    margin-inline: -8px;
+  }
+}
+.replays {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.replays button {
+  font-size: 14px;
+}

@@ -45,7 +45,7 @@ async function settled(){
   assert.ok($('#message').hidden,$('#message').textContent);assert.ok(!$('#race').disabled);
 }
 async function test(){
-  for(const file of ['map','dispatch'])new Script(fs.readFileSync(__dirname+'/web/'+file+'.js','utf8'),{filename:file+'.js'}).runInContext(dom.getInternalVMContext());
+  for(const file of ['map','protection','dispatch'])new Script(fs.readFileSync(__dirname+'/web/'+file+'.js','utf8'),{filename:file+'.js'}).runInContext(dom.getInternalVMContext());
   await settled();assert.match($('#constraint').textContent,/54 feasible/);
   if(process.env.DOM_AXE) await require("./accessibility.cjs")(dom,__dirname,"city screen 1");
   click('#race');await settled();assert.match($('#outcome').textContent,/133/);assert.match($('#rider').textContent,/2 min after/);
@@ -59,6 +59,14 @@ async function test(){
   click('[data-act="detour"]');await settled();
   assert.match($('#outcome').textContent,/22 newly late/);assert.match($('#rider').textContent,/longer run/);
   click('[data-tab="fleet"]');click('[data-trip="0"]');click('[data-person]');assert.ok(!$('#rider').hidden);
+  click('[data-act="risk"]');
+  for(let i=0;i<300&&!$('#buffer');i++)await wait(10);
+  assert.ok($('#buffer'));change('#buffer','9','input');
+  assert.match($('#advice').textContent,/07:32/);assert.match($('#compare').textContent,/10.13/);
+  click('#races button');await settled();assert.match($('#fork').textContent,/SURGE.*23/);
+  click('[data-act="risk"]');await wait(5);assert.equal($('#buffer').value,'9');
+  change('#buffer','12','input');assert.match($('#advice').textContent,/Keep the spare/);
+  click('#advice button');await settled();assert.match($('#outcome').textContent,/Keep the spare/);
   click('[data-act="risk"]');click('[data-sample="1315"]');await settled();
   assert.match($('#outcome').textContent,/22 newly late/);assert.match($('#fork').textContent,/1315/);
   click('[data-tab="plans"]');click('[data-plan="0"]');await settled();
