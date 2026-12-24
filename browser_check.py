@@ -1,6 +1,7 @@
 """Exercise the shared clock, exact counterfactual and delay panel in Chrome."""
 
 from chrome_flow import check
+from portable import build
 from verify_replay import verify
 
 
@@ -27,4 +28,4 @@ def exercise(d):
 
 
 if __name__ == "__main__":
-    check(8712, exercise)
+    check(8712, exercise, edition=("Metropolis", build))

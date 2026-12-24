@@ -1,12 +1,16 @@
 # Metropolis
 
+[![Verify](https://github.com/radalzubi/metropolis/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/radalzubi/metropolis/actions/workflows/check.yml)
+
 **One spare bus. An 8 a.m. shift. Can you beat the planner?** A hypothetical F train bypass at York Street leaves 156 people competing for shuttle seats. Decide where to send the spare, then follow a rider who misses it and still arrives ten minutes earlier.
 
 [One-minute walkthrough](#one-minute-walkthrough) · [Operator memo](Shift_recommendation.pdf) · [Paired measurements](checks/measurement.json) · [Past-disruption pilot](PILOT.md)
 
-![The simulation at 07:41. R021 rides a regular DUMBO bus behind the earlier spare.](checks/shift.png)
+![A spare bus at 07:33 in DUMBO. The map shows both shuttle loops and their current queues.](docs/desktop.jpg)
 
-*The application's canvas at 07:41, rendered from the seed 7 event log. Station anchors are historical. Trips, people, road movements and operating limits are fictional.*
+[Phone layout](docs/mobile.jpg) · [Browser checks](#browser-checks)
+
+*The [map at 07:41](checks/shift.png) shows R021 riding a regular DUMBO bus behind the spare. Station anchors are historical. Trips and riders are fictional.*
 
 ## Run locally
 
@@ -86,3 +90,11 @@ Run `python3 -B protection.py` for all 64 × 55 per-action outcomes. Run `python
 - The [2025 Brooklyn Navy Yard shuttle RFP](https://www.brooklynnavyyard.org/wp-content/uploads/2025/02/FINAL-SHUTTLE-BUS-RFP.pdf) motivates the two-loop problem. No current schedule, affiliation or recommendation to dispatch is implied.
 - The north-up illustration places York St, High St, Jay St and Atlantic Terminal from a [historical MTA GTFS station snapshot](https://github.com/jrkinley/mta-rag-chat/blob/main/gtfs-reference/stops.txt). [US Census geography](https://www2.census.gov/geo/maps/dc10map/GUBlock/st36_ny/county/c36047_kings/DC10BLK_C36047_A01.pdf) informed the original generalized street drawing. The map linearly interpolates event times along illustrative paths. It cannot provide directions or certify access.
 - [MTA data](https://www.mta.info/developers), [feed terms](https://www.mta.info/developers/terms-and-conditions) and the [GTFS specification](https://gtfs.org/documentation/schedule/reference/) govern separate schedule checks. See [the pilot guide](PILOT.md) before acquiring data. No raw agency feed ships here.
+
+## Browser checks
+
+Chrome locks a shift, downloads the result and rebuilds every event. It then checks the 22 newly late riders, an adverse surge replay and the no-gain challenge.
+
+Run `python3 -B -S browser_check.py` in an isolated checkout with Chrome and a matching ChromeDriver on your path. Stop any previous instance first. The test starts its own loopback process, checks 1440 and 390 pixel viewports and saves captures under `dist/browser/`. A phone viewport in headless Chrome does not establish physical device compatibility.
+
+The same flow runs again from `dist/Metropolis.html` with Chrome offline. The [Verify workflow](https://github.com/radalzubi/metropolis/actions/workflows/check.yml) keeps this self-contained file as a downloadable artifact for 14 days after a passing run. Alternatively, build it locally with `python3 -B portable.py > Metropolis.html`.
