@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metropolis · One bus before eight</title>
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="transit.css">
+<script src="map.js" defer></script><script src="dispatch.js" defer></script>
+</head>
+<body>
+<header><div class="brand"><img alt="" src="mark.svg" width="35" height="35">Metropolis</div>
+<div class="mast"><span class="light"></span> Synthetic shift<span class="wide"> &nbsp; / &nbsp; Brooklyn, NY</span></div>
+<button id="about" class="plain">Field guide <span aria-hidden="true">↗</span></button></header>
+<noscript>This simulator needs JavaScript. You can also run python3 -B engine.py --rider R021.</noscript>
+<main>
+<div role="alert" id="message" hidden></div>
+<section class="deck" aria-label="Shuttle dispatch">
+<div class="desk">
+<div class="split"><span class="eyebrow" id="fork">07:15 &nbsp; / &nbsp; DECISION</span><button class="plain" id="reset">Start over</button></div>
+<div id="setup">
+<h1>One bus.<br>Before eight.</h1>
+<p id="problem">Imagine the F skips York St. You have one spare shuttle. Get as many of the 156 workers as possible to the Navy Yard by <b>08:00</b>.</p>
+<label class="field">Challenge<select id="challenge"><option value="york">01 &nbsp; York St skipped</option><option value="quiet">02 &nbsp; Room to spare</option></select></label>
+<fieldset><legend>Where should it go?</legend><div id="loops" class="segments">
+<button class="d" aria-pressed="true" data-route="DUMBO">DUMBO</button><button class="a" aria-pressed="false" data-route="Atlantic Terminal">Atlantic</button><button aria-pressed="false" data-route="">Keep it</button>
+</div></fieldset>
+<div id="timing"><div class="split"><label for="slot">Departure</label><output id="clock" for="slot">07:33</output></div>
+<div class="dial"><button aria-label="Previous slot" id="prev">−</button><input type="range" aria-label="Departure slot" id="slot" min="0" max="26" value="11"><button aria-label="Next slot" id="next">+</button></div></div>
+<p class="detail" id="constraint" aria-live="polite"></p>
+<details id="advanced"><summary>Operating limits &amp; traffic</summary>
+<div class="form">
+<label>Seats per trip<input id="capacity" type="number" min="1" max="100" value="22"></label>
+<label>Extra walk (min)<input id="delay" type="number" min="0" max="25" value="9"></label>
+<label>Notice (min)<input id="lead" type="number" min="0" max="20" value="6"></label>
+<label>Duty budget (min)<input type="number" id="minutes" min="0" max="60" value="32"></label>
+<label>Spare delay (min)<input type="number" min="0" max="12" id="overrun" value="0"></label>
+<label>Shift seed<input type="number" min="0" max="999" id="seed" value="7"></label>
+<label class="full">Authorized pickup<select id="allow"><option value="both">Both</option><option>DUMBO</option><option>Atlantic Terminal</option><option value="none">Neither</option></select></label>
+<label class="full"><input type="checkbox" id="driver" checked> Driver on duty</label>
+<label class="full"><input type="checkbox" id="accessible" checked> Accessible shuttle available</label></div>
+<p class="detail">Reserve drive time plus 3 min. A realized delay can exceed that reserve. Regular service stays fixed.</p></details>
+<button class="primary" id="race">Lock in &amp; race <span>→</span></button>
+</div>
+<div id="outcome" hidden aria-live="polite"></div>
+</div>
+<div class="scene">
+<div class="geotop"><b>BNY &nbsp; / &nbsp; 01</b><div class="segments" id="view"><button data-mode="base" aria-pressed="true">Regular</button><button data-mode="branch" aria-pressed="false" disabled>Your shift</button></div></div>
+<canvas id="map" aria-label="Geographic illustration of DUMBO and Atlantic routes to the Navy Yard. Movement is interpolated between simulated departures and arrivals."></canvas>
+<div class="queue"><div><i class="dot d"></i>DUMBO <strong id="qd">–</strong></div><div><i class="dot a"></i>Atlantic <strong id="qa">–</strong></div><span>waiting</span></div>
+<div class="player">
+<button id="play" class="circle" aria-label="Play shift">▶</button><output id="now" for="scrub">07:32</output><input id="scrub" aria-label="Shared shift clock" type="range" min="10" max="100" value="32" step="1">
+<button class="fork" id="branch" title="Branch from regular service at this minute">Fork here</button>
+</div>
+<div class="caption"><span id="event">Loading shift…</span><span>Illustrated geography · GTFS anchors</span></div>
+</div></section>
+<section id="review" hidden>
+<div class="subnav"><button class="selected" data-tab="rider">Follow a rider</button><button data-tab="fleet">Trip log</button><button data-tab="risk">Stress test</button><button data-tab="plans">All choices</button></div>
+<article id="rider"></article><article id="fleet" hidden></article><article id="risk" hidden></article><article id="plans" hidden></article>
+</section>
+<footer>Independent simulation · Fictional service and riders · No dispatch or live feed <a href="shift.html" target="_blank" rel="noopener">Sample shift memo ↗</a><button class="plain" id="source">Data &amp; limitations</button></footer>
+</main>
+<dialog id="guide" aria-labelledby="guide-title"><div class="split"><b>METROPOLIS &nbsp; / &nbsp; FIELD GUIDE</b><button class="plain" id="close">Close ×</button></div>
+<h2 id="guide-title">One operator decision</h2>
+<p>You inherit twelve trips. Choose one extra pickup or leave it parked. The time slider moves both worlds together. Forking copies the regular-service history through that minute. Only later trips with sufficient notice are available.</p>
+<p>Everyone boards the first vehicle with a free seat, in arrival order. The spare has six extra minutes of assumed stops. A slower ride can make people late even as it shortens their wait. Arrival exactly at 08:00 counts. Unserved riders count as late.</p>
+<h3>Three ways to compare</h3><p>Regular service adds nothing. The planner picks a fixed choice using 32 different training shifts. Hindsight can see the whole played shift. Both maximize arrivals by 08:00, then minimize newly late riders, prefer no action, then earlier departure and alphabetical name.</p>
+<h3>What is real?</h3>
+<p>Station coordinates from a historical <a href="https://github.com/jrkinley/mta-rag-chat/blob/main/gtfs-reference/stops.txt" rel="noreferrer" target="_blank">subway GTFS snapshot</a>. Original street illustration informed by <a href="https://www2.census.gov/geo/maps/dc10map/GUBlock/st36_ny/county/c36047_kings/DC10BLK_C36047_A01.pdf" rel="noreferrer" target="_blank">Census geography</a>. The <a href="https://www.brooklynnavyyard.org/wp-content/uploads/2025/02/FINAL-SHUTTLE-BUS-RFP.pdf" rel="noreferrer" target="_blank">2025 RFP</a> describes a historical operating problem. All movements, routes, constraints and loads here are illustrative. No agency affiliation, current timetable, navigation or accessibility assurance.</p>
+<p>Use the keyboard to tab through controls, arrow keys on time sliders and Escape to dismiss this guide. Shift data stays on this device. External links open only on request.</p></dialog>
+</body></html>

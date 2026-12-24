@@ -1,0 +1,3661 @@
+{
+  "build": "dispatch.2",
+  "python": "3.14.3",
+  "system": "Darwin",
+  "machine": "arm64",
+  "peak_process_rss_bytes": 26574848,
+  "workload": "90 paired synthetic shifts. Generate once, alternate timing order. Score all 55 options, no serialization.",
+  "matched_actions": 4950,
+  "paired": [
+    {
+      "seed": 0,
+      "seats": 1,
+      "walk": 0,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "389edd80a928aeac8327641c7c9b9189e5d8ad1ae08e42d1f8f4aa998885c7f9"
+    },
+    {
+      "seed": 0,
+      "seats": 1,
+      "walk": 0,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "17346a31c21faeea540fe35e2a1e8fcc41e70640336ea6c3930616385cddbd0e"
+    },
+    {
+      "seed": 0,
+      "seats": 1,
+      "walk": 9,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "389edd80a928aeac8327641c7c9b9189e5d8ad1ae08e42d1f8f4aa998885c7f9"
+    },
+    {
+      "seed": 0,
+      "seats": 1,
+      "walk": 9,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "17346a31c21faeea540fe35e2a1e8fcc41e70640336ea6c3930616385cddbd0e"
+    },
+    {
+      "seed": 0,
+      "seats": 1,
+      "walk": 18,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "389edd80a928aeac8327641c7c9b9189e5d8ad1ae08e42d1f8f4aa998885c7f9"
+    },
+    {
+      "seed": 0,
+      "seats": 1,
+      "walk": 18,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "17346a31c21faeea540fe35e2a1e8fcc41e70640336ea6c3930616385cddbd0e"
+    },
+    {
+      "seed": 0,
+      "seats": 22,
+      "walk": 0,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "79f26ddb8e716f0970481068c5e67dab3bfbc8c93e11374f88fa101688a868fe"
+    },
+    {
+      "seed": 0,
+      "seats": 22,
+      "walk": 0,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "ef69f2659cf24343851e90170b621e54a408c46b23542522d3af04aa086a5b78"
+    },
+    {
+      "seed": 0,
+      "seats": 22,
+      "walk": 9,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "82739630548a3920c0c723962e0e2a6ee9d40cf287f34577c934340ec5725ff2"
+    },
+    {
+      "seed": 0,
+      "seats": 22,
+      "walk": 9,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "accfd55d2a18cb33d3c316ca2e6c23ac46d9bcec58a887fab08789e9450c3051"
+    },
+    {
+      "seed": 0,
+      "seats": 22,
+      "walk": 18,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "e07f68c15759ab01d66393bc0dd3ebd258ec42f09beb6a1f391c57cb2af5ed3c"
+    },
+    {
+      "seed": 0,
+      "seats": 22,
+      "walk": 18,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "973e30efbcbee1cb22a1a6ffe240c9e5835a25d7fda8018de3727e5515720099"
+    },
+    {
+      "seed": 0,
+      "seats": 100,
+      "walk": 0,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "c9dfe8aab8a8357be2de42e443eb0e78ba531adbed24f0e748667ebf3b1b9031"
+    },
+    {
+      "seed": 0,
+      "seats": 100,
+      "walk": 0,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "9ba0986a71fcf84c9189e664a64e124a3e04ee681eff2bad9622474e2903144d"
+    },
+    {
+      "seed": 0,
+      "seats": 100,
+      "walk": 9,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "173e053c0b5a4674d0984c0a1dc0619da47a6306b37d28b96012bb54573d0bbe"
+    },
+    {
+      "seed": 0,
+      "seats": 100,
+      "walk": 9,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "b9b56a14d596b8b32fa44ba7b2fa180e1a66d2187a87059e52ae9adcc3c057b8"
+    },
+    {
+      "seed": 0,
+      "seats": 100,
+      "walk": 18,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "2d15bee30f4d32bce81428aede26e388d14de08e07cd3d3f6786a98f92c60636"
+    },
+    {
+      "seed": 0,
+      "seats": 100,
+      "walk": 18,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "8d84b6e91ed4f5704c81eab9f275bbf2c580759aab65fd11609f095ccf2568ea"
+    },
+    {
+      "seed": 1,
+      "seats": 1,
+      "walk": 0,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "389edd80a928aeac8327641c7c9b9189e5d8ad1ae08e42d1f8f4aa998885c7f9"
+    },
+    {
+      "seed": 1,
+      "seats": 1,
+      "walk": 0,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "17346a31c21faeea540fe35e2a1e8fcc41e70640336ea6c3930616385cddbd0e"
+    },
+    {
+      "seed": 1,
+      "seats": 1,
+      "walk": 9,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "389edd80a928aeac8327641c7c9b9189e5d8ad1ae08e42d1f8f4aa998885c7f9"
+    },
+    {
+      "seed": 1,
+      "seats": 1,
+      "walk": 9,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "17346a31c21faeea540fe35e2a1e8fcc41e70640336ea6c3930616385cddbd0e"
+    },
+    {
+      "seed": 1,
+      "seats": 1,
+      "walk": 18,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "389edd80a928aeac8327641c7c9b9189e5d8ad1ae08e42d1f8f4aa998885c7f9"
+    },
+    {
+      "seed": 1,
+      "seats": 1,
+      "walk": 18,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "17346a31c21faeea540fe35e2a1e8fcc41e70640336ea6c3930616385cddbd0e"
+    },
+    {
+      "seed": 1,
+      "seats": 22,
+      "walk": 0,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "e546f8aa4a9aa1f117b6134f2bbffb26e9c524ccc5a13d0f1325f5952500481c"
+    },
+    {
+      "seed": 1,
+      "seats": 22,
+      "walk": 0,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "4ab6b1d6d03c7986fe9b4a078a4d6c583cbd7384643c44fdd36c9b8e12c98b95"
+    },
+    {
+      "seed": 1,
+      "seats": 22,
+      "walk": 9,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "4beb255e72179358fc4dc88868250046b54a05cf11f13aed43bd55b2da52b5bb"
+    },
+    {
+      "seed": 1,
+      "seats": 22,
+      "walk": 9,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "235fe1f0b4cacb77d38dbace30f9e38c59e27c969e4098b52db22385c8f83d49"
+    },
+    {
+      "seed": 1,
+      "seats": 22,
+      "walk": 18,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "d7dece03ec45c353eb05913dd4d0677fe1042c5f85820c6d4486445398649f4e"
+    },
+    {
+      "seed": 1,
+      "seats": 22,
+      "walk": 18,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "bc6cf53859919433084aa499c55914c509511ec1af4c8af0a6f6b7f5a566c2e1"
+    },
+    {
+      "seed": 1,
+      "seats": 100,
+      "walk": 0,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "bcf6b2822a2f58873e500c8593d2748fe416addec43f8bd7137b009cc30321b6"
+    },
+    {
+      "seed": 1,
+      "seats": 100,
+      "walk": 0,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "c462881022efd681e90f146451b0be865e72d70ba1cd64688645d202b6db6111"
+    },
+    {
+      "seed": 1,
+      "seats": 100,
+      "walk": 9,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "32d07a5d389c50fe9d84615a7b1c8e05671ee57445225802ae2a28f63106d71a"
+    },
+    {
+      "seed": 1,
+      "seats": 100,
+      "walk": 9,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "c4f826c4d48ec833a074d41e825954c6098b3cd089b1cfa3a4fd18289407030b"
+    },
+    {
+      "seed": 1,
+      "seats": 100,
+      "walk": 18,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "4b3c48d6bb4ddf1d2384d79a9248364be0a088b219b436360a06620d8bd39360"
+    },
+    {
+      "seed": 1,
+      "seats": 100,
+      "walk": 18,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "76e0595344998a8d8b27b5e2612e1f2431e6b99d4d129bbef320a2d686cb05e7"
+    },
+    {
+      "seed": 7,
+      "seats": 1,
+      "walk": 0,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "389edd80a928aeac8327641c7c9b9189e5d8ad1ae08e42d1f8f4aa998885c7f9"
+    },
+    {
+      "seed": 7,
+      "seats": 1,
+      "walk": 0,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "17346a31c21faeea540fe35e2a1e8fcc41e70640336ea6c3930616385cddbd0e"
+    },
+    {
+      "seed": 7,
+      "seats": 1,
+      "walk": 9,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "389edd80a928aeac8327641c7c9b9189e5d8ad1ae08e42d1f8f4aa998885c7f9"
+    },
+    {
+      "seed": 7,
+      "seats": 1,
+      "walk": 9,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "17346a31c21faeea540fe35e2a1e8fcc41e70640336ea6c3930616385cddbd0e"
+    },
+    {
+      "seed": 7,
+      "seats": 1,
+      "walk": 18,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "389edd80a928aeac8327641c7c9b9189e5d8ad1ae08e42d1f8f4aa998885c7f9"
+    },
+    {
+      "seed": 7,
+      "seats": 1,
+      "walk": 18,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "17346a31c21faeea540fe35e2a1e8fcc41e70640336ea6c3930616385cddbd0e"
+    },
+    {
+      "seed": 7,
+      "seats": 22,
+      "walk": 0,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "819086fce55cef8030363f92020e4637ce00b96b63eea7c00b6a74f14255b7a9"
+    },
+    {
+      "seed": 7,
+      "seats": 22,
+      "walk": 0,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "e23d1469d3b6ec85b56c9967db4462c40342176b766d7f31cc9ea05e248861ef"
+    },
+    {
+      "seed": 7,
+      "seats": 22,
+      "walk": 9,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "4f0fc65adf47ed2e92bcac1b4cef76a2d01c0bbc4b3bda41b4b04c5cd733976e"
+    },
+    {
+      "seed": 7,
+      "seats": 22,
+      "walk": 9,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "d7f5be12ee6f8a08a983ea2530e7e5052e817fa6132e675dcbd3d9921b852c8b"
+    },
+    {
+      "seed": 7,
+      "seats": 22,
+      "walk": 18,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "1101e4789151a25337079f540404a48f0230e9e330536d6127fc8fba8f8c42cd"
+    },
+    {
+      "seed": 7,
+      "seats": 22,
+      "walk": 18,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "e2cdd22543188a0b4e62f1055f0b45bbdb27107c4087f10b87388a9c365fd70e"
+    },
+    {
+      "seed": 7,
+      "seats": 100,
+      "walk": 0,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "a298bc92ad87a902fc656ea1b9961a16fe28a01d09fe5020e08539c6ca848ca1"
+    },
+    {
+      "seed": 7,
+      "seats": 100,
+      "walk": 0,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "687f09b1cda55c226611a43146652ac2358999047a9e7325054abca210764986"
+    },
+    {
+      "seed": 7,
+      "seats": 100,
+      "walk": 9,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "e6eda9a105b874407a4d594d32a91a9b2137ebd012c3191b8fa2bdc870a2a64e"
+    },
+    {
+      "seed": 7,
+      "seats": 100,
+      "walk": 9,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "4fb111d18df13f3c5e90a64598da308e87996fdcae15932744e509cb03ce57b2"
+    },
+    {
+      "seed": 7,
+      "seats": 100,
+      "walk": 18,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "fad1ff5c24d1b5ea0cbd25b203466186fd80443517a049be662ad561e7d51924"
+    },
+    {
+      "seed": 7,
+      "seats": 100,
+      "walk": 18,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "1052b87e586477e598ed7af93327d194ee3ae592e2c5310cb8174441a0a21dcd"
+    },
+    {
+      "seed": 19,
+      "seats": 1,
+      "walk": 0,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "389edd80a928aeac8327641c7c9b9189e5d8ad1ae08e42d1f8f4aa998885c7f9"
+    },
+    {
+      "seed": 19,
+      "seats": 1,
+      "walk": 0,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "17346a31c21faeea540fe35e2a1e8fcc41e70640336ea6c3930616385cddbd0e"
+    },
+    {
+      "seed": 19,
+      "seats": 1,
+      "walk": 9,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "389edd80a928aeac8327641c7c9b9189e5d8ad1ae08e42d1f8f4aa998885c7f9"
+    },
+    {
+      "seed": 19,
+      "seats": 1,
+      "walk": 9,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "17346a31c21faeea540fe35e2a1e8fcc41e70640336ea6c3930616385cddbd0e"
+    },
+    {
+      "seed": 19,
+      "seats": 1,
+      "walk": 18,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "389edd80a928aeac8327641c7c9b9189e5d8ad1ae08e42d1f8f4aa998885c7f9"
+    },
+    {
+      "seed": 19,
+      "seats": 1,
+      "walk": 18,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "17346a31c21faeea540fe35e2a1e8fcc41e70640336ea6c3930616385cddbd0e"
+    },
+    {
+      "seed": 19,
+      "seats": 22,
+      "walk": 0,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "b1f066590f1e36cfc7e67451f1931d86d44d2119a844d252a26df3647246e7a1"
+    },
+    {
+      "seed": 19,
+      "seats": 22,
+      "walk": 0,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "475b34bde44da5792a8775eaded9ea6fb766ef1ddfb01ec71f2256cc63206408"
+    },
+    {
+      "seed": 19,
+      "seats": 22,
+      "walk": 9,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "bf6a9f7bea98b645033e8fb6b97fc6c732c7553c017e9aacf7e0c184ec4c86f8"
+    },
+    {
+      "seed": 19,
+      "seats": 22,
+      "walk": 9,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "c91c97ea3e3a9141b07e4030e61e1df8a80b67c7b0fce87ba5ec652c04380a50"
+    },
+    {
+      "seed": 19,
+      "seats": 22,
+      "walk": 18,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "06f6b39fbaea0930e609ee03ca74eb12954b9331b90c659cd4a6496c01aaf29d"
+    },
+    {
+      "seed": 19,
+      "seats": 22,
+      "walk": 18,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "f2bc3222f42c5f1d0ac2f74e2aaab24fef6c54a5dec62cda5cfc68ff0b778a79"
+    },
+    {
+      "seed": 19,
+      "seats": 100,
+      "walk": 0,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "5b0d1bba548947192117e510d87c00ed61a6638b0b62361ed1ded8e5be7abfa0"
+    },
+    {
+      "seed": 19,
+      "seats": 100,
+      "walk": 0,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "a7f2eecfb76528ddc053fb5a6b0b3347c36502835d188fffb0c0cd637be89b0e"
+    },
+    {
+      "seed": 19,
+      "seats": 100,
+      "walk": 9,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "dd7c067a18e14a5a70b0e9d61baa9e9adeaf772fcbcdc382bb04856a48c0c78b"
+    },
+    {
+      "seed": 19,
+      "seats": 100,
+      "walk": 9,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "1d19786e8f10f855e2d1822d13b65fe3af433fb71d5271f56e936c37b1eefa4f"
+    },
+    {
+      "seed": 19,
+      "seats": 100,
+      "walk": 18,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "e783b5d9558cc188140c66bb80b65faa7bb6a93909e14f07a568adbffdc277da"
+    },
+    {
+      "seed": 19,
+      "seats": 100,
+      "walk": 18,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "7c8a7ae622066f69cd840b2caab3f0c6783f855d8a467f40f9e5ccd9d2d7f8bd"
+    },
+    {
+      "seed": 91,
+      "seats": 1,
+      "walk": 0,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "389edd80a928aeac8327641c7c9b9189e5d8ad1ae08e42d1f8f4aa998885c7f9"
+    },
+    {
+      "seed": 91,
+      "seats": 1,
+      "walk": 0,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "17346a31c21faeea540fe35e2a1e8fcc41e70640336ea6c3930616385cddbd0e"
+    },
+    {
+      "seed": 91,
+      "seats": 1,
+      "walk": 9,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "389edd80a928aeac8327641c7c9b9189e5d8ad1ae08e42d1f8f4aa998885c7f9"
+    },
+    {
+      "seed": 91,
+      "seats": 1,
+      "walk": 9,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "17346a31c21faeea540fe35e2a1e8fcc41e70640336ea6c3930616385cddbd0e"
+    },
+    {
+      "seed": 91,
+      "seats": 1,
+      "walk": 18,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "389edd80a928aeac8327641c7c9b9189e5d8ad1ae08e42d1f8f4aa998885c7f9"
+    },
+    {
+      "seed": 91,
+      "seats": 1,
+      "walk": 18,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "17346a31c21faeea540fe35e2a1e8fcc41e70640336ea6c3930616385cddbd0e"
+    },
+    {
+      "seed": 91,
+      "seats": 22,
+      "walk": 0,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "e862e99ba9b6c8c8e83697e48f083658917ad4ccc2912f438e52e48195c8294d"
+    },
+    {
+      "seed": 91,
+      "seats": 22,
+      "walk": 0,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "587324c08e27f846f0d5342f9a4b2930773b5d6a357724afae5c6eb823ec60d8"
+    },
+    {
+      "seed": 91,
+      "seats": 22,
+      "walk": 9,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "bb37a9cb03b97e0aeaf348c5275e7822f606a961905242140d8d53c40fd92ebc"
+    },
+    {
+      "seed": 91,
+      "seats": 22,
+      "walk": 9,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "074e66d5b00fbc9f1d47395989f13d9152b33fc64081b411016a20a37f49ee0c"
+    },
+    {
+      "seed": 91,
+      "seats": 22,
+      "walk": 18,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "e1381668b9b68104e61e4b1341a9b301803e45f8af93e5fce8bbcc25730bd435"
+    },
+    {
+      "seed": 91,
+      "seats": 22,
+      "walk": 18,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "96647b40b717d185927a368a6173c46567cd12e206c5a43a77953ade048d8476"
+    },
+    {
+      "seed": 91,
+      "seats": 100,
+      "walk": 0,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "b305f084f8bc387cae8a76e7cbabfc81c9f22f2ef5408fc01c78a50f6a8d7acd"
+    },
+    {
+      "seed": 91,
+      "seats": 100,
+      "walk": 0,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "bb929b8edb0864c446686debc658cbd0644ff0e1901da149c91831cc94cea9f0"
+    },
+    {
+      "seed": 91,
+      "seats": 100,
+      "walk": 9,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "89332a50fab1e8691600077a21377f4ba9138bbfeeec8e78094b00d3aa6c4bc0"
+    },
+    {
+      "seed": 91,
+      "seats": 100,
+      "walk": 9,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "ba66217ac867bfa9c9a7cf965b358416a2f8d1c5b3f38d9c026d3d67d024ff96"
+    },
+    {
+      "seed": 91,
+      "seats": 100,
+      "walk": 18,
+      "late": 0,
+      "matches": 55,
+      "scores_sha256": "ee1d29292fc8c04cdda25d8b2b13afc39c6c600a3d2a2e7c53d7b9144e2ee24d"
+    },
+    {
+      "seed": 91,
+      "seats": 100,
+      "walk": 18,
+      "late": 7,
+      "matches": 55,
+      "scores_sha256": "d34929f42cc08c86d9f35e73a4920574c1a448bde10d3ac9c5723d5b36811273"
+    }
+  ],
+  "reference": {
+    "n": 90,
+    "median_us": 6708.208500000001,
+    "p95_us": 6914.083,
+    "samples_us": [
+      3541.542,
+      3372.291,
+      3469.375,
+      3492.75,
+      3410.083,
+      3492.417,
+      6668.125,
+      6660.166,
+      6826.042,
+      6623.042,
+      6734.666,
+      6774.209,
+      6678.5,
+      6629.75,
+      6794.666,
+      6871.834,
+      6737.208,
+      6764.208,
+      3465.917,
+      3566.125,
+      3358.292,
+      3519.209,
+      3552.375,
+      3390.084,
+      6726.459,
+      6759.708,
+      6891.708,
+      6811.875,
+      6907.25,
+      6704.75,
+      6756.125,
+      6935.042,
+      7219.167,
+      6763.5,
+      6810.083,
+      6764.5,
+      3463.834,
+      3428.667,
+      3543.541,
+      3448.291,
+      3519.667,
+      3582.666,
+      6642.167,
+      6711.667,
+      6872.625,
+      6764.375,
+      6670.917,
+      6777.084,
+      6716.333,
+      6728.208,
+      6769.875,
+      6914.083,
+      6699.667,
+      6754.709,
+      3547.834,
+      3510.208,
+      3400.209,
+      3509.208,
+      3485.041,
+      3463.042,
+      6793.542,
+      6882.709,
+      6671.583,
+      6733.084,
+      6927.125,
+      6820.833,
+      6686.542,
+      6773.916,
+      6737.791,
+      6757.625,
+      6799.916,
+      6768.042,
+      3444.0,
+      3498.167,
+      3586.791,
+      3402.458,
+      3514.625,
+      3537.375,
+      6721.291,
+      6665.917,
+      6853.375,
+      6835.666,
+      6660.333,
+      6765.042,
+      6830.417,
+      6682.166,
+      6768.5,
+      6930.25,
+      6678.167,
+      6728.417
+    ]
+  },
+  "masks": {
+    "n": 90,
+    "median_us": 93.458,
+    "p95_us": 102.208,
+    "samples_us": [
+      96.541,
+      85.875,
+      87.166,
+      87.0,
+      92.792,
+      85.458,
+      104.542,
+      96.375,
+      98.041,
+      91.292,
+      103.041,
+      94.125,
+      100.666,
+      96.0,
+      99.834,
+      94.583,
+      100.583,
+      91.625,
+      89.834,
+      85.167,
+      85.208,
+      83.042,
+      86.917,
+      83.333,
+      92.917,
+      90.334,
+      99.333,
+      97.209,
+      99.292,
+      94.833,
+      100.916,
+      95.875,
+      98.75,
+      92.333,
+      92.458,
+      89.625,
+      85.584,
+      82.0,
+      89.125,
+      86.792,
+      92.209,
+      89.0,
+      103.959,
+      94.541,
+      97.209,
+      90.75,
+      93.834,
+      92.291,
+      100.417,
+      94.958,
+      95.125,
+      90.334,
+      100.292,
+      94.5,
+      90.916,
+      85.125,
+      90.792,
+      85.417,
+      85.208,
+      82.5,
+      100.125,
+      102.084,
+      94.208,
+      95.542,
+      93.375,
+      88.542,
+      98.709,
+      92.333,
+      98.333,
+      94.042,
+      92.625,
+      103.292,
+      85.875,
+      100.0,
+      87.584,
+      82.375,
+      86.708,
+      87.75,
+      97.958,
+      94.958,
+      93.541,
+      89.167,
+      102.208,
+      89.291,
+      100.75,
+      95.625,
+      95.167,
+      98.75,
+      99.041,
+      92.875
+    ]
+  },
+  "ratio_of_medians": 71.77778788332728,
+  "profile": {
+    "legacy": [
+      {
+        "function": "simulate",
+        "calls": 56,
+        "exclusive_us": 4085.79
+      },
+      {
+        "function": "clock",
+        "calls": 17526,
+        "exclusive_us": 3112.89
+      },
+      {
+        "function": "<built-in method builtins.sum>",
+        "calls": 220,
+        "exclusive_us": 1420.32
+      },
+      {
+        "function": "<built-in method builtins.sorted>",
+        "calls": 224,
+        "exclusive_us": 1176.31
+      },
+      {
+        "function": "ready",
+        "calls": 26356,
+        "exclusive_us": 845.33
+      },
+      {
+        "function": "<lambda>",
+        "calls": 8736,
+        "exclusive_us": 628.99
+      }
+    ],
+    "masks": [
+      {
+        "function": "mask",
+        "calls": 56,
+        "exclusive_us": 94.76
+      },
+      {
+        "function": "runtime",
+        "calls": 334,
+        "exclusive_us": 36.39
+      },
+      {
+        "function": "score",
+        "calls": 55,
+        "exclusive_us": 21.5
+      },
+      {
+        "function": "<built-in method _bisect.bisect_right>",
+        "calls": 334,
+        "exclusive_us": 21.47
+      },
+      {
+        "function": "<genexpr>",
+        "calls": 158,
+        "exclusive_us": 14.29
+      },
+      {
+        "function": "<built-in method builtins.min>",
+        "calls": 334,
+        "exclusive_us": 14.06
+      }
+    ]
+  },
+  "full_races": {
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+    ],
+    "cold": {
+      "n": 24,
+      "median_us": 21154.25,
+      "p95_us": 21333.5,
+      "samples_us": [
+        21420.916,
+        21327.833,
+        21330.375,
+        21061.0,
+        21074.5,
+        21240.75,
+        21147.875,
+        21098.958,
+        21324.125,
+        21118.0,
+        21149.875,
+        21158.625,
+        21319.75,
+        21333.5,
+        21163.833,
+        21218.125,
+        21119.792,
+        21142.125,
+        21182.041,
+        21140.291,
+        21038.917,
+        21122.584,
+        21078.5,
+        21165.959
+      ]
+    },
+    "warm": {
+      "n": 24,
+      "median_us": 577.9585,
+      "p95_us": 616.042,
+      "samples_us": [
+        599.208,
+        594.042,
+        631.292,
+        552.709,
+        578.875,
+        573.583,
+        588.0,
+        584.583,
+        560.667,
+        554.0,
+        585.292,
+        578.209,
+        572.916,
+        582.0,
+        548.042,
+        563.5,
+        579.0,
+        577.708,
+        577.459,
+        616.042,
+        563.459,
+        569.792,
+        572.125,
+        580.666
+      ]
+    }
+  },
+  "examples": {
+    "missed": {
+      "id": "f87de84a3a53",
+      "config": {
+        "rules": {
+          "capacity": 22,
+          "delay": 9,
+          "minutes": 32,
+          "lead": 6,
+          "now": 15,
+          "allow": "both",
+          "driver": true,
+          "accessible": true
+        },
+        "seed": 7,
+        "overrun": 0,
+        "traffic": [
+          0,
+          0
+        ],
+        "sample": false,
+        "action": {
+          "loop": "DUMBO",
+          "depart": 33
+        },
+        "build": "dispatch.2"
+      },
+      "baseline": {
+        "loop": null,
+        "depart": null,
+        "on": 111,
+        "saved": 0,
+        "harmed": 0
+      },
+      "user": {
+        "loop": "DUMBO",
+        "depart": 33,
+        "on": 133,
+        "saved": 22,
+        "harmed": 0
+      },
+      "fixed": {
+        "loop": "DUMBO",
+        "depart": 35,
+        "on": 133,
+        "saved": 22,
+        "harmed": 0
+      },
+      "best": {
+        "loop": "DUMBO",
+        "depart": 33,
+        "on": 133,
+        "saved": 22,
+        "harmed": 0
+      },
+      "changes": {
+        "saved": [
+          "R034",
+          "R025",
+          "R035",
+          "R042",
+          "R021",
+          "R079",
+          "R075",
+          "R074",
+          "R050",
+          "R061",
+          "R070",
+          "R047",
+          "R081",
+          "R058",
+          "R048",
+          "R066",
+          "R043",
+          "R049",
+          "R063",
+          "R053",
+          "R073",
+          "R064"
+        ],
+        "harmed": [],
+        "earlier": [
+          "R028",
+          "R011",
+          "R060",
+          "R051",
+          "R052",
+          "R067",
+          "R065",
+          "R062",
+          "R057",
+          "R040",
+          "R027",
+          "R018",
+          "R055",
+          "R031",
+          "R039",
+          "R045",
+          "R033",
+          "R020",
+          "R041",
+          "R024",
+          "R030",
+          "R029",
+          "R082",
+          "R056",
+          "R068",
+          "R054",
+          "R046",
+          "R059",
+          "R044",
+          "R076",
+          "R071",
+          "R080",
+          "R072",
+          "R069",
+          "R077",
+          "R078"
+        ],
+        "later": [],
+        "same": [
+          "R006",
+          "R001",
+          "R026",
+          "R023",
+          "R032",
+          "R008",
+          "R022",
+          "R002",
+          "R005",
+          "R014",
+          "R004",
+          "R013",
+          "R012",
+          "R007",
+          "R009",
+          "R038",
+          "R036",
+          "R010",
+          "R037",
+          "R019",
+          "R017",
+          "R003",
+          "R016",
+          "R015",
+          "R086",
+          "R104",
+          "R085",
+          "R100",
+          "R094",
+          "R089",
+          "R102",
+          "R090",
+          "R087",
+          "R099",
+          "R101",
+          "R091",
+          "R088",
+          "R083",
+          "R092",
+          "R095",
+          "R103",
+          "R093",
+          "R098",
+          "R084",
+          "R097",
+          "R096",
+          "R108",
+          "R112",
+          "R110",
+          "R123",
+          "R107",
+          "R121",
+          "R120",
+          "R109",
+          "R115",
+          "R105",
+          "R125",
+          "R119",
+          "R124",
+          "R122",
+          "R111",
+          "R114",
+          "R106",
+          "R116",
+          "R118",
+          "R117",
+          "R113",
+          "R144",
+          "R137",
+          "R139",
+          "R130",
+          "R136",
+          "R142",
+          "R132",
+          "R146",
+          "R135",
+          "R129",
+          "R147",
+          "R126",
+          "R128",
+          "R143",
+          "R145",
+          "R127",
+          "R131",
+          "R134",
+          "R138",
+          "R133",
+          "R140",
+          "R141",
+          "R154",
+          "R155",
+          "R152",
+          "R153",
+          "R156",
+          "R151",
+          "R148",
+          "R150",
+          "R149"
+        ]
+      },
+      "sensitivity": [
+        {
+          "extra": 0,
+          "yours": 133,
+          "fixed": 133,
+          "simple": 133,
+          "nominal": 133
+        },
+        {
+          "extra": 1,
+          "yours": 133,
+          "fixed": 133,
+          "simple": 133,
+          "nominal": 111
+        },
+        {
+          "extra": 2,
+          "yours": 133,
+          "fixed": 133,
+          "simple": 133,
+          "nominal": 111
+        },
+        {
+          "extra": 3,
+          "yours": 133,
+          "fixed": 133,
+          "simple": 133,
+          "nominal": 111
+        },
+        {
+          "extra": 4,
+          "yours": 133,
+          "fixed": 133,
+          "simple": 133,
+          "nominal": 111
+        },
+        {
+          "extra": 7,
+          "yours": 133,
+          "fixed": 111,
+          "simple": 111,
+          "nominal": 111
+        },
+        {
+          "extra": 10,
+          "yours": 111,
+          "fixed": 111,
+          "simple": 111,
+          "nominal": 111
+        }
+      ],
+      "R021": {
+        "base": {
+          "pos": 50,
+          "loop": "DUMBO",
+          "ready": 35,
+          "walk": 12,
+          "transfer": 23,
+          "delay": 9,
+          "trip": "D-07:50-regular",
+          "depart": 50,
+          "arrive": 63,
+          "on": false
+        },
+        "branch": {
+          "pos": 50,
+          "loop": "DUMBO",
+          "ready": 35,
+          "walk": 12,
+          "transfer": 23,
+          "delay": 9,
+          "trip": "D-07:40-regular",
+          "depart": 40,
+          "arrive": 53,
+          "on": true
+        }
+      }
+    },
+    "harm": {
+      "id": "4b2fe81e1c8d",
+      "config": {
+        "rules": {
+          "capacity": 22,
+          "delay": 9,
+          "minutes": 32,
+          "lead": 6,
+          "now": 15,
+          "allow": "both",
+          "driver": true,
+          "accessible": true
+        },
+        "seed": 7,
+        "overrun": 0,
+        "traffic": [
+          0,
+          0
+        ],
+        "sample": false,
+        "action": {
+          "loop": "Atlantic Terminal",
+          "depart": 39
+        },
+        "build": "dispatch.2"
+      },
+      "baseline": {
+        "loop": null,
+        "depart": null,
+        "on": 111,
+        "saved": 0,
+        "harmed": 0
+      },
+      "user": {
+        "loop": "Atlantic Terminal",
+        "depart": 39,
+        "on": 96,
+        "saved": 7,
+        "harmed": 22
+      },
+      "fixed": {
+        "loop": "DUMBO",
+        "depart": 35,
+        "on": 133,
+        "saved": 22,
+        "harmed": 0
+      },
+      "best": {
+        "loop": "DUMBO",
+        "depart": 33,
+        "on": 133,
+        "saved": 22,
+        "harmed": 0
+      },
+      "changes": {
+        "saved": [
+          "R154",
+          "R155",
+          "R152",
+          "R153",
+          "R156",
+          "R151",
+          "R148"
+        ],
+        "harmed": [
+          "R144",
+          "R137",
+          "R139",
+          "R130",
+          "R136",
+          "R142",
+          "R132",
+          "R146",
+          "R135",
+          "R129",
+          "R147",
+          "R126",
+          "R128",
+          "R143",
+          "R145",
+          "R127",
+          "R131",
+          "R134",
+          "R138",
+          "R133",
+          "R140",
+          "R141"
+        ],
+        "earlier": [],
+        "later": [],
+        "same": [
+          "R006",
+          "R001",
+          "R026",
+          "R023",
+          "R032",
+          "R008",
+          "R022",
+          "R002",
+          "R005",
+          "R014",
+          "R004",
+          "R013",
+          "R012",
+          "R007",
+          "R009",
+          "R038",
+          "R036",
+          "R010",
+          "R037",
+          "R019",
+          "R017",
+          "R003",
+          "R016",
+          "R015",
+          "R028",
+          "R011",
+          "R060",
+          "R051",
+          "R052",
+          "R067",
+          "R065",
+          "R062",
+          "R057",
+          "R040",
+          "R027",
+          "R018",
+          "R055",
+          "R031",
+          "R039",
+          "R045",
+          "R033",
+          "R020",
+          "R041",
+          "R024",
+          "R030",
+          "R029",
+          "R034",
+          "R025",
+          "R035",
+          "R042",
+          "R021",
+          "R079",
+          "R075",
+          "R074",
+          "R050",
+          "R061",
+          "R070",
+          "R047",
+          "R081",
+          "R058",
+          "R048",
+          "R066",
+          "R043",
+          "R049",
+          "R063",
+          "R053",
+          "R073",
+          "R064",
+          "R082",
+          "R056",
+          "R068",
+          "R054",
+          "R046",
+          "R059",
+          "R044",
+          "R076",
+          "R071",
+          "R080",
+          "R072",
+          "R069",
+          "R077",
+          "R078",
+          "R086",
+          "R104",
+          "R085",
+          "R100",
+          "R094",
+          "R089",
+          "R102",
+          "R090",
+          "R087",
+          "R099",
+          "R101",
+          "R091",
+          "R088",
+          "R083",
+          "R092",
+          "R095",
+          "R103",
+          "R093",
+          "R098",
+          "R084",
+          "R097",
+          "R096",
+          "R108",
+          "R112",
+          "R110",
+          "R123",
+          "R107",
+          "R121",
+          "R120",
+          "R109",
+          "R115",
+          "R105",
+          "R125",
+          "R119",
+          "R124",
+          "R122",
+          "R111",
+          "R114",
+          "R106",
+          "R116",
+          "R118",
+          "R117",
+          "R113",
+          "R150",
+          "R149"
+        ]
+      },
+      "sensitivity": [
+        {
+          "extra": 0,
+          "yours": 96,
+          "fixed": 133,
+          "simple": 133,
+          "nominal": 133
+        },
+        {
+          "extra": 1,
+          "yours": 96,
+          "fixed": 133,
+          "simple": 133,
+          "nominal": 111
+        },
+        {
+          "extra": 2,
+          "yours": 96,
+          "fixed": 133,
+          "simple": 133,
+          "nominal": 111
+        },
+        {
+          "extra": 3,
+          "yours": 96,
+          "fixed": 133,
+          "simple": 133,
+          "nominal": 111
+        },
+        {
+          "extra": 4,
+          "yours": 96,
+          "fixed": 133,
+          "simple": 133,
+          "nominal": 111
+        },
+        {
+          "extra": 7,
+          "yours": 96,
+          "fixed": 111,
+          "simple": 111,
+          "nominal": 111
+        },
+        {
+          "extra": 10,
+          "yours": 96,
+          "fixed": 111,
+          "simple": 111,
+          "nominal": 111
+        }
+      ],
+      "R021": {
+        "base": {
+          "pos": 50,
+          "loop": "DUMBO",
+          "ready": 35,
+          "walk": 12,
+          "transfer": 23,
+          "delay": 9,
+          "trip": "D-07:50-regular",
+          "depart": 50,
+          "arrive": 63,
+          "on": false
+        },
+        "branch": {
+          "pos": 50,
+          "loop": "DUMBO",
+          "ready": 35,
+          "walk": 12,
+          "transfer": 23,
+          "delay": 9,
+          "trip": "D-07:50-regular",
+          "depart": 50,
+          "arrive": 63,
+          "on": false
+        }
+      }
+    },
+    "quiet": {
+      "id": "30aa9b492df4",
+      "config": {
+        "rules": {
+          "capacity": 100,
+          "delay": 0,
+          "minutes": 32,
+          "lead": 6,
+          "now": 15,
+          "allow": "both",
+          "driver": true,
+          "accessible": true
+        },
+        "seed": 7,
+        "overrun": 0,
+        "traffic": [
+          0,
+          0
+        ],
+        "sample": false,
+        "action": {
+          "loop": null,
+          "depart": null
+        },
+        "build": "dispatch.2"
+      },
+      "baseline": {
+        "loop": null,
+        "depart": null,
+        "on": 154,
+        "saved": 0,
+        "harmed": 0
+      },
+      "user": {
+        "loop": null,
+        "depart": null,
+        "on": 154,
+        "saved": 0,
+        "harmed": 0
+      },
+      "fixed": {
+        "loop": null,
+        "depart": null,
+        "on": 154,
+        "saved": 0,
+        "harmed": 0
+      },
+      "best": {
+        "loop": null,
+        "depart": null,
+        "on": 154,
+        "saved": 0,
+        "harmed": 0
+      },
+      "changes": {
+        "saved": [],
+        "harmed": [],
+        "earlier": [],
+        "later": [],
+        "same": [
+          "R006",
+          "R008",
+          "R002",
+          "R005",
+          "R014",
+          "R004",
+          "R013",
+          "R012",
+          "R007",
+          "R009",
+          "R001",
+          "R010",
+          "R017",
+          "R003",
+          "R016",
+          "R015",
+          "R011",
+          "R026",
+          "R023",
+          "R040",
+          "R027",
+          "R032",
+          "R018",
+          "R022",
+          "R031",
+          "R039",
+          "R033",
+          "R020",
+          "R041",
+          "R024",
+          "R030",
+          "R029",
+          "R038",
+          "R036",
+          "R034",
+          "R025",
+          "R037",
+          "R019",
+          "R035",
+          "R042",
+          "R021",
+          "R028",
+          "R050",
+          "R061",
+          "R060",
+          "R047",
+          "R051",
+          "R052",
+          "R067",
+          "R058",
+          "R048",
+          "R066",
+          "R043",
+          "R049",
+          "R063",
+          "R065",
+          "R053",
+          "R062",
+          "R057",
+          "R064",
+          "R056",
+          "R055",
+          "R068",
+          "R045",
+          "R054",
+          "R046",
+          "R059",
+          "R044",
+          "R079",
+          "R075",
+          "R076",
+          "R071",
+          "R080",
+          "R074",
+          "R070",
+          "R072",
+          "R069",
+          "R077",
+          "R081",
+          "R078",
+          "R073",
+          "R082",
+          "R086",
+          "R104",
+          "R085",
+          "R100",
+          "R094",
+          "R089",
+          "R102",
+          "R090",
+          "R087",
+          "R099",
+          "R101",
+          "R091",
+          "R088",
+          "R083",
+          "R092",
+          "R095",
+          "R103",
+          "R093",
+          "R098",
+          "R084",
+          "R097",
+          "R096",
+          "R108",
+          "R112",
+          "R110",
+          "R123",
+          "R107",
+          "R121",
+          "R120",
+          "R109",
+          "R115",
+          "R105",
+          "R125",
+          "R119",
+          "R124",
+          "R122",
+          "R111",
+          "R114",
+          "R106",
+          "R116",
+          "R118",
+          "R117",
+          "R113",
+          "R144",
+          "R137",
+          "R139",
+          "R130",
+          "R136",
+          "R142",
+          "R132",
+          "R146",
+          "R135",
+          "R129",
+          "R147",
+          "R126",
+          "R128",
+          "R143",
+          "R145",
+          "R127",
+          "R131",
+          "R134",
+          "R138",
+          "R133",
+          "R140",
+          "R141",
+          "R154",
+          "R155",
+          "R152",
+          "R153",
+          "R156",
+          "R151",
+          "R148",
+          "R150",
+          "R149"
+        ]
+      },
+      "sensitivity": [
+        {
+          "extra": 0,
+          "yours": 154,
+          "fixed": 154,
+          "simple": 154,
+          "nominal": 154
+        },
+        {
+          "extra": 1,
+          "yours": 154,
+          "fixed": 154,
+          "simple": 154,
+          "nominal": 154
+        },
+        {
+          "extra": 2,
+          "yours": 154,
+          "fixed": 154,
+          "simple": 154,
+          "nominal": 154
+        },
+        {
+          "extra": 3,
+          "yours": 154,
+          "fixed": 154,
+          "simple": 154,
+          "nominal": 154
+        },
+        {
+          "extra": 4,
+          "yours": 154,
+          "fixed": 154,
+          "simple": 154,
+          "nominal": 154
+        },
+        {
+          "extra": 7,
+          "yours": 154,
+          "fixed": 154,
+          "simple": 143,
+          "nominal": 154
+        },
+        {
+          "extra": 10,
+          "yours": 154,
+          "fixed": 154,
+          "simple": 143,
+          "nominal": 154
+        }
+      ],
+      "R021": {
+        "base": {
+          "pos": 40,
+          "loop": "DUMBO",
+          "ready": 26,
+          "walk": 3,
+          "transfer": 23,
+          "delay": 0,
+          "trip": "D-07:30-regular",
+          "depart": 30,
+          "arrive": 43,
+          "on": true
+        },
+        "branch": {
+          "pos": 40,
+          "loop": "DUMBO",
+          "ready": 26,
+          "walk": 3,
+          "transfer": 23,
+          "delay": 0,
+          "trip": "D-07:30-regular",
+          "depart": 30,
+          "arrive": 43,
+          "on": true
+        }
+      }
+    },
+    "surge": {
+      "id": "26f25d665031",
+      "config": {
+        "rules": {
+          "capacity": 22,
+          "delay": 9,
+          "minutes": 32,
+          "lead": 6,
+          "now": 15,
+          "allow": "both",
+          "driver": true,
+          "accessible": true
+        },
+        "seed": 1315,
+        "overrun": 5,
+        "traffic": [
+          2,
+          1
+        ],
+        "sample": true,
+        "action": {
+          "loop": "DUMBO",
+          "depart": 35
+        },
+        "build": "dispatch.2"
+      },
+      "baseline": {
+        "loop": null,
+        "depart": null,
+        "on": 113,
+        "saved": 0,
+        "harmed": 0
+      },
+      "user": {
+        "loop": "DUMBO",
+        "depart": 35,
+        "on": 110,
+        "saved": 19,
+        "harmed": 22
+      },
+      "fixed": {
+        "loop": "DUMBO",
+        "depart": 35,
+        "on": 110,
+        "saved": 19,
+        "harmed": 22
+      },
+      "best": {
+        "loop": "DUMBO",
+        "depart": 34,
+        "on": 132,
+        "saved": 19,
+        "harmed": 0
+      },
+      "changes": {
+        "saved": [
+          "R030",
+          "X046",
+          "R032",
+          "R033",
+          "R037",
+          "R031",
+          "R049",
+          "R043",
+          "X061",
+          "R072",
+          "R067",
+          "R061",
+          "R057",
+          "R053",
+          "R063",
+          "R062",
+          "R077",
+          "R050",
+          "R044"
+        ],
+        "harmed": [
+          "R027",
+          "R022",
+          "R034",
+          "R019",
+          "R026",
+          "R038",
+          "R059",
+          "R065",
+          "R042",
+          "R018",
+          "R060",
+          "R023",
+          "R021",
+          "R041",
+          "R046",
+          "R035",
+          "R036",
+          "R025",
+          "X032",
+          "R040",
+          "R020",
+          "R029"
+        ],
+        "earlier": [
+          "R047",
+          "R055",
+          "R048",
+          "X047",
+          "R068",
+          "R052",
+          "R051",
+          "R066",
+          "R058",
+          "R045",
+          "R076",
+          "X079",
+          "R070",
+          "R074",
+          "R079",
+          "R078",
+          "R069",
+          "R080",
+          "R082",
+          "R075",
+          "R073"
+        ],
+        "later": [],
+        "same": [
+          "X006",
+          "R013",
+          "R006",
+          "R003",
+          "R012",
+          "R007",
+          "R014",
+          "R016",
+          "R009",
+          "X039",
+          "R039",
+          "R024",
+          "R017",
+          "R002",
+          "R015",
+          "R004",
+          "R010",
+          "R008",
+          "X028",
+          "R028",
+          "R001",
+          "R005",
+          "R011",
+          "R054",
+          "R056",
+          "X051",
+          "R064",
+          "X050",
+          "X075",
+          "R071",
+          "R081",
+          "R102",
+          "X088",
+          "R099",
+          "R089",
+          "R088",
+          "R103",
+          "R097",
+          "R100",
+          "X098",
+          "X100",
+          "R084",
+          "R090",
+          "R101",
+          "X094",
+          "R093",
+          "R098",
+          "R085",
+          "R104",
+          "R092",
+          "R086",
+          "R083",
+          "R087",
+          "R094",
+          "R096",
+          "R091",
+          "R095",
+          "R123",
+          "R107",
+          "R112",
+          "R113",
+          "R115",
+          "R108",
+          "R125",
+          "R114",
+          "R105",
+          "R111",
+          "R124",
+          "X108",
+          "R122",
+          "R117",
+          "R121",
+          "R116",
+          "R118",
+          "R119",
+          "R106",
+          "R120",
+          "R110",
+          "R109",
+          "X119",
+          "X116",
+          "X132",
+          "R132",
+          "R138",
+          "R133",
+          "R147",
+          "X130",
+          "X128",
+          "R136",
+          "R145",
+          "R127",
+          "R128",
+          "R139",
+          "R130",
+          "R144",
+          "R137",
+          "R131",
+          "R143",
+          "R141",
+          "R142",
+          "R129",
+          "R126",
+          "R146",
+          "R135",
+          "R134",
+          "R140",
+          "X154",
+          "R155",
+          "R154",
+          "R149",
+          "R156",
+          "R148",
+          "R150",
+          "R153",
+          "R151",
+          "R152"
+        ]
+      },
+      "sensitivity": [
+        {
+          "extra": 0,
+          "yours": 132,
+          "fixed": 132,
+          "simple": 132,
+          "nominal": 113
+        },
+        {
+          "extra": 1,
+          "yours": 132,
+          "fixed": 132,
+          "simple": 132,
+          "nominal": 113
+        },
+        {
+          "extra": 2,
+          "yours": 132,
+          "fixed": 132,
+          "simple": 132,
+          "nominal": 113
+        },
+        {
+          "extra": 3,
+          "yours": 132,
+          "fixed": 132,
+          "simple": 132,
+          "nominal": 113
+        },
+        {
+          "extra": 4,
+          "yours": 132,
+          "fixed": 132,
+          "simple": 132,
+          "nominal": 113
+        },
+        {
+          "extra": 7,
+          "yours": 110,
+          "fixed": 110,
+          "simple": 110,
+          "nominal": 113
+        },
+        {
+          "extra": 10,
+          "yours": 110,
+          "fixed": 110,
+          "simple": 110,
+          "nominal": 113
+        }
+      ],
+      "R021": {
+        "base": {
+          "pos": 37,
+          "loop": "DUMBO",
+          "ready": 33,
+          "walk": 12,
+          "transfer": 21,
+          "delay": 9,
+          "trip": "D-07:40-regular",
+          "depart": 40,
+          "arrive": 55,
+          "on": true
+        },
+        "branch": {
+          "pos": 37,
+          "loop": "DUMBO",
+          "ready": 33,
+          "walk": 12,
+          "transfer": 21,
+          "delay": 9,
+          "trip": "D-07:35-extra",
+          "depart": 35,
+          "arrive": 61,
+          "on": false
+        }
+      }
+    }
+  },
+  "prospective": {
+    "policy": {
+      "loop": "DUMBO",
+      "depart": 35
+    },
+    "heuristic": {
+      "loop": "DUMBO",
+      "depart": 35
+    },
+    "seeds": [
+      1000,
+      1001,
+      1002,
+      1003,
+      1004,
+      1005,
+      1006,
+      1007,
+      1008,
+      1009,
+      1010,
+      1011,
+      1012,
+      1013,
+      1014,
+      1015,
+      1016,
+      1017,
+      1018,
+      1019,
+      1020,
+      1021,
+      1022,
+      1023,
+      1024,
+      1025,
+      1026,
+      1027,
+      1028,
+      1029,
+      1030,
+      1031
+    ],
+    "held": {
+      "shock": false,
+      "rows": [
+        {
+          "seed": 1100,
+          "demand": 150,
+          "traffic": [
+            1,
+            0
+          ],
+          "overrun": 0,
+          "normal": 112,
+          "simple": 118,
+          "fixed": 118,
+          "hindsight": 121,
+          "best": {
+            "loop": "Atlantic Terminal",
+            "depart": 34
+          },
+          "harmed": 0,
+          "saved": 6,
+          "overtime": 0
+        },
+        {
+          "seed": 1101,
+          "demand": 156,
+          "traffic": [
+            -1,
+            0
+          ],
+          "overrun": 0,
+          "normal": 113,
+          "simple": 135,
+          "fixed": 135,
+          "hindsight": 135,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 35
+          },
+          "harmed": 0,
+          "saved": 22,
+          "overtime": 0
+        },
+        {
+          "seed": 1102,
+          "demand": 154,
+          "traffic": [
+            -1,
+            1
+          ],
+          "overrun": 1,
+          "normal": 109,
+          "simple": 130,
+          "fixed": 130,
+          "hindsight": 131,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 41
+          },
+          "harmed": 0,
+          "saved": 21,
+          "overtime": 0
+        },
+        {
+          "seed": 1103,
+          "demand": 159,
+          "traffic": [
+            0,
+            -1
+          ],
+          "overrun": 0,
+          "normal": 113,
+          "simple": 133,
+          "fixed": 133,
+          "hindsight": 134,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 41
+          },
+          "harmed": 0,
+          "saved": 20,
+          "overtime": 0
+        },
+        {
+          "seed": 1104,
+          "demand": 148,
+          "traffic": [
+            -1,
+            2
+          ],
+          "overrun": 3,
+          "normal": 109,
+          "simple": 124,
+          "fixed": 124,
+          "hindsight": 124,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 33
+          },
+          "harmed": 0,
+          "saved": 15,
+          "overtime": 0
+        },
+        {
+          "seed": 1105,
+          "demand": 164,
+          "traffic": [
+            0,
+            2
+          ],
+          "overrun": 3,
+          "normal": 114,
+          "simple": 132,
+          "fixed": 132,
+          "hindsight": 132,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 35
+          },
+          "harmed": 0,
+          "saved": 18,
+          "overtime": 0
+        },
+        {
+          "seed": 1106,
+          "demand": 146,
+          "traffic": [
+            1,
+            2
+          ],
+          "overrun": 0,
+          "normal": 110,
+          "simple": 125,
+          "fixed": 125,
+          "hindsight": 125,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 33
+          },
+          "harmed": 0,
+          "saved": 15,
+          "overtime": 0
+        },
+        {
+          "seed": 1107,
+          "demand": 159,
+          "traffic": [
+            0,
+            1
+          ],
+          "overrun": 0,
+          "normal": 113,
+          "simple": 133,
+          "fixed": 133,
+          "hindsight": 135,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 41
+          },
+          "harmed": 0,
+          "saved": 20,
+          "overtime": 0
+        },
+        {
+          "seed": 1108,
+          "demand": 168,
+          "traffic": [
+            1,
+            2
+          ],
+          "overrun": 0,
+          "normal": 116,
+          "simple": 128,
+          "fixed": 128,
+          "hindsight": 133,
+          "best": {
+            "loop": "Atlantic Terminal",
+            "depart": 33
+          },
+          "harmed": 0,
+          "saved": 12,
+          "overtime": 0
+        },
+        {
+          "seed": 1109,
+          "demand": 141,
+          "traffic": [
+            0,
+            1
+          ],
+          "overrun": 2,
+          "normal": 108,
+          "simple": 112,
+          "fixed": 112,
+          "hindsight": 116,
+          "best": {
+            "loop": "Atlantic Terminal",
+            "depart": 34
+          },
+          "harmed": 0,
+          "saved": 4,
+          "overtime": 0
+        },
+        {
+          "seed": 1110,
+          "demand": 171,
+          "traffic": [
+            0,
+            2
+          ],
+          "overrun": 0,
+          "normal": 112,
+          "simple": 134,
+          "fixed": 134,
+          "hindsight": 134,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 35
+          },
+          "harmed": 0,
+          "saved": 22,
+          "overtime": 0
+        },
+        {
+          "seed": 1111,
+          "demand": 170,
+          "traffic": [
+            2,
+            0
+          ],
+          "overrun": 3,
+          "normal": 113,
+          "simple": 135,
+          "fixed": 135,
+          "hindsight": 135,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 34
+          },
+          "harmed": 0,
+          "saved": 22,
+          "overtime": 0
+        },
+        {
+          "seed": 1112,
+          "demand": 150,
+          "traffic": [
+            0,
+            1
+          ],
+          "overrun": 3,
+          "normal": 105,
+          "simple": 127,
+          "fixed": 127,
+          "hindsight": 127,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 33
+          },
+          "harmed": 0,
+          "saved": 22,
+          "overtime": 0
+        },
+        {
+          "seed": 1113,
+          "demand": 158,
+          "traffic": [
+            0,
+            0
+          ],
+          "overrun": 0,
+          "normal": 116,
+          "simple": 130,
+          "fixed": 130,
+          "hindsight": 133,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 41
+          },
+          "harmed": 0,
+          "saved": 14,
+          "overtime": 0
+        },
+        {
+          "seed": 1114,
+          "demand": 152,
+          "traffic": [
+            1,
+            0
+          ],
+          "overrun": 0,
+          "normal": 113,
+          "simple": 132,
+          "fixed": 132,
+          "hindsight": 132,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 35
+          },
+          "harmed": 0,
+          "saved": 19,
+          "overtime": 0
+        },
+        {
+          "seed": 1115,
+          "demand": 164,
+          "traffic": [
+            0,
+            2
+          ],
+          "overrun": 0,
+          "normal": 116,
+          "simple": 127,
+          "fixed": 127,
+          "hindsight": 133,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 41
+          },
+          "harmed": 0,
+          "saved": 11,
+          "overtime": 0
+        },
+        {
+          "seed": 1116,
+          "demand": 169,
+          "traffic": [
+            1,
+            1
+          ],
+          "overrun": 0,
+          "normal": 116,
+          "simple": 130,
+          "fixed": 130,
+          "hindsight": 131,
+          "best": {
+            "loop": "Atlantic Terminal",
+            "depart": 34
+          },
+          "harmed": 0,
+          "saved": 14,
+          "overtime": 0
+        },
+        {
+          "seed": 1117,
+          "demand": 163,
+          "traffic": [
+            1,
+            -1
+          ],
+          "overrun": 0,
+          "normal": 111,
+          "simple": 133,
+          "fixed": 133,
+          "hindsight": 133,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 34
+          },
+          "harmed": 0,
+          "saved": 22,
+          "overtime": 0
+        },
+        {
+          "seed": 1118,
+          "demand": 156,
+          "traffic": [
+            1,
+            1
+          ],
+          "overrun": 3,
+          "normal": 114,
+          "simple": 127,
+          "fixed": 127,
+          "hindsight": 129,
+          "best": {
+            "loop": "Atlantic Terminal",
+            "depart": 32
+          },
+          "harmed": 0,
+          "saved": 13,
+          "overtime": 0
+        },
+        {
+          "seed": 1119,
+          "demand": 167,
+          "traffic": [
+            0,
+            0
+          ],
+          "overrun": 3,
+          "normal": 117,
+          "simple": 139,
+          "fixed": 139,
+          "hindsight": 139,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 34
+          },
+          "harmed": 0,
+          "saved": 22,
+          "overtime": 0
+        },
+        {
+          "seed": 1120,
+          "demand": 158,
+          "traffic": [
+            0,
+            -1
+          ],
+          "overrun": 2,
+          "normal": 111,
+          "simple": 133,
+          "fixed": 133,
+          "hindsight": 133,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 33
+          },
+          "harmed": 0,
+          "saved": 22,
+          "overtime": 0
+        },
+        {
+          "seed": 1121,
+          "demand": 161,
+          "traffic": [
+            0,
+            -1
+          ],
+          "overrun": 0,
+          "normal": 111,
+          "simple": 133,
+          "fixed": 133,
+          "hindsight": 133,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 33
+          },
+          "harmed": 0,
+          "saved": 22,
+          "overtime": 0
+        },
+        {
+          "seed": 1122,
+          "demand": 163,
+          "traffic": [
+            0,
+            0
+          ],
+          "overrun": 0,
+          "normal": 113,
+          "simple": 130,
+          "fixed": 130,
+          "hindsight": 135,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 41
+          },
+          "harmed": 0,
+          "saved": 17,
+          "overtime": 0
+        },
+        {
+          "seed": 1123,
+          "demand": 143,
+          "traffic": [
+            0,
+            0
+          ],
+          "overrun": 2,
+          "normal": 106,
+          "simple": 117,
+          "fixed": 117,
+          "hindsight": 117,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 32
+          },
+          "harmed": 0,
+          "saved": 11,
+          "overtime": 0
+        },
+        {
+          "seed": 1124,
+          "demand": 146,
+          "traffic": [
+            -1,
+            0
+          ],
+          "overrun": 2,
+          "normal": 107,
+          "simple": 120,
+          "fixed": 120,
+          "hindsight": 120,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 33
+          },
+          "harmed": 0,
+          "saved": 13,
+          "overtime": 0
+        },
+        {
+          "seed": 1125,
+          "demand": 159,
+          "traffic": [
+            2,
+            1
+          ],
+          "overrun": 0,
+          "normal": 113,
+          "simple": 133,
+          "fixed": 133,
+          "hindsight": 133,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 35
+          },
+          "harmed": 0,
+          "saved": 20,
+          "overtime": 0
+        },
+        {
+          "seed": 1126,
+          "demand": 155,
+          "traffic": [
+            0,
+            0
+          ],
+          "overrun": 0,
+          "normal": 113,
+          "simple": 133,
+          "fixed": 133,
+          "hindsight": 134,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 41
+          },
+          "harmed": 0,
+          "saved": 20,
+          "overtime": 0
+        },
+        {
+          "seed": 1127,
+          "demand": 157,
+          "traffic": [
+            2,
+            0
+          ],
+          "overrun": 0,
+          "normal": 111,
+          "simple": 125,
+          "fixed": 125,
+          "hindsight": 125,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 33
+          },
+          "harmed": 0,
+          "saved": 14,
+          "overtime": 0
+        },
+        {
+          "seed": 1128,
+          "demand": 153,
+          "traffic": [
+            0,
+            0
+          ],
+          "overrun": 0,
+          "normal": 111,
+          "simple": 125,
+          "fixed": 125,
+          "hindsight": 127,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 41
+          },
+          "harmed": 0,
+          "saved": 14,
+          "overtime": 0
+        },
+        {
+          "seed": 1129,
+          "demand": 165,
+          "traffic": [
+            1,
+            0
+          ],
+          "overrun": 0,
+          "normal": 113,
+          "simple": 133,
+          "fixed": 133,
+          "hindsight": 133,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 34
+          },
+          "harmed": 0,
+          "saved": 20,
+          "overtime": 0
+        },
+        {
+          "seed": 1130,
+          "demand": 149,
+          "traffic": [
+            1,
+            1
+          ],
+          "overrun": 1,
+          "normal": 106,
+          "simple": 124,
+          "fixed": 124,
+          "hindsight": 124,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 33
+          },
+          "harmed": 0,
+          "saved": 18,
+          "overtime": 0
+        },
+        {
+          "seed": 1131,
+          "demand": 148,
+          "traffic": [
+            -1,
+            0
+          ],
+          "overrun": 0,
+          "normal": 116,
+          "simple": 122,
+          "fixed": 122,
+          "hindsight": 127,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 42
+          },
+          "harmed": 0,
+          "saved": 6,
+          "overtime": 0
+        }
+      ],
+      "means": {
+        "demand": 156.938,
+        "normal": 111.906,
+        "simple": 128.5,
+        "fixed": 128.5,
+        "hindsight": 129.781,
+        "harmed": 0,
+        "saved": 16.594
+      },
+      "wins": 0,
+      "losses": 0,
+      "ties": 32,
+      "worst": 0,
+      "late_shifts": 0,
+      "lower_than_base": 0
+    },
+    "shock": {
+      "shock": true,
+      "rows": [
+        {
+          "seed": 1300,
+          "demand": 219,
+          "traffic": [
+            2,
+            4
+          ],
+          "overrun": 5,
+          "normal": 97,
+          "simple": 97,
+          "fixed": 97,
+          "hindsight": 119,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 32
+          },
+          "harmed": 22,
+          "saved": 22,
+          "overtime": 0
+        },
+        {
+          "seed": 1301,
+          "demand": 216,
+          "traffic": [
+            3,
+            1
+          ],
+          "overrun": 5,
+          "normal": 119,
+          "simple": 119,
+          "fixed": 119,
+          "hindsight": 139,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 33
+          },
+          "harmed": 22,
+          "saved": 22,
+          "overtime": 0
+        },
+        {
+          "seed": 1302,
+          "demand": 218,
+          "traffic": [
+            4,
+            4
+          ],
+          "overrun": 9,
+          "normal": 94,
+          "simple": 94,
+          "fixed": 94,
+          "hindsight": 115,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 25
+          },
+          "harmed": 22,
+          "saved": 22,
+          "overtime": 0
+        },
+        {
+          "seed": 1303,
+          "demand": 190,
+          "traffic": [
+            2,
+            2
+          ],
+          "overrun": 8,
+          "normal": 120,
+          "simple": 120,
+          "fixed": 120,
+          "hindsight": 130,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 31
+          },
+          "harmed": 22,
+          "saved": 22,
+          "overtime": 0
+        },
+        {
+          "seed": 1304,
+          "demand": 214,
+          "traffic": [
+            3,
+            2
+          ],
+          "overrun": 9,
+          "normal": 121,
+          "simple": 121,
+          "fixed": 121,
+          "hindsight": 133,
+          "best": {
+            "loop": "Atlantic Terminal",
+            "depart": 24
+          },
+          "harmed": 22,
+          "saved": 22,
+          "overtime": 0
+        },
+        {
+          "seed": 1305,
+          "demand": 214,
+          "traffic": [
+            2,
+            1
+          ],
+          "overrun": 8,
+          "normal": 116,
+          "simple": 116,
+          "fixed": 116,
+          "hindsight": 130,
+          "best": {
+            "loop": "Atlantic Terminal",
+            "depart": 23
+          },
+          "harmed": 22,
+          "saved": 22,
+          "overtime": 0
+        },
+        {
+          "seed": 1306,
+          "demand": 203,
+          "traffic": [
+            3,
+            2
+          ],
+          "overrun": 7,
+          "normal": 113,
+          "simple": 113,
+          "fixed": 113,
+          "hindsight": 128,
+          "best": {
+            "loop": "Atlantic Terminal",
+            "depart": 24
+          },
+          "harmed": 22,
+          "saved": 22,
+          "overtime": 0
+        },
+        {
+          "seed": 1307,
+          "demand": 190,
+          "traffic": [
+            1,
+            3
+          ],
+          "overrun": 5,
+          "normal": 116,
+          "simple": 138,
+          "fixed": 138,
+          "hindsight": 138,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 33
+          },
+          "harmed": 0,
+          "saved": 22,
+          "overtime": 0
+        },
+        {
+          "seed": 1308,
+          "demand": 197,
+          "traffic": [
+            2,
+            2
+          ],
+          "overrun": 6,
+          "normal": 117,
+          "simple": 117,
+          "fixed": 117,
+          "hindsight": 139,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 33
+          },
+          "harmed": 22,
+          "saved": 22,
+          "overtime": 0
+        },
+        {
+          "seed": 1309,
+          "demand": 193,
+          "traffic": [
+            3,
+            2
+          ],
+          "overrun": 8,
+          "normal": 116,
+          "simple": 116,
+          "fixed": 116,
+          "hindsight": 126,
+          "best": {
+            "loop": "Atlantic Terminal",
+            "depart": 23
+          },
+          "harmed": 22,
+          "saved": 22,
+          "overtime": 0
+        },
+        {
+          "seed": 1310,
+          "demand": 206,
+          "traffic": [
+            2,
+            4
+          ],
+          "overrun": 7,
+          "normal": 94,
+          "simple": 94,
+          "fixed": 94,
+          "hindsight": 116,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 31
+          },
+          "harmed": 22,
+          "saved": 22,
+          "overtime": 0
+        },
+        {
+          "seed": 1311,
+          "demand": 204,
+          "traffic": [
+            3,
+            3
+          ],
+          "overrun": 6,
+          "normal": 118,
+          "simple": 118,
+          "fixed": 118,
+          "hindsight": 140,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 32
+          },
+          "harmed": 22,
+          "saved": 22,
+          "overtime": 0
+        },
+        {
+          "seed": 1312,
+          "demand": 204,
+          "traffic": [
+            4,
+            2
+          ],
+          "overrun": 8,
+          "normal": 120,
+          "simple": 120,
+          "fixed": 120,
+          "hindsight": 129,
+          "best": {
+            "loop": "Atlantic Terminal",
+            "depart": 23
+          },
+          "harmed": 22,
+          "saved": 22,
+          "overtime": 0
+        },
+        {
+          "seed": 1313,
+          "demand": 205,
+          "traffic": [
+            4,
+            2
+          ],
+          "overrun": 6,
+          "normal": 117,
+          "simple": 117,
+          "fixed": 117,
+          "hindsight": 136,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 31
+          },
+          "harmed": 22,
+          "saved": 22,
+          "overtime": 0
+        },
+        {
+          "seed": 1314,
+          "demand": 220,
+          "traffic": [
+            2,
+            2
+          ],
+          "overrun": 5,
+          "normal": 114,
+          "simple": 114,
+          "fixed": 114,
+          "hindsight": 136,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 32
+          },
+          "harmed": 22,
+          "saved": 22,
+          "overtime": 0
+        },
+        {
+          "seed": 1315,
+          "demand": 178,
+          "traffic": [
+            2,
+            1
+          ],
+          "overrun": 5,
+          "normal": 113,
+          "simple": 110,
+          "fixed": 110,
+          "hindsight": 132,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 34
+          },
+          "harmed": 22,
+          "saved": 19,
+          "overtime": 0
+        },
+        {
+          "seed": 1316,
+          "demand": 186,
+          "traffic": [
+            4,
+            2
+          ],
+          "overrun": 5,
+          "normal": 118,
+          "simple": 115,
+          "fixed": 115,
+          "hindsight": 131,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 32
+          },
+          "harmed": 22,
+          "saved": 19,
+          "overtime": 0
+        },
+        {
+          "seed": 1317,
+          "demand": 202,
+          "traffic": [
+            2,
+            4
+          ],
+          "overrun": 5,
+          "normal": 90,
+          "simple": 90,
+          "fixed": 90,
+          "hindsight": 112,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 32
+          },
+          "harmed": 22,
+          "saved": 22,
+          "overtime": 0
+        },
+        {
+          "seed": 1318,
+          "demand": 178,
+          "traffic": [
+            2,
+            1
+          ],
+          "overrun": 7,
+          "normal": 115,
+          "simple": 115,
+          "fixed": 115,
+          "hindsight": 130,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 32
+          },
+          "harmed": 22,
+          "saved": 22,
+          "overtime": 0
+        },
+        {
+          "seed": 1319,
+          "demand": 197,
+          "traffic": [
+            2,
+            1
+          ],
+          "overrun": 9,
+          "normal": 117,
+          "simple": 117,
+          "fixed": 117,
+          "hindsight": 126,
+          "best": {
+            "loop": "Atlantic Terminal",
+            "depart": 23
+          },
+          "harmed": 22,
+          "saved": 22,
+          "overtime": 0
+        },
+        {
+          "seed": 1320,
+          "demand": 204,
+          "traffic": [
+            2,
+            4
+          ],
+          "overrun": 5,
+          "normal": 93,
+          "simple": 93,
+          "fixed": 93,
+          "hindsight": 115,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 32
+          },
+          "harmed": 22,
+          "saved": 22,
+          "overtime": 0
+        },
+        {
+          "seed": 1321,
+          "demand": 193,
+          "traffic": [
+            2,
+            4
+          ],
+          "overrun": 9,
+          "normal": 93,
+          "simple": 93,
+          "fixed": 93,
+          "hindsight": 106,
+          "best": {
+            "loop": "Atlantic Terminal",
+            "depart": 23
+          },
+          "harmed": 22,
+          "saved": 22,
+          "overtime": 0
+        },
+        {
+          "seed": 1322,
+          "demand": 191,
+          "traffic": [
+            3,
+            3
+          ],
+          "overrun": 7,
+          "normal": 114,
+          "simple": 114,
+          "fixed": 114,
+          "hindsight": 125,
+          "best": {
+            "loop": "Atlantic Terminal",
+            "depart": 23
+          },
+          "harmed": 22,
+          "saved": 22,
+          "overtime": 0
+        },
+        {
+          "seed": 1323,
+          "demand": 209,
+          "traffic": [
+            2,
+            3
+          ],
+          "overrun": 6,
+          "normal": 113,
+          "simple": 113,
+          "fixed": 113,
+          "hindsight": 135,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 33
+          },
+          "harmed": 22,
+          "saved": 22,
+          "overtime": 0
+        },
+        {
+          "seed": 1324,
+          "demand": 214,
+          "traffic": [
+            2,
+            3
+          ],
+          "overrun": 9,
+          "normal": 118,
+          "simple": 118,
+          "fixed": 118,
+          "hindsight": 135,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 25
+          },
+          "harmed": 22,
+          "saved": 22,
+          "overtime": 0
+        },
+        {
+          "seed": 1325,
+          "demand": 201,
+          "traffic": [
+            4,
+            2
+          ],
+          "overrun": 9,
+          "normal": 120,
+          "simple": 120,
+          "fixed": 120,
+          "hindsight": 133,
+          "best": {
+            "loop": "Atlantic Terminal",
+            "depart": 25
+          },
+          "harmed": 22,
+          "saved": 22,
+          "overtime": 0
+        },
+        {
+          "seed": 1326,
+          "demand": 195,
+          "traffic": [
+            1,
+            2
+          ],
+          "overrun": 6,
+          "normal": 112,
+          "simple": 112,
+          "fixed": 112,
+          "hindsight": 134,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 32
+          },
+          "harmed": 22,
+          "saved": 22,
+          "overtime": 0
+        },
+        {
+          "seed": 1327,
+          "demand": 191,
+          "traffic": [
+            4,
+            1
+          ],
+          "overrun": 9,
+          "normal": 117,
+          "simple": 117,
+          "fixed": 117,
+          "hindsight": 125,
+          "best": {
+            "loop": "Atlantic Terminal",
+            "depart": 23
+          },
+          "harmed": 22,
+          "saved": 22,
+          "overtime": 0
+        },
+        {
+          "seed": 1328,
+          "demand": 196,
+          "traffic": [
+            2,
+            2
+          ],
+          "overrun": 9,
+          "normal": 114,
+          "simple": 114,
+          "fixed": 114,
+          "hindsight": 128,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 24
+          },
+          "harmed": 22,
+          "saved": 22,
+          "overtime": 0
+        },
+        {
+          "seed": 1329,
+          "demand": 199,
+          "traffic": [
+            4,
+            3
+          ],
+          "overrun": 6,
+          "normal": 120,
+          "simple": 120,
+          "fixed": 120,
+          "hindsight": 134,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 31
+          },
+          "harmed": 22,
+          "saved": 22,
+          "overtime": 0
+        },
+        {
+          "seed": 1330,
+          "demand": 208,
+          "traffic": [
+            3,
+            1
+          ],
+          "overrun": 5,
+          "normal": 115,
+          "simple": 115,
+          "fixed": 115,
+          "hindsight": 137,
+          "best": {
+            "loop": "DUMBO",
+            "depart": 32
+          },
+          "harmed": 22,
+          "saved": 22,
+          "overtime": 0
+        },
+        {
+          "seed": 1331,
+          "demand": 223,
+          "traffic": [
+            2,
+            4
+          ],
+          "overrun": 9,
+          "normal": 95,
+          "simple": 95,
+          "fixed": 95,
+          "hindsight": 117,
+          "best": {
+            "loop": "Atlantic Terminal",
+            "depart": 23
+          },
+          "harmed": 22,
+          "saved": 22,
+          "overtime": 0
+        }
+      ],
+      "means": {
+        "demand": 201.812,
+        "normal": 111.531,
+        "simple": 112.031,
+        "fixed": 112.031,
+        "hindsight": 128.406,
+        "harmed": 21.312,
+        "saved": 21.812
+      },
+      "wins": 0,
+      "losses": 0,
+      "ties": 32,
+      "worst": 0,
+      "late_shifts": 0,
+      "lower_than_base": 2
+    }
+  }
+}

@@ -1,0 +1,177 @@
+{
+  "schema": "replay.v1",
+  "origin": "synthetic",
+  "input_sha256": "cb54f3f2cd1964c766d7974d6a402acf08496658ca58966b9996f823fd172231",
+  "baseline": {
+    "on": 111,
+    "groups": {
+      "DUMBO": {
+        "ready": 82,
+        "on": 46,
+        "unserved": 0
+      },
+      "Atlantic Terminal": {
+        "ready": 74,
+        "on": 65,
+        "unserved": 0
+      }
+    }
+  },
+  "proposal": {
+    "loop": "DUMBO",
+    "depart": 41,
+    "outcomes": [
+      {
+        "minutes": 19,
+        "on": 133,
+        "net": 22,
+        "saved": 22,
+        "harmed": 0,
+        "unserved_on_loop": 0,
+        "duty_overrun": 0
+      },
+      {
+        "minutes": 20,
+        "on": 111,
+        "net": 0,
+        "saved": 0,
+        "harmed": 0,
+        "unserved_on_loop": 0,
+        "duty_overrun": 0
+      },
+      {
+        "minutes": 21,
+        "on": 111,
+        "net": 0,
+        "saved": 0,
+        "harmed": 0,
+        "unserved_on_loop": 0,
+        "duty_overrun": 0
+      },
+      {
+        "minutes": 22,
+        "on": 111,
+        "net": 0,
+        "saved": 0,
+        "harmed": 0,
+        "unserved_on_loop": 0,
+        "duty_overrun": 0
+      },
+      {
+        "minutes": 23,
+        "on": 111,
+        "net": 0,
+        "saved": 0,
+        "harmed": 0,
+        "unserved_on_loop": 0,
+        "duty_overrun": 0
+      },
+      {
+        "minutes": 24,
+        "on": 111,
+        "net": 0,
+        "saved": 0,
+        "harmed": 0,
+        "unserved_on_loop": 0,
+        "duty_overrun": 0
+      },
+      {
+        "minutes": 25,
+        "on": 111,
+        "net": 0,
+        "saved": 0,
+        "harmed": 0,
+        "unserved_on_loop": 0,
+        "duty_overrun": 0
+      },
+      {
+        "minutes": 26,
+        "on": 111,
+        "net": 0,
+        "saved": 0,
+        "harmed": 0,
+        "unserved_on_loop": 0,
+        "duty_overrun": 0
+      }
+    ]
+  },
+  "midpoint": {
+    "loop": "DUMBO",
+    "depart": 35,
+    "outcomes": [
+      {
+        "minutes": 19,
+        "on": 133,
+        "net": 22,
+        "saved": 22,
+        "harmed": 0,
+        "unserved_on_loop": 0,
+        "duty_overrun": 0
+      },
+      {
+        "minutes": 20,
+        "on": 133,
+        "net": 22,
+        "saved": 22,
+        "harmed": 0,
+        "unserved_on_loop": 0,
+        "duty_overrun": 0
+      },
+      {
+        "minutes": 21,
+        "on": 133,
+        "net": 22,
+        "saved": 22,
+        "harmed": 0,
+        "unserved_on_loop": 0,
+        "duty_overrun": 0
+      },
+      {
+        "minutes": 22,
+        "on": 133,
+        "net": 22,
+        "saved": 22,
+        "harmed": 0,
+        "unserved_on_loop": 0,
+        "duty_overrun": 0
+      },
+      {
+        "minutes": 23,
+        "on": 133,
+        "net": 22,
+        "saved": 22,
+        "harmed": 0,
+        "unserved_on_loop": 0,
+        "duty_overrun": 0
+      },
+      {
+        "minutes": 24,
+        "on": 133,
+        "net": 22,
+        "saved": 22,
+        "harmed": 0,
+        "unserved_on_loop": 0,
+        "duty_overrun": 0
+      },
+      {
+        "minutes": 25,
+        "on": 133,
+        "net": 22,
+        "saved": 22,
+        "harmed": 0,
+        "unserved_on_loop": 0,
+        "duty_overrun": 0
+      },
+      {
+        "minutes": 26,
+        "on": 111,
+        "net": 0,
+        "saved": 22,
+        "harmed": 22,
+        "unserved_on_loop": 0,
+        "duty_overrun": 0
+      }
+    ]
+  },
+  "note": "Aggregate FIFO model. Regular loads reconciled. Replayed spare outcomes are estimates. No dispatch."
+}

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metropolis · Sample shift decision</title>
+<link rel="stylesheet" href="shift.css">
+<main>
+<header>METROPOLIS &nbsp; / &nbsp; OPERATIONS &nbsp; 01 <span>SYNTHETIC REPLAY</span></header>
+<div class="label">Brooklyn Navy Yard &nbsp; · &nbsp; Weekday &nbsp; · &nbsp; 08:00 deadline</div>
+<h1>Test DUMBO at 07:35.</h1>
+<p>In a hypothetical York St bypass, split the 07:30–07:40 gap with one accessible spare.
+Reserve a driver for 32 minutes from pickup. Keep the other loop unchanged.</p>
+<section><div><strong>+16.59</strong>on time per shift</div><div><strong>111.91 → 128.50</strong>regular → with spare</div><div><strong>+0.00</strong>vs. midpoint rule</div></section>
+<h2>Who gains across 32 held-out shifts?</h2>
+<table><thead><tr><th>Pickup</th><th>Rider observations</th><th>Newly on time</th><th>Newly late</th></tr></thead><tbody><tr><td>DUMBO</td><td>2,618</td><td>531</td><td>0</td></tr><tr><td>Atlantic Terminal</td><td>2,404</td><td>0</td><td>0</td></tr></tbody></table>
+<p>The fixed plan tied the simple midpoint rule on 32 of 32 shifts. The extra bus explains the gain.
+A planner with perfect foresight reached 129.78 on time per shift. That score cannot be promised.</p>
+<h2>When to hold the spare</h2>
+<p>Under heavier demand, two more minutes on both loops and 5–9 extra minutes on the spare, the net gain fell to
++0.50. The plan did worse than regular service on 2 of 32 shifts and made
+21.31 riders late on average. Recheck the drive time, access and staffing before any pilot.</p>
+<p><b>Incremental cost</b> · No price supplied. Obtain the incremental shift quote before committing.</p>
+<h2>What the operator should verify</h2>
+<p>Replay one approved disruption with anonymized arrival counts, vehicle logs, wheelchair access and actual staffed minutes.
+Compare a frozen plan with both the original day and an equal-resource alternative. Review newly late riders individually.</p>
+<footer>Simulated only. No current timetable or operator affiliation. One boarding stop per loop, 22 seats,
+first bus with room, 9-minute detour for affected walkers, 13/17 min regular and 6 min longer for a spare before traffic.
+Dispatch at 07:15 with 6 min notice. Training 1000–1031 · held out 1100–1131 · surge 1300–1331.
+Reproduce with python3 -B shift.py.</footer></main></html>
