@@ -17,13 +17,13 @@ jobs:
         run: python3 -B -S -m unittest discover -q
       - name: Recompute the offline evaluation
         run: python3 -B -S audit.py > "$RUNNER_TEMP/evaluation.json"
-      - name: Load the interactive shift in headless Chrome
-        shell: bash
-        run: |
-          set -eu
-          python3 -B -S app.py &
-          server=$!
-          trap 'kill "$server" || true' EXIT
-          curl -fsS --retry 5 --retry-connrefused --retry-delay 1 http://127.0.0.1:8712/ > /dev/null
-          google-chrome --headless --no-first-run --disable-background-networking --user-data-dir="$RUNNER_TEMP/verify-profile" --virtual-time-budget=5000 --dump-dom http://127.0.0.1:8712/ > "$RUNNER_TEMP/page.html"
-          grep -q '54 feasible trips' "$RUNNER_TEMP/page.html"
+      - name: Exercise desktop and phone layouts in Chrome
+        run: python3 -B -S browser_check.py
+      - name: Keep synthetic screen captures for inspection
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: browser-check
+          path: dist/browser/*.png
+          retention-days: 1
+          if-no-files-found: warn
