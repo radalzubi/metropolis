@@ -2,6 +2,10 @@
 
 [![Verify](https://github.com/radalzubi/metropolis/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/radalzubi/metropolis/actions/workflows/check.yml)
 
+**[Try Metropolis in your browser](https://rad-alzubi.snugcactus.chatgpt.site/metropolis/)**
+
+The browser replays two fixed challenges. For a different arrival pattern, [test six scheduled NYC Ferry calls](EXTERNAL.md) against 72 simulated shifts.
+
 **One spare bus. An 8 a.m. shift. Can you beat the planner?** A hypothetical F train bypass at York Street leaves 156 people competing for shuttle seats. Decide where to send the spare, then follow a rider who misses it and still arrives ten minutes earlier.
 
 [One-minute walkthrough](#one-minute-walkthrough) · [Operator memo](Shift_recommendation.pdf) · [Paired measurements](checks/measurement.json) · [Past-disruption pilot](PILOT.md)
