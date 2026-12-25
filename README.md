@@ -1,10 +1,12 @@
 # Metropolis
 
-**[Run Metropolis →](https://radalzubi.github.io/radalzubi/metropolis/index.html)** · [All six experiments](https://radalzubi.github.io/radalzubi/)
+Should NYC give buses a lane when the Brooklyn Bridge closes?
 
-[Close the Brooklyn Bridge at 8am](https://radalzubi.github.io/radalzubi/metropolis/index.html#scenario=Close+the+Brooklyn+Bridge+at+8am+for+six+hours&hour=8&plan=1&district=302), then turn on **Also suspend the L**. With demand fixed at 100%, bus lanes add 1,166 modeled passenger hours in the first case and save 13,030 in the second. Open **Who gains, who waits?** for the bottleneck and freight tradeoff.
+[Close the bridge at 8 am](https://radalzubi.github.io/radalzubi/metropolis/index.html#scenario=Close+the+Brooklyn+Bridge+at+8am+for+six+hours&hour=8&plan=1&district=302) and select **Also suspend the L**. With the L running, the lane costs riders 1,166 passenger hours. Without the L, it saves 13,030. More riders use the extra transit capacity, while trucks have less road space.
 
-**[Follow trip 854 →](https://radalzubi.github.io/radalzubi/metropolis/trip.html)** The L reopens at noon. You’re 104th at noon and 100th when the first train leaves with 14 modeled places. [Decide at noon](https://radalzubi.github.io/radalzubi/metropolis/trip.html#decision=noon&via=M) and see how a one-second miss flips the faster route. [Inspect the separate timetable experiment](public/CORRIDOR.md).
+These are three-day simulations at 100% demand compared with the same closures without a new lane. [How the hours are counted](lab/model.js) · [Check both results](lab/decision.test.cjs) · [Change the scenario](https://radalzubi.github.io/radalzubi/metropolis/index.html)
+
+[Follow one commuter at noon](https://radalzubi.github.io/radalzubi/metropolis/trip.html). The L reopens with 14 places and you in 100th place. [Try the shortcut](https://radalzubi.github.io/radalzubi/metropolis/trip.html#decision=noon&via=M), then tell the crowd and see who misses the train. [Timetable assumptions](public/CORRIDOR.md) · [All projects](https://radalzubi.github.io/radalzubi/)
 
 [![Verify](https://github.com/radalzubi/metropolis/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/radalzubi/metropolis/actions/workflows/check.yml)
 

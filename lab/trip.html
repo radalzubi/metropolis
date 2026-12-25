@@ -8,7 +8,7 @@
 <script defer src="timetable.js"></script><script defer src="corridor.js"></script><script defer src="trip.js"></script>
 </head>
 <body>
-<header><a id="back" href="index.html">← Skyline &amp; 59 districts</a><span>METROPOLIS / <span id="edition">CORRIDOR V1</span></span></header>
+<header><a id="back" href="index.html">← Skyline &amp; 59 districts</a><span>METROPOLIS / <span id="edition">DECIDE AT HOME</span></span></header>
 <main>
 <div class="intro">
  <div><small>WILLIAMSBURG → UNION SQUARE</small><h1>The L reopens at noon.<br>Can you get on?</h1></div>
@@ -33,7 +33,7 @@
   <div class="stub"><small id="rider"></small><span>Simulated</span></div>
   <h2 id="outcome" aria-live="polite"></h2>
   <div id="arrivals"></div>
-  <button class="take" id="choose" disabled>Take the M and 6 →</button>
+  <button class="take" id="choose" disabled>Take the M and 6</button>
   <p id="difference"></p>
   <div id="switchPoint">
    <button id="when">What if you’ve already waited until noon?</button>
@@ -50,7 +50,7 @@
  <div class="ripple">
  <small>THE NEXT PERSON IN LINE</small>
  <h2>Who gets your place?</h2>
- <p id="handoff"></p><a id="bulletin" href="advice.html">What if everyone gets the shortcut? →</a><p id="trade"></p>
+ <p id="handoff"></p><a id="bulletin" href="advice.html">Send the shortcut to the crowd</a><p id="trade"></p>
  <details><summary id="audit"></summary>
  <p>Compare waiting for the L with taking the M and 6. At each changed departure, see whose ticket moves. A dash means the place stays empty in one run.</p>
  <table><thead><tr><th>Train</th><th>If you wait</th><th>If you switch</th></tr></thead><tbody id="exchanges"></tbody></table>
@@ -76,7 +76,7 @@
  </div>
 </section>
 <footer><small>EXPERIMENTAL / NOT A JOURNEY PLANNER</small>
-<p>Corridor v1 follows one origin and destination. It reserves space only when a train departs. The <a id="cityLink" href="index.html">citywide model</a> reserves paths at departure and has its own demand and hourly capacity rules. The two models answer different questions. The corridor isolates an 08:00–12:00 L suspension.</p>
+<p>This simulation follows one origin and destination. It reserves space only when a train departs. The <a id="cityLink" href="index.html">citywide model</a> reserves paths at departure and has its own demand and hourly capacity rules. The two models answer different questions. The corridor isolates an 08:00–12:00 L suspension.</p>
 <p>Scheduled times and tracks from <a href="https://www.mta.info/developers">MTA GTFS</a>, regular weekday service from November 2026. The <a href="https://data.ny.gov/d/jsu2-fbtj">May 2024 OD estimates</a> supply hourly volumes. Walks, residual places, the suspension and travelers are synthetic. The marker follows scheduled stops and dwell times. Positions between stops are interpolated. No live trains or personal data.</p>
 <p><a href="https://github.com/radalzubi/metropolis/blob/main/public/CORRIDOR.md">Inputs &amp; limitations</a> · <a href="https://github.com/radalzubi/metropolis/blob/main/lab/corridor.js">Queue engine</a> · <a href="https://github.com/radalzubi/metropolis/blob/main/lab/corridor.test.cjs">Reference tests</a></p></footer>
 </main></body></html>

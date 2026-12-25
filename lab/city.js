@@ -13,7 +13,8 @@ districts.forEach(([id,x,y,path])=>{
 })
 $('district').value=302
 map.insertAdjacentHTML('beforeend','<g id="lines"></g>'+[[166,226,'MANHATTAN'],[407,52,'BRONX'],[324,432,'BROOKLYN'],[490,320,'QUEENS'],[35,530,'STATEN IS.']].map(([x,y,s])=>'<text x="'+x+'" y="'+y+'">'+s+'</text>').join(''))
-City.plans.forEach((s,i)=>$('plan').add(new Option(s,i)))
+const planNames=City.plans.map((name,i)=>i===1?"No response":name)
+planNames.forEach((s,i)=>$('plan').add(new Option(s,i)))
 $('plan').value=1
 function draw(){
  const t=+$('hour').value,p=+$('plan').value,k=$('layer').value
@@ -46,8 +47,8 @@ function draw(){
  if(r.pin)$('lines').insertAdjacentHTML('beforeend','<polyline fill="none" stroke="#cbfb69" stroke-width="5" points="'+r.pin.ids.map(id=>pos(id).join(',')).join(' ')+'"/>')
  if(!$('url').hidden)$('url').value=replayURL()
  const v=runs[p].total
- $('impact').innerHTML='<small>'+City.plans[p].toUpperCase()+' / ALL 72 HOURS</small><strong>'+fmt(v.reroute)+' rerouted</strong>'+fmt(v.missed)+' missed trips · '+fmt(City.value(v,+$('penalty').value)-City.value(runs[0].total,+$('penalty').value))+' extra burden hours'
- document.querySelectorAll('footer > div > table tbody tr').forEach((tr,i)=>{tr.classList.toggle('active',i===p);tr.querySelector('button').setAttribute('aria-pressed',i===p)})
+ $('impact').innerHTML='<small>'+planNames[p].toUpperCase()+' / ALL 72 HOURS</small><strong>'+fmt(v.reroute)+' rerouted</strong>'+fmt(v.missed)+' missed trips · '+fmt(City.value(v,+$('penalty').value)-City.value(runs[0].total,+$('penalty').value))+' extra passenger hours vs baseline'
+ document.querySelectorAll('footer #settings table tbody tr').forEach((tr,i)=>{tr.classList.toggle('active',i===p);tr.querySelector('button').setAttribute('aria-pressed',i===p)})
 }
 function simulate(reset=true){
  scenario=$('scenario').value
@@ -68,7 +69,7 @@ function simulate(reset=true){
  const delta=scores[2].hours-scores[1].hours
  const diffMiss=scores[2].missed-scores[1].missed
  const threshold=penalty-delta/diffMiss
- $('ranking').textContent='Bus lanes '+(delta<0?'save ':'add ')+fmt(Math.abs(delta))+' burden hours versus shock alone. '+(threshold>0&&threshold<8?'The ranking switches at '+threshold.toFixed(2)+' hours per miss.':'No crossover within this penalty range.')+' Changing the penalty preserves every physical flow.'
+ $('ranking').textContent='Bus lanes '+(delta<0?'save ':'add ')+fmt(Math.abs(delta))+' passenger hours compared with doing nothing. '+(threshold>0&&threshold<8?'The ranking switches at '+threshold.toFixed(2)+' hours per miss.':'No crossover within this penalty range.')+' Changing the penalty preserves every physical flow.'
  $('challenge').onclick=()=>{
   $('scenario').value=cases[4];$('scale').value=120;$('penalty').value=1;$('plan').value=2
   simulate()
@@ -76,18 +77,18 @@ function simulate(reset=true){
  }
 
  const keys=['missed','hours','truckWait','freight','offline','shift','cost']
- document.querySelector('tbody').innerHTML=scores.map((total,i)=>'<tr><td><button>'+City.plans[i]+'</button></td>'+keys.map(k=>'<td>'+fmt(total[k])+'</td>').join('')+'</tr>').join('')
- document.querySelectorAll('footer > div > table tbody button').forEach((button,i)=>button.onclick=()=>{$('plan').value=i;draw()})
+ document.querySelector('tbody').innerHTML=scores.map((total,i)=>'<tr><td><button>'+planNames[i]+'</button></td>'+keys.map(k=>'<td>'+fmt(total[k])+'</td>').join('')+'</tr>').join('')
+ document.querySelectorAll('footer #settings table tbody button').forEach((button,i)=>button.onclick=()=>{$('plan').value=i;draw()})
  const best=k=>runs.slice(1).reduce((a,r,j)=>r.total[k]<runs[a].total[k]?j+1:a,1)
  const win=best('missed'),freight=best('freight')
  const diff=k=>runs[win].total[k]-runs[1].total[k]
- const advice=(win===1?'No tested response cuts missed trips.':City.plans[win]+(win===2?' avoid ':' avoids ')+fmt(-diff('missed'))+' missed trips at $'+fmt(diff('cost'))+(Math.round(Math.abs(diff('freight')))?' with '+fmt(Math.abs(diff('freight')))+(diff('freight')>0?' more':' fewer')+' lost loads':' with no change in rounded lost loads')+' versus shock alone.')+' '+(freight===1?'No intervention improves freight service.':City.plans[freight]+' minimizes unserved freight.')+' Ties favor the first listed option.'
+ const advice=(win===1?'No tested response cuts missed trips.':planNames[win]+(win===2?' avoid ':' avoids ')+fmt(-diff('missed'))+' missed trips at $'+fmt(diff('cost'))+(Math.round(Math.abs(diff('freight')))?' with '+fmt(Math.abs(diff('freight')))+(diff('freight')>0?' more':' fewer')+' lost loads':' with no change in rounded lost loads')+' versus shock alone.')+' '+(freight===1?'No intervention improves freight service.':planNames[freight]+' minimizes unserved freight.')+' Ties favor the first listed option.'
  $('advice').textContent=advice
 
  $('answer').textContent=$('flipped').textContent=''
  for(const id of ['yes','no','reveal'])$(id).onclick=()=>{
   const verdict=id==='reveal'?'':(id==='yes')===(delta<0)?'Correct. ':'Check the totals. '
-  $('answer').textContent=verdict+'Bus lanes '+(delta<0?'save ':'add ')+fmt(Math.abs(delta))+' burden hours compared with shock alone. The missed-trip ranking may differ.'
+  $('answer').textContent=verdict+'Bus lanes '+(delta<0?'save ':'add ')+fmt(Math.abs(delta))+' passenger hours compared with doing nothing. The missed-trip ranking may differ.'
  }
  $('flip').onclick=async function search(){
   let flip=null
@@ -100,17 +101,17 @@ function simulate(reset=true){
    const change=City.value(City.run(events,2,d/100).total,penalty)-City.value(City.run(events,1,d/100).total,penalty)
    if((change<0)!==(delta<0)){flip={d,change};break}
   }
-  $('flipped').textContent=flip?'Nearest reversal on the 5-point demand grid at '+flip.d+'%. Bus lanes '+(flip.change<0?'save ':'add ')+fmt(Math.abs(flip.change))+' burden hours versus shock alone.':'No switch in whether bus lanes reduce burden at 75–130% in 5-point steps.'
+  $('flipped').textContent=flip?'Nearest reversal on the 5-point demand grid at '+flip.d+'%. Bus lanes '+(flip.change<0?'save ':'add ')+fmt(Math.abs(flip.change))+' passenger hours compared with doing nothing.':'No switch in whether bus lanes save passenger time at 75–130% in 5-point steps.'
  }
  const losses=City.zones.map(({id,b},i)=>{
   const count=p=>runs[p].frames.reduce((sum,f)=>sum+f.rows[i].truckWait,0)
   return {id,b,extra:count(2)-count(1)}
  }).sort((a,b)=>b.extra-a.extra)
  const worst=losses[0]
- const harm='Bus lanes cut road slots by 15% while trucks cannot switch to transit. '+(worst.extra>.5?City.names[worst.b]+' CD '+worst.id+' takes the largest increase, '+fmt(worst.extra)+' additional one-hour truck waits versus shock.':'No district gains a full truck-hour of delay.')+' Citywide, bus lanes change missed trips by '+fmt(runs[2].total.missed-runs[1].total.missed)+'.'
+ const harm='Bus lanes cut road slots by 15% while trucks cannot switch to transit. '+(worst.extra>.5?City.names[worst.b]+' CD '+worst.id+' takes the largest increase, '+fmt(worst.extra)+' additional one-hour truck waits versus doing nothing.':'No district gains a full truck-hour of delay.')+' Citywide, bus lanes change missed trips by '+fmt(runs[2].total.missed-runs[1].total.missed)+'.'
  $('harm').textContent=harm
  const summary=assumptionText,percent=$('pct').textContent
- report=()=>['METROPOLIS / 72 HOUR CONSULTANT BRIEF','Illustrative model. No live feeds.\n',scenario,summary,'Travel demand '+percent,'Hours per miss '+penalty,$('ranking').textContent,advice,harm,'\nPlan | '+keys.join(' | '),...scores.map((total,i)=>[City.plans[i],...keys.map(k=>fmt(total[k]))].join(' | ')),'\nSensitivity — missed trips at 90% and 110% of selected commuter demand',...City.plans.slice(1).map((n,j)=>n+' '+[.9,1.1].map(x=>fmt(City.run(events,j+1,scale*x).total.missed)).join(' / ')),document.querySelector('footer h2:last-of-type + p').textContent,'Method and sources https://github.com/radalzubi/metropolis/blob/main/CITY.md'].join('\n')
+ report=()=>['METROPOLIS / 72 HOUR CONSULTANT BRIEF','Illustrative model. No live feeds.\n',scenario,summary,'Travel demand '+percent,'Hours per miss '+penalty,$('ranking').textContent,advice,harm,'\nPlan | '+keys.join(' | '),...scores.map((total,i)=>[planNames[i],...keys.map(k=>fmt(total[k]))].join(' | ')),'\nSensitivity — missed trips at 90% and 110% of selected commuter demand',...planNames.slice(1).map((n,j)=>n+' '+[.9,1.1].map(x=>fmt(City.run(events,j+1,scale*x).total.missed)).join(' / ')),document.querySelector('#method').textContent,'Method and sources https://github.com/radalzubi/metropolis/blob/main/CITY.md'].join('\n')
  draw()
  }
  $('penalty').oninput=rescore

@@ -43,7 +43,7 @@ with sync_playwright() as pw:
         expect(page.locator('#arrival')).to_have_text('12:53:30')
         page.tap('#return')
         expect(page.locator('#seats')).to_have_value('17')
-        expect(page.locator('#edition')).to_have_text('CORRIDOR V2')
+        expect(page.locator('#edition')).to_have_text('DECIDE AT NOON')
         assert not errors,errors
         print(width,'policy, fairness, connection, ledger, sharing and return passed')
         page.close()

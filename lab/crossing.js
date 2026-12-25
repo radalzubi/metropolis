@@ -20,7 +20,7 @@ function crossing(t,p){
  const edited=$('scenario').value!==scenario
  $('oneBridge').disabled=edited
  $('alsoL').disabled=edited
- $('oneBridge').textContent=!mode?'Load bridge example →':mode.bridge?(closed?'Reopen bridge →':'Remove closure →'):'Close the bridge →'
+ $('oneBridge').textContent=!mode?'Load bridge example':mode.bridge?(closed?'Reopen bridge':'Remove closure'):'Close the bridge'
  $('oneBridge').onclick=()=>{
   if(!mode){$('plan').value=1;$('hour').value=8}
   switchCase(!mode?.bridge,mode?.train||false)
@@ -39,7 +39,7 @@ function crossing(t,p){
  renderChoice(t,mode,penalty)
   const pin=frame.rows.find(r=>r.id===+$('district').value).pin
  const ref=runs[0].frames[t].rows.find(r=>r.id===+$('district').value).pin
- $('riverImpact').textContent=City.plans[p]+' · '+(events.length&&p?fmt(displaced)+' baseline crossings displaced during closure':'72 h · '+fmt(runs[p].total.reroute)+' trips rerouted')
+ $('riverImpact').textContent=planNames[p]+' · '+(events.length&&p?fmt(displaced)+' baseline crossings displaced during closure':'72 h · '+fmt(runs[p].total.reroute)+' trips rerouted')
  $('riverPin').textContent='CD '+$('district').value+' · '+(pin?fmt(pin.mins)+' min '+pin.mode:'No car group admitted')+(ref?' vs '+fmt(ref.mins)+' min baseline':'')
  $('riverPlan').textContent=p===2?'Undo bus lanes':'Try bus lanes'
  $('riverPlan').onclick=()=>{$('plan').value=p===2?1:2;draw()}
@@ -77,17 +77,17 @@ function pairedRuns(scenario,scale){
 }
 function renderChoice(t,mode,penalty){
  const result=Decision.contrast(runs,penalty)
- const verb=h=>Math.abs(h)<.5?'break even':(h<0?'save ':'add ')+fmt(Math.abs(h))+' h'
+ const verb=h=>Math.abs(h)<.5?'break even':(h<0?'save ':'add ')+fmt(Math.abs(h))+' passenger hours'
  const signed=n=>Math.round(n)===0?'0':(n>0?'+':'')+fmt(n)
- const active=mode?[mode.bridge?'Bridge 08–14':'',mode.train?'L 08–12':''].filter(Boolean).join(' + ')||'No closures':'Custom scenario'
- $('laneLabel').textContent=active+' · 72 h passenger burden vs shock alone'
+ const active=mode?[mode.bridge?'Bridge closed 8 am to 2 pm':'',mode.train?'L closed until noon':''].filter(Boolean).join(' + ')||'No closures':'Custom scenario'
+ $('laneLabel').textContent=active+' · 3 days vs no response'
  $('laneResult').textContent='Bus lanes '+verb(result.hours)
  $('laneResult').dataset.gain=String(result.hours<0)
  const alt=sibling&&Decision.contrast(sibling,penalty)
  const reversal=alt&&Math.sign(alt.hours)*Math.sign(result.hours)<0
  $('counter').textContent=(alt?(mode.train?'With the L running':'With the L suspended')+', lanes '+verb(alt.hours)+'. ':'')+
-   (reversal?'The choice flips. ':'')+signed(result.freight)+' truck waits in this case.'
- $('groupsCost').textContent='Across 72 hours, lanes change passenger waits by '+signed(result.waiting)+', missed trips by '+signed(result.missed)+' and truck waits by '+signed(result.freight)+'. This ranking counts passenger time. It excludes freight and the $'+fmt(result.cost)+' response. '+$('harm').textContent.split(' Citywide,')[0]
+   (reversal?'With the L down, more riders need the extra transit seats. ':'')+'Truck delay here '+signed(result.freight)+' hours.'
+ $('groupsCost').textContent='The model trades 15% of road capacity for 32% more transit capacity. Over three days, lanes change passenger waiting time by '+signed(result.waiting)+' hours, missed trips by '+signed(result.missed)+' and truck delays by '+signed(result.freight)+' hours. Passenger hours include detours, waiting, nine minutes per mode change and '+penalty+' hours per missed trip. The comparison excludes freight and the $'+fmt(result.cost)+' response. '+$('harm').textContent.split(' Citywide,')[0]
  const target=$('bottleneck')
  target.replaceChildren()
  if(!mode)return

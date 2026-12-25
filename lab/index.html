@@ -1,40 +1,40 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Metropolis · New York City</title>
 <link rel="stylesheet" href="city.css"><link rel="stylesheet" href="river.css">
-<header><strong><i>M</i> Metropolis</strong><nav><a href="https://radalzubi.github.io/radalzubi/">← Lab</a> · <a href="https://rad-alzubi.snugcactus.chatgpt.site/metropolis/" id="shift">Original shuttle game</a> · <a href="https://github.com/radalzubi/metropolis/tree/main/lab">Code</a> · <a href="https://github.com/radalzubi/metropolis/blob/main/lab/test.cjs">Tests</a></nav></header>
-<a class="journey" id="followTrip" href="trip.html">Timed corridor · Follow one trip through reopening →</a>
+<header><strong><i>M</i> Metropolis</strong><nav><a href="https://radalzubi.github.io/radalzubi/">Portfolio</a> · <a href="https://rad-alzubi.snugcactus.chatgpt.site/metropolis/" id="shift">Shuttle game</a> · <a href="https://github.com/radalzubi/metropolis/tree/main/lab">Code</a> · <a href="https://github.com/radalzubi/metropolis/blob/main/lab/test.cjs">Tests</a></nav></header>
+<a class="journey" id="followTrip" href="trip.html">Follow a commuter when the L reopens</a>
 <div data-sky>
 <div class="riverScene"><canvas tabindex="0" role="img" aria-label="View from Brooklyn toward Lower Manhattan. Drag or use arrow keys to move, plus and minus to zoom, Home to reset."></canvas>
-<div class="mast"><span>METROPOLIS / EAST RIVER</span>Brooklyn Bridge</div><button class="riverAction" id="oneBridge">Close bridge only →</button></div>
+<div class="mast"><span>BROOKLYN BRIDGE · SIMULATION</span>Should buses get a lane?</div><button class="riverAction" id="oneBridge">Close bridge</button></div>
 <p id="riverError" role="alert" hidden>Bridge controls couldn’t connect. <a href="#scenario">Use the scenario and district map</a> or <button id="fresh">Retry with fresh files</button>.</p><div id="decision">
 <div class="lanePitch"><div><span id="laneLabel"></span><strong id="laneResult" aria-live="polite"></strong></div>
-<label id="lToggle"><input type="checkbox" id="alsoL"> Also suspend the L <span>08–12</span></label></div>
+<label id="lToggle"><input type="checkbox" id="alsoL"> Also suspend the L <span>8 am to noon</span></label></div>
 <div id="counter"></div>
-<details id="trace"><summary>Who gains, who waits?</summary>
+<details id="trace"><summary>Who waits longer and why?</summary>
 <p id="groupsCost"></p><div id="bottleneck"></div>
-<p><a href="https://github.com/radalzubi/metropolis/blob/main/lab/network.js">Allocation</a> · <a href="https://github.com/radalzubi/metropolis/blob/main/lab/decision.js">Comparison</a> · <a href="https://github.com/radalzubi/metropolis/blob/main/lab/decision.test.cjs">Reference checks</a></p>
+<p><a href="https://github.com/radalzubi/metropolis/blob/main/lab/network.js">Routing code</a> · <a href="https://github.com/radalzubi/metropolis/blob/main/lab/decision.js">Comparison</a> · <a href="https://github.com/radalzubi/metropolis/blob/main/lab/decision.test.cjs">Reference checks</a></p>
 </details></div>
 <div class="riverData"><span id="gate"></span><input type="range" id="riverTime" value="8" min="0" max="71" aria-label="Simulation hour at the bridge"><span id="riverFlow"></span><button id="recovery">Jump to reopening</button></div>
-<div class="riverRead"><div aria-live="polite"><b id="riverImpact"></b><span id="riverPin"></span></div><label class="demandPick">Demand <select id="riverDemand" aria-label="Bridge experiment demand"></select></label><button id="riverPlan">Try bus lanes</button><button id="riverMap">Districts ↓</button><button id="riverShare">Share</button></div>
+<div class="riverRead"><div aria-live="polite"><b id="riverImpact"></b><span id="riverPin"></span></div><label class="demandPick">Demand <select id="riverDemand" aria-label="Bridge experiment demand"></select></label><button id="riverPlan">Try bus lanes</button><button id="riverMap">District map</button><button id="riverShare">Share</button></div>
 <input hidden readonly id="riverURL" aria-label="Share this decision">
 <div class="riverTools"><select data-light aria-label="Sky lighting"><option value="blue">Blue hour</option><option value="dawn">Dawn</option><option value="day">Day</option><option value="night">Night</option></select>
 <button data-pause>Pause motion</button><button data-reset>Reset view</button>
-<span><span data-view></span> · Drag to explore or tap the span · <a href="https://github.com/radalzubi/metropolis/blob/main/public/GEOMETRY.md">NYC geometry</a> · Road lights follow modeled traffic · Boat and water are illustrative · No live feed</span></div></div>
+<span><span data-view></span> · Tap bridge to toggle · <a href="https://github.com/radalzubi/metropolis/blob/main/public/GEOMETRY.md">NYC geometry</a> · Simulated traffic</span></div></div>
 <script defer src="harbor.js"></script><script defer src="skyline.js"></script><main><section>
-<small>NYC / 72 HOURS / ILLUSTRATIVE MODEL</small>
-<h1>Can the city <br>take the hit?</h1>
+<small>59 DISTRICTS · 72 HOURS</small>
+<h1>NYC trip map</h1>
 <label for="scenario">Change the scenario</label>
 <textarea id="scenario" maxlength="600" rows="3">Close the Brooklyn Bridge at 8am for six hours and shut the L train until noon.</textarea>
 <div id="examples"><button>Two closures</button><button>Storm</button><button>Growth</button><button>Concert</button><button>Power + L</button></div>
-<button class="primary" id="run">Run all responses &nbsp; →</button>
+<button class="primary" id="run">Compare plans</button>
 <p id="parsed" role="status"></p>
 <details><summary>How to write a scenario</summary>Separate events with “and”. Use whole hours, “at 8am”, “for six hours” or “until noon”. Events inherit the previous start, initially 8am. Default duration is 6 hours, or the remaining horizon for jobs and homes. Use a borough or CD 302. Midtown means Manhattan CD 105. Name the scope for growth, including citywide. Other shocks default to citywide. Try “add 5000 jobs in Queens”. Only the Brooklyn Bridge and L train have named closures. Other supported shocks are transit shutdown, storm, power outage and crowd. Keyword parser. Check each interpretation below the run button, especially amounts, locations and qualifiers.</details>
 <div id="impact" aria-live="polite"></div>
-<details id="predict"><summary>Will bus lanes reduce total burden?</summary>
+<details id="predict"><summary>Predict the faster plan</summary>
 <button id="yes">Yes</button> <button id="no">No</button> <button id="reveal">Reveal</button><p id="answer" role="status"></p></details>
 <label for="plan">Map a response</label><select id="plan"></select>
 </section>
 <article>
-<div class="bar"><label>Layer <select id="layer"><option value="hours">Burden hours</option><option value="wait">Waiting trips</option><option value="truckWait">Waiting trucks</option><option value="jobs">Jobs</option><option value="missed">Missed trips</option><option value="shift">Mode switches</option><option value="offline">Jobs offline</option><option value="freight">Unserved loads</option><option value="trips">Travel demand</option></select></label><b id="time"></b></div>
+<div class="bar"><label>Layer <select id="layer"><option value="hours">Passenger hours</option><option value="wait">Waiting trips</option><option value="truckWait">Waiting trucks</option><option value="jobs">Jobs</option><option value="missed">Missed trips</option><option value="shift">Mode switches</option><option value="offline">Jobs offline</option><option value="freight">Unserved loads</option><option value="trips">Travel demand</option></select></label><b id="time"></b></div>
 <svg id="map" viewBox="0 0 670 680" role="img" aria-label="New York community districts. Choose a district using the selector below."></svg>
 <div class="bar"><span id="key"></span><span>× Closed &nbsp; • Corridors</span></div>
 <div class="bar"><button id="play">▶ Play</button><input id="hour" type="range" min="0" max="71" value="8" aria-label="Simulation hour"></div>
@@ -43,18 +43,19 @@
 <a href="https://comptroller.nyc.gov/reports/the-other-transit-crisis-how-to-improve-the-nyc-bus-system/">Comptroller borough bus speeds</a>. Historical averages. This adds access time to the pinned trip only.</details>
 <button id="share">Create replay link</button> <input id="url" readonly hidden aria-label="Replay URL"></article>
 </main>
-<footer><small>DECISION BRIEF &nbsp; / &nbsp; 3 DAYS</small><h2>What would you protect?</h2>
+<footer><small>THREE DAYS</small><h2>Compare city plans</h2>
+<details id="settings"><summary>Change demand and the cost of a missed trip</summary>
 <label>Travel demand <input id="scale" type="range" min="75" max="130" step="5" value="100"> <output id="pct">100%</output></label>
 <p><label>Penalty per missed trip <input type="range" id="penalty" min="0" max="8" value="1" step=".25"> <output id="price"></output></label></p>
-<p id="ranking" role="status"></p><button id="challenge">Try a ranking reversal</button>
-<div style="overflow:auto"><table><thead><tr><th>Map plan</th><th>Missed trips</th><th>Burden h</th><th>Truck waits</th><th>Loads lost</th><th>Job-hours offline</th><th>Mode shifts</th><th>Response $</th></tr></thead><tbody></tbody></table></div>
-<p id="harm"></p><p id="advice"></p><button id="flip">Find nearest demand reversal</button><p id="flipped" role="status"></p><button id="save">↓ Export consultant brief</button>
-<h2>Behind the map</h2>
-<p>2,782,477 primary job links from the 2022 Census LODES table feed six destination hubs. The Brooklyn Bridge uses NYC DOT counts and 1.2 people per car. <a href="https://github.com/radalzubi/metropolis/blob/main/public/JOBS.md">Job changes</a> draw workers from each hub’s home districts. Demand, attendance, route choice and other capacities are illustrative. <a href="#field">Check observed misses ↓</a> · <a href="previous.html">Earlier two-destination model</a></p>
+<p id="ranking" role="status"></p><button id="challenge">Load a close call</button>
+<div style="overflow:auto"><table><thead><tr><th>Map plan</th><th>Missed trips</th><th>Passenger h</th><th>Truck waits</th><th>Loads lost</th><th>Job-hours offline</th><th>Mode shifts</th><th>Response $</th></tr></thead><tbody></tbody></table></div>
+<p id="harm"></p><p id="advice"></p><button id="flip">Find demand where the faster plan changes</button><p id="flipped" role="status"></p></details><button id="save">Download brief</button>
+<details><summary>Data and assumptions</summary>
+<p id="method">2,782,477 primary job links from the 2022 Census LODES table feed six destination hubs. The Brooklyn Bridge uses NYC DOT counts and 1.2 people per car. <a href="https://github.com/radalzubi/metropolis/blob/main/public/JOBS.md">Job changes</a> draw workers from each hub’s home districts. Demand, attendance, route choice and other capacities are illustrative. <a href="#field">Check against real counts</a> · <a href="previous.html">Earlier two-destination model</a></p>
 <p>Illustrative stress test. The district outlines are real. 214 schematic links connect district points. The map highlights crossing groups and the pinned path. Queued trips get one retry next hour. The default penalty is one hour per missed trip, each hour waiting adds one hour and switching modes adds 9 minutes. All plans and times use the same fixed, square-root scale per layer. The brightest bin includes values above the legend maximum. Job-hours offline measure power exposure.</p>
-<p>Bus lanes exchange 15% of road slots for a modeled 32% uplift to transit. Backup power reduces outages and speeds recovery. Freight priority gives trucks priority on roads within each queue age group. Costs are assumptions per active hour including recovery.</p>
-<p><a href="https://data.cityofnewyork.us/d/5crt-au7u">NYC Planning boundaries</a> · <a href="https://www.bls.gov/regions/northeast/news-release/countyemploymentandwages_newyork.htm">BLS employment</a> · <a href="https://comptroller.nyc.gov/reports/the-impact-of-hybrid-work-on-commuters-and-nyc-sales-tax/">Comptroller commuting</a> · <a href="https://github.com/radalzubi/metropolis/blob/main/CITY.md">Method and limits</a></p>
-<p><a href="https://github.com/radalzubi/metropolis/blob/main/lab/network.js">Routing engine</a> · <a href="https://github.com/radalzubi/metropolis/blob/main/lab/model.js">Hourly model</a> · <a href="https://radalzubi.github.io/radalzubi/hindsight/index.html">Next experiment → Vote on the jobs report</a></p><section id="field"></section></footer><script src="evidence.js"></script><script src="checks.js"></script><script src="gcheck.js"></script><script src="districts.js"></script><script src="neighbors.js"></script><script src="jobs.js"></script><script src="network.js"></script><script src="model.js"></script><script src="decision.js"></script><script src="crossing.js"></script><script src="city.js"></script><script>
+<p>Bus lanes exchange 15% of road slots for a modeled 32% increase in transit capacity. Backup power reduces outages and speeds recovery. Freight priority gives trucks priority on roads within each queue age group. Costs are assumptions per active hour including recovery.</p>
+<p><a href="https://data.cityofnewyork.us/d/5crt-au7u">NYC Planning boundaries</a> · <a href="https://www.bls.gov/regions/northeast/news-release/countyemploymentandwages_newyork.htm">BLS employment</a> · <a href="https://comptroller.nyc.gov/reports/the-impact-of-hybrid-work-on-commuters-and-nyc-sales-tax/">Comptroller commuting</a> · <a href="https://github.com/radalzubi/metropolis/blob/main/CITY.md">Method and limits</a></p></details>
+<p><a href="https://github.com/radalzubi/metropolis/blob/main/lab/network.js">Routing engine</a> · <a href="https://github.com/radalzubi/metropolis/blob/main/lab/model.js">Hourly model</a> · <a href="https://radalzubi.github.io/radalzubi/hindsight/index.html">Next · Hire using a jobs report</a></p><details><summary>Where the model missed actual bridge and subway counts</summary><section id="field"></section></details></footer><script src="evidence.js"></script><script src="checks.js"></script><script src="gcheck.js"></script><script src="districts.js"></script><script src="neighbors.js"></script><script src="jobs.js"></script><script src="network.js"></script><script src="model.js"></script><script src="decision.js"></script><script src="crossing.js"></script><script src="city.js"></script><script>
 // Older cached city.js can draw the map but knows nothing about the bridge strip.
 // Reconnect to its dispatch when compatible. Never present inert controls as live.
 (()=>{

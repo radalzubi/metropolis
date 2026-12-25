@@ -186,7 +186,7 @@ function renderSpillover(){
 }
 function decisionTime(isM){
  const late=walkAtNoon!==null
- $('edition').textContent=late?'CORRIDOR V2':'CORRIDOR V1'
+ $('edition').textContent=late?'DECIDE AT NOON':'DECIDE AT HOME'
  $('intro').innerHTML=late?'By noon at Bedford you’ve waited <b>'+duration(noon-runs.wait.pin.log[0].to)+'</b>. Stay in line or walk to the M? Both trips have the same past.':
   'You leave home at <b>'+fmt(runs.wait.pin.start)+'</b>. Wait for the L or walk to Marcy Avenue for the M and 6. One simulated rider on a published weekday timetable.'
  $('when').textContent=late?'← Decide at home instead':'What if you’ve already waited until noon?'
@@ -213,7 +213,7 @@ function render(){
   const p=runs[key].pin
   return '<div class="arrival '+(key===choice?'chosen':'')+'"><span>'+label+'</span><b>'+(p.finish?fmt(p.finish):'Timed out')+'</b></div>'
  }).join('')
- $('choose').textContent=isM?'Wait at Bedford instead →':(walkAtNoon===null?'Take the M and 6 →':'Leave the L at noon →')
+ $('choose').textContent=isM?'Wait at Bedford instead':(walkAtNoon===null?'Take the M and 6':'Leave the L at noon')
  const other=runs[isM?'wait':'switch'].pin
  const delta=r.finish-other.finish
  $('difference').textContent=(Number.isFinite(delta)?(delta?duration(Math.abs(delta))+(delta<0?' earlier':' later')+' than the other route. ':'A tie. '):'A timed-out trip has no arrival time. ')+duration(r.wait)+' waiting on platforms.'
