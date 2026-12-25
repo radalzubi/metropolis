@@ -83,10 +83,16 @@
  <p><a href="https://data.ny.gov/d/jsu2-fbtj">MTA origin–destination estimates</a> · <a href="https://data.ny.gov/d/wujg-7c2s">MTA hourly station entries</a></p></details>
  <details><summary>Inspect L departures during the replay</summary><table><thead><tr><th>Leave</th><th>Ready</th><th>Board</th><th>Left</th></tr></thead><tbody id="services"></tbody></table></details>
  </div>
-<section class="method"><h2>Why boarding comes first</h2>
+<section class="method" id="deadline"><h2>Why boarding comes first</h2>
 <p>Each rider joins when the walk ends. The train takes the earliest arrivals first, breaking ties by rider ID. A transfer starts a new wait. A timed-out rider leaves without an arrival time.</p>
-<pre><code>while(index&lt;queue.length&amp;&amp;queue[index].ready+limit&lt;departure)expire(queue[index++])</code></pre>
-<p>The strict <code>&lt;</code> keeps riders eligible at their exact deadline. Using <code>&lt;=</code> here would send them home even with an empty seat. <a href="https://github.com/radalzubi/metropolis/blob/e6527bed3bc04bdd5ec4774e1491b86e311eb19d/lab/corridor.js#L70-L99">Simulation source, lines 70–99</a></p>
+<pre><code>while (
+  index &lt; queue.length &amp;&amp;
+  queue[index].ready + limit
+    &lt; departure
+) {
+  expire(queue[index++])
+}</code></pre>
+<p>The strict <code>&lt;</code> keeps riders eligible at their exact deadline. Using <code>&lt;=</code> here would send them home even with an empty seat. <a href="https://github.com/radalzubi/metropolis/blob/e6527bed3bc04bdd5ec4774e1491b86e311eb19d/lab/corridor.js#L75">Simulation code, line 75</a> (reformatted with braces) · <a href="https://github.com/radalzubi/metropolis/blob/e6527bed3bc04bdd5ec4774e1491b86e311eb19d/lab/corridor.js#L70-L99">Full boarding loop</a></p>
 </section>
 <footer><small>Sources and limits</small>
 <p>This simulation follows one origin and destination. It reserves space only when a train departs. The <a id="cityLink" href="index.html">citywide model</a> reserves paths at departure and has its own demand and hourly capacity rules. The two models answer different questions. The corridor isolates an 08:00–12:00 L suspension.</p>
