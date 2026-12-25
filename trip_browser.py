@@ -15,6 +15,8 @@ with sync_playwright() as pw:
   p.context.set_offline(True)
   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
   assert '#104 now' in p.inner_text('#location')
+  p.locator('details summary').filter(has_text='Account for all trips').tap()
+  assert '9.92%' in p.inner_text('#scopeNote') and '11,481' in p.inner_text('#entries')
   p.tap('#when')
   assert '12:41:30' in p.inner_text('#outcome')
   assert '5m 30s earlier' in p.inner_text('#difference')

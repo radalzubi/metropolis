@@ -65,7 +65,12 @@
   <table><thead><tr><th>May 2024</th><th>Trips</th><th>Stay</th><th>Switch</th></tr></thead><tbody id="dayRows"></tbody></table>
   <p>Each row uses MTA’s average for that weekday, rounded by hour. The simulated 11:40:03 start, timetable, walk and capacity stay fixed. These are sensitivity checks, not observed trips.</p>
  </section><p id="system"></p>
- <details><summary>Account for all trips at this second</summary><div id="inventory"></div><p id="balance"></p></details>
+ <details><summary>Account for all trips at this second</summary><div id="inventory"></div><p id="balance"></p>
+ <h3>How much of Bedford Avenue is here?</h3>
+ <div class="shareBar" aria-hidden="true"><div id="shareFill"></div></div>
+ <p id="scopeNote"></p>
+ <p id="entries"></p>
+ <p><a href="https://data.ny.gov/d/jsu2-fbtj">MTA origin–destination estimates</a> · <a href="https://data.ny.gov/d/wujg-7c2s">MTA hourly station entries</a></p></details>
  <details><summary>Check every train after reopening</summary><table><thead><tr><th>Leave</th><th>Ready</th><th>Board</th><th>Left</th></tr></thead><tbody id="services"></tbody></table></details>
  <button id="share">Share this replay</button> <button id="reset">Reset</button><input id="link" aria-label="Replay link" hidden readonly>
  </div>

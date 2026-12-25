@@ -65,3 +65,14 @@ The bundled timetable retains intermediate arrival and departure offsets for all
 Each profile uses seven hourly estimates from the same public OD extract. Round each weekday-hour once. Replace the first synthetic start at or after 11:40:03 with a start at exactly 11:40:03. This retains the rounded count. IDs and who falls into every third diverted traveler may vary with the cohort. The rider, walk, patience, timetable and residual capacity assumptions are otherwise matched. The profile table recomputes under the same slider and wait-limit choices as the main comparison. Its rows describe three weekday averages, not a sample of individual days. Wednesday’s 30-second advantage is smaller than plausible variation in the transfer walk.
 
 An independent check reconstructs the passenger’s direct-route rank from the raw weekday rows. It skips every third person ahead, advances the front of the line for departures and expirations, and checks arrival times against the full model across 18 weekday/capacity combinations.
+
+### Denominator check
+
+What fraction of trips does this experiment model? For 08:00 through 14:59, sum the same seven hourly May 2024 estimates for each weekday and give Tuesday, Wednesday and Thursday equal weight. The OD pair accounts for 1,141.40 of 11,501.92 estimated trips originating at Bedford across all destinations and directions (9.92%). The simulation rounds hourly volumes to people. Do not multiply a corridor result by ten to obtain station demand.
+
+[The denominator script](bedford.py) also aggregates [MTA hourly entries](https://data.ny.gov/d/wujg-7c2s) across fare media for the same hours at Bedford complex 120. It requires all 98 weekday-hour readings, averages within each weekday and hour, and then weights the three weekdays equally. The resulting 11,480.52 entries are about 21 below the OD estimate. These related datasets are a consistency check. They do not count people already aboard, supply directional train loads, establish residual capacity or validate the closure simulation.
+
+The timetable generator includes these checks. SHA-256 for the two unmodified public responses downloaded December 25, 2026 UTC, in the cache directory:
+
+- `bedford-all` — `ba827aa304280d6374d255ba58c8083ba6c58a77456743ce42baaea7fb8ef8f3`
+- `bedford-entries` — `100c417e31451e919d72a84e9ec8593075ed3910e187f3270b5fb4a8b90f3bae`

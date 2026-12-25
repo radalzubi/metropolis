@@ -234,6 +234,18 @@ function render(){
  itinerary()
  display()
 }
+// Use unrounded estimates here. Rounding people for dispatch should never
+// silently change the share of estimated entries that this corridor covers.
+function coverageNote(){
+ const paired=feed.days.reduce((n,row)=>n+Number(row.n),0)/3
+ const all=feed.coverage.reduce((n,row)=>n+row[2],0)/3
+ const station=feed.coverage.reduce((n,row)=>n+row[3],0)/3
+ const percent=(100*paired/all).toFixed(2)+'%'
+ $('shareFill').style.width=percent
+ $('scopeNote').textContent=percent+' of estimated Bedford trips end at Union Square. That’s '+count(Math.round(paired))+' of '+count(Math.round(all))+' across all destinations and directions. The green segment is the simulated cohort. Places are assumed left over for that cohort after other riders.'
+ $('entries').textContent='MTA’s station series averages '+count(Math.round(station))+' entries in the same hours (08:00–15:00, Tuesday–Thursday, May 2024, weekdays weighted equally). These related sources check scale only. Neither identifies spare places on a train.'
+}
+coverageNote()
 function matchDemand(){
  $('matchedDays').hidden=walkAtNoon===null
  if(walkAtNoon===null)return

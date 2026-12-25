@@ -230,3 +230,15 @@ for(const [day,n] of [['Tuesday',1144],['Wednesday',1169],['Thursday',1114]]){
  }
 }
 assert.throws(()=>C.compareDay('Friday'),RangeError)
+
+// A matched denominator uses the same 21 weekday-hour cells as the OD pair.
+assert.equal(D.coverage.length,21)
+assert.equal(new Set(D.coverage.map(([day,h])=>day+h)).size,21)
+for(const [day,h,all,station] of D.coverage){
+ const od=D.days.find(row=>row.day_of_week===day&&+row.hour_of_day===h)
+ assert(+od.n>0&&+od.n<=all&&station>0)
+}
+const column=k=>D.coverage.reduce((s,row)=>s+row[k],0)/3
+assert.equal(Math.round(column(2)),11502)
+assert.equal(Math.round(column(3)),11481)
+assert.equal((100*D.days.reduce((s,r)=>s+Number(r.n),0)/3/column(2)).toFixed(2),'9.92')

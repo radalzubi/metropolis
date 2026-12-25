@@ -4,7 +4,7 @@
 
 [Close the Brooklyn Bridge at 8am](https://radalzubi.github.io/radalzubi/metropolis/index.html#scenario=Close+the+Brooklyn+Bridge+at+8am+for+six+hours&hour=8&plan=1&district=302), then turn on **Also suspend the L**. With demand fixed at 100%, bus lanes add 1,166 modeled passenger hours in the first case and save 13,030 in the second. Open **Who gains, who waits?** for the bottleneck and freight tradeoff.
 
-**[Follow trip 854 →](https://radalzubi.github.io/radalzubi/metropolis/trip.html)** The L reopens at noon. You’re 100th in line for 14 modeled places. Follow your trip or take the M and 6. [Inspect the separate timetable experiment](public/CORRIDOR.md).
+**[Follow trip 854 →](https://radalzubi.github.io/radalzubi/metropolis/trip.html)** The L reopens at noon. You’re 104th at noon and 100th when the first train leaves with 14 modeled places. [Decide at noon](https://radalzubi.github.io/radalzubi/metropolis/trip.html#decision=noon&via=M) and see how a one-second miss flips the faster route. [Inspect the separate timetable experiment](public/CORRIDOR.md).
 
 [![Verify](https://github.com/radalzubi/metropolis/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/radalzubi/metropolis/actions/workflows/check.yml)
 

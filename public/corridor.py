@@ -2,6 +2,7 @@
 import csv, io, json, zipfile, math
 from pathlib import Path
 from data import fetch, soda
+from bedford import coverage
 
 # May avoids June/July windows in the G-line check. OD estimates, not turnstile counts.
 od=soda('bedford-noon','jsu2-fbtj',
@@ -88,5 +89,5 @@ water=union_all([affine_transform(shape(f['geometry']),[84400,0,0,111100,74*8440
 shore=[compact(p.simplify(10).exterior) for p in get_parts(box(-600,-400,4700,4000).difference(water)) if p.area>40000]
 demand=[round(sum(float(r['n']) for r in od if int(r['hour_of_day'])==h)/3) for h in range(8,15)]
 profiles={k:[calls[k][dep] for dep,arr in trains] for k,trains in sched.items()}
-data=dict(profiles=profiles,progress=progress,calendar=next(r for r in rows('calendar') if r['service_id']=='Weekday'),demand=demand,days=od,walk=walk,stops=stops,legs=legs,sched=sched,routes=routes,shore=shore)
+data=dict(coverage=coverage(od),profiles=profiles,progress=progress,calendar=next(r for r in rows('calendar') if r['service_id']=='Weekday'),demand=demand,days=od,walk=walk,stops=stops,legs=legs,sched=sched,routes=routes,shore=shore)
 Path('lab/timetable.js').write_text('const Timetable='+json.dumps(data,separators=(',',':'))+'\nif(typeof module!=="undefined")module.exports=Timetable\n')
