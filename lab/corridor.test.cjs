@@ -1,0 +1,96 @@
+const assert=require('node:assert/strict')
+const C=require('./corridor'),D=require('./timetable')
+const leg=(line,walk=0)=>({line,walk})
+const one=(id,start,route=[leg('A')])=>({id,start,route})
+const capacity={A:1,B:1},limit=10
+
+// Second train leaves while rider 1 is in transit. Rider 2 started later
+// and reaches B before rider 1, so can use the earlier departure.
+const two=C.simulate({A:[[0,5]],B:[[3,7],[8,11],[9,14]]},[
+ one(1,0,[leg('A'),leg('B',3)]),one(2,1,[leg('B')])
+],{capacity,limit})
+assert.deepEqual(two.riders.map(r=>r.finish),[11,7])
+assert.deepEqual(two.services[1].boarded,[2])
+assert.equal(C.position(two.riders[0],6).kind,'transfer')
+assert.equal(C.position(two.riders[0],8).kind,'ride')
+const closed=C.simulate({A:[[1,2],[2,3],[9,11],[10,13]]},
+ [one(3,0),one(1,0),one(2,0)],{capacity,limit,block:{A:[[0,9]]}})
+assert.deepEqual(closed.services.map(t=>t.boarded),[[],[],[1],[2]])
+assert.equal(closed.riders[0].expired,10)
+assert.equal(closed.riders[2].finish,13)
+assert.throws(()=>C.simulate({A:[]},[one(1,0),one(1,0)],{capacity,limit}))
+assert.throws(()=>C.simulate({A:[[2,2]]},[],{capacity,limit}))
+assert.throws(()=>C.simulate({A:[]},[],{capacity,limit:-1}))
+
+// Independent second-by-second reference. Unlike the engine it has no staged
+// departure queues. Each clock tick scans every person's current eligibility.
+function oracle(trains,input,limit,cap,open){
+ const people=input.map(p=>({...p,index:0,ready:p.start+p.route[0].walk}))
+ for(let t=0;t<100;t++){
+  for(const line of ['A','B']){
+   const service=trains[line].find(row=>row[0]===t)
+   if(!service||line==='A'&&t<open)continue
+   const ready=people.filter(p=>!p.done&&p.ready<=t&&p.route[p.index].line===line)
+   ready.sort((a,b)=>a.ready-b.ready||a.id-b.id)
+   for(const p of ready.slice(0,cap[line])){
+    p.index++
+    if(p.index===p.route.length){p.done=true;p.finish=service[1]}
+    else p.ready=service[1]+p.route[p.index].walk
+   }
+  }
+  for(const p of people)if(!p.done&&t===p.ready+limit){p.done=true;p.expired=t}
+ }
+ return people.map(p=>[p.finish,p.expired])
+}
+let seed=128
+function int(n){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(n*seed/4294967296)}
+for(let i=0;i<300;i++){
+ const trains={A:[],B:[]}
+ for(let t=0;t<48;t++)for(const k in trains)if(!int(3))trains[k].push([t,t+1+int(8)])
+ const people=Array.from({length:20},(_,id)=>one(id,int(23),int(2)?[leg('A',int(6)),leg('B',int(5))]:[leg('B',int(4))]))
+ const limit=int(14),open=int(19),capacity={A:int(5),B:int(4)}
+ const run=C.simulate(trains,people,{capacity,limit,block:{A:[[0,open]]}})
+ assert.deepEqual(run.riders.map(p=>[p.finish,p.expired]),oracle(trains,people,limit,capacity,open))
+}
+
+function verify(run){
+ assert.equal(run.riders.length,1141)
+ assert.equal(run.arrived+run.expired,run.riders.length)
+ const rides=new Set()
+ for(const train of run.services){
+  assert(train.boarded.length<=train.slots)
+  assert.equal(train.boarded.length+train.left,train.waiting)
+  for(const id of train.boarded)rides.add([id,train.line,train.departure].join('/'))
+ }
+ for(const p of run.riders){
+  let clock=p.start
+  for(const e of p.log){
+   assert.equal(e.from,clock)
+   assert(e.to>=e.from)
+   if(e.kind==='ride')assert(rides.delete([p.id,e.line,e.from].join('/')))
+   clock=e.to
+  }
+  assert.equal(clock,p.finish??p.expired)
+ }
+ assert.equal(rides.size,0)
+ // Reconstruct a head count each minute, including walks, transfers and timeouts.
+ for(let t=7*3600;t<18*3600;t+=60){
+  const buckets=C.count(run,t)
+  assert.equal(Object.values(buckets).reduce((a,b)=>a+b),run.riders.length)
+  assert.equal(buckets.ride,run.services.filter(s=>t>=s.departure&&t<s.arrival).reduce((n,s)=>n+s.boarded.length,0))
+ }
+}
+const g=C.compare()
+for(const r of Object.values(g))verify(r)
+assert.deepEqual(Object.values(g).map(r=>C.fmt(r.pin.finish)),['11:59:30','12:47:00','12:17:30'])
+assert.equal(g.wait.expired,470)
+assert.equal(g.normal.expired,0)
+assert.equal(C.position(g.wait.pin,C.noon).kind,'queue')
+assert.equal(g.wait.pin.wait,3057)
+assert.equal(g.wait.services.find(t=>t.line==='L'&&!t.closed).left,107)
+assert.equal(g.wait.riders.filter((p,i)=>p.finish!==g.switch.riders[i].finish).length,11)
+verify(C.compare({limit:30,slots:10}).wait)
+verify(C.compare({slots:0}).wait)
+assert.deepEqual(C.compare(),g)
+assert.equal(D.walk,180)
+console.log('300 differential timetables, two exact networks and five corridor runs passed')

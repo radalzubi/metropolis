@@ -1,0 +1,118 @@
+// Noon crossing v1. Integer people, times in seconds after midnight.
+// A departure can consume places on its own train only. Nobody can reserve a
+// connecting train before finishing both the previous ride and transfer walk.
+const Corridor=(()=>{
+ const feed=typeof module==='undefined'?Timetable:require('./timetable')
+ const hour=3600,noon=12*hour
+ const fmt=t=>[Math.floor(t/hour),Math.floor(t/60)%60,t%60].map(x=>String(x).padStart(2,'0')).join(':')
+ const valid=n=>Number.isSafeInteger(n)&&n>=0
+ const order=(a,b)=>a.ready-b.ready||a.id-b.id
+ function simulate(schedule,people,{capacity,limit,block={}}){
+  if(!valid(limit))throw RangeError('Invalid wait limit')
+  const queues=new Map(),services=[]
+  for(const [line,trains] of Object.entries(schedule)){
+   if(!valid(capacity[line]))throw RangeError('Invalid train capacity')
+   queues.set(line,[])
+   for(const [departure,arrival] of trains){
+    if(!valid(departure)||!valid(arrival)||arrival<=departure)throw RangeError('Invalid clock')
+    const closed=block[line]?.some(([a,b])=>a<=departure&&departure<b)||false
+    services.push({line,departure,arrival,closed,slots:closed?0:capacity[line]})
+   }
+  }
+  services.sort((a,b)=>a.departure-b.departure)
+  const ids=new Set()
+  const riders=people.map(({id,start,route,exit=0})=>{
+   if(!valid(id)||ids.has(id)||!valid(start)||!valid(exit)||!route.length||
+      route.some(leg=>!queues.has(leg.line)||!valid(leg.walk)))throw RangeError('Invalid passenger')
+   ids.add(id)
+   return {id,start,route,exit,log:[],wait:0}
+  })
+  function append(rider,kind,from,to,line){
+   rider.log.push({kind,from,to,line})
+  }
+  function join(rider,step,at){
+   const {line,walk}=rider.route[step]
+   const ready=at+walk
+   append(rider,step?'transfer':'walk',at,ready,line)
+   queues.get(line).push({id:rider.id,rider,step,ready})
+  }
+  function expire({rider,ready,step}){
+   rider.expired=ready+limit
+   rider.wait+=limit
+   append(rider,'queue',ready,rider.expired,rider.route[step].line)
+  }
+  for(const rider of riders)join(rider,0,rider.start)
+  for(const train of services){
+   const {line,departure,arrival,slots}=train
+   const queue=queues.get(line).sort(order)
+   // Exactly at the deadline boarding is permitted. Later departures cannot
+   // revive anyone. Timeouts are effective at the deadline, even in a gap.
+   let index=0
+   while(index<queue.length&&queue[index].ready+limit<departure)expire(queue[index++])
+   let end=index
+   while(end<queue.length&&queue[end].ready<=departure)end++
+   train.waiting=end-index
+   train.boarded=[]
+   const cutoff=Math.min(end,index+slots)
+   for(;index<cutoff;index++){
+    const {rider,ready,step}=queue[index]
+    train.boarded.push(rider.id)
+    rider.wait+=departure-ready
+    append(rider,'queue',ready,departure,line)
+    append(rider,'ride',departure,arrival,line)
+    if(step+1<rider.route.length)join(rider,step+1,arrival)
+    else{
+     rider.finish=arrival+rider.exit
+     append(rider,'exit',arrival,rider.finish,line)
+    }
+   }
+   train.left=train.waiting-train.boarded.length
+   queue.splice(0,index)
+  }
+  for(const queue of queues.values())for(const entry of queue)expire(entry)
+  return {riders,services,arrived:riders.filter(r=>r.finish!==undefined).length,
+   expired:riders.filter(r=>r.expired!==undefined).length,wait:riders.reduce((n,r)=>n+r.wait,0)}
+ }
+ function position(rider,t){
+  if(t<rider.start)return {kind:'home'}
+  const leg=rider.log.find(segment=>t>=segment.from&&t<segment.to)
+  if(leg)return {...leg,progress:(t-leg.from)/(leg.to-leg.from)}
+  return {kind:rider.finish===undefined?'expired':'arrived'}
+ }
+ function count(run,t){
+  const state={home:0,walk:0,queue:0,ride:0,transfer:0,exit:0,arrived:0,expired:0}
+  for(const rider of run.riders)state[position(rider,t).kind]++
+  return state
+ }
+ const direct=[{line:'L',walk:360}],detour=[{line:'M',walk:660},{line:'6',walk:feed.walk}]
+ function cohort(){
+  const people=[]
+  feed.demand.forEach((volume,h)=>{
+   // Arrival times are spread evenly inside each observed hour. The six
+   // minutes of access are backed out so the L entry remains in that hour.
+   for(let i=0;i<volume;i++){
+    const start=(8+h)*hour+Math.floor((i+.5)*hour/volume)-direct[0].walk
+    people.push({id:people.length+1,start})
+   }
+  })
+  return people
+ }
+ const workers=cohort()
+ const pinned=workers.find(r=>r.start>=11*hour+40*60)
+ function compare({slots=14,limit=90,person=pinned.id,reopen=noon}={}){
+  if(!valid(person)||!workers[person-1]||!valid(reopen))throw RangeError('Unknown trip or closure')
+  const run=(normal,switchOne)=>{
+   const people=workers.map(r=>{
+    const inClosure=r.start+direct[0].walk<reopen
+    const divert=!normal&&(r.id===person?switchOne:inClosure&&r.id%3===0)
+    return {...r,route:divert?detour:direct,exit:240}
+   })
+   const dispatch=simulate(feed.sched,people,{capacity:{L:slots,M:12,6:8},limit:limit*60,
+     block:normal?{}:{L:[[8*hour,reopen]]}})
+   return {...dispatch,pin:dispatch.riders[person-1]}
+  }
+  return {normal:run(true,false),wait:run(false,false),switch:run(false,true)}
+ }
+ return {simulate,compare,position,count,workers,pinned,noon,fmt}
+})()
+if(typeof module!=='undefined')module.exports=Corridor
