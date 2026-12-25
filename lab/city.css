@@ -2,3 +2,4 @@
 #parsed{white-space:pre-line}body:has(#play:focus-visible) line{animation-play-state:paused}
 #route{font-size:14px}#url{max-width:100%}header nav{line-height:2}#parsed{overflow-wrap:anywhere}line{animation-iteration-count:2}
 #predict{margin:12px 0}#predict button{margin-top:8px}#impact strong{line-height:1.1}#map .chosen{stroke:#cbfb69}
+#field{margin:50px 0;border-top:1px solid #375063;padding-top:32px}.volume{height:110px;display:flex;max-width:740px;gap:4px;margin:20px 0 7px}.volume div{display:flex;flex:1;align-items:end;gap:1px}.volume i,.volume b{padding:0;flex:1;transform:none}.volume b{background:#71c4ff}.volume .picked{outline:1px solid white;outline-offset:1px}

@@ -42,7 +42,7 @@ function draw(){
  $('url').hidden=true
  const v=runs[p].total
  $('impact').innerHTML='<small>'+City.plans[p].toUpperCase()+' / ALL 72 HOURS</small><strong>'+fmt(v.missed)+' missed trips</strong>'+fmt(v.hours-runs[0].total.hours)+' additional burden hours vs baseline'
- document.querySelectorAll('tbody tr').forEach((tr,i)=>{tr.classList.toggle('active',i===p);tr.querySelector('button').setAttribute('aria-pressed',i===p)})
+ document.querySelectorAll('footer > div > table tbody tr').forEach((tr,i)=>{tr.classList.toggle('active',i===p);tr.querySelector('button').setAttribute('aria-pressed',i===p)})
 }
 function simulate(reset=true){
  scenario=$('scenario').value
@@ -55,7 +55,7 @@ function simulate(reset=true){
  runs=City.plans.map((_,i)=>City.run(events,i,scale))
  const keys=['missed','hours','truckWait','freight','offline','shift','cost']
  document.querySelector('tbody').innerHTML=runs.map(({total},i)=>'<tr><td><button>'+City.plans[i]+'</button></td>'+keys.map(k=>'<td>'+fmt(total[k])+'</td>').join('')+'</tr>').join('')
- document.querySelectorAll('tbody button').forEach((button,i)=>button.onclick=()=>{$('plan').value=i;draw()})
+ document.querySelectorAll('footer > div > table tbody button').forEach((button,i)=>button.onclick=()=>{$('plan').value=i;draw()})
  const best=k=>runs.slice(1).reduce((a,r,j)=>r.total[k]<runs[a].total[k]?j+1:a,1)
  const win=best('missed'),freight=best('freight')
  const diff=k=>runs[win].total[k]-runs[1].total[k]
