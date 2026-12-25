@@ -2,6 +2,7 @@
 const Network=(()=>{
 const adjacent=typeof module==='undefined'?neighbors:require('./neighbors')
 const points=typeof module==='undefined'?districts:require('./districts')
+const commuteTable=typeof module==='undefined'?commute:require('./jobs')
 const crossings={
  Bridge:[302,101,'car',6],L:[301,106,'rail',6],
  ManhattanBridge:[302,103,'both',9],Williamsburg:[301,103,'both',10],
@@ -28,18 +29,30 @@ function build(){
    if(kind==='both'||kind===mode||kind==='car'&&mode==='road')add(a,b,mode,time,name,kind==='car')
  }
  for(const id of nodes.keys()){
-  // Lower Manhattan for the west Brooklyn catchment and Midtown for the rest.
-  const dest=[302,306,307,310,311,312,313,501,502,503,105].includes(id)?101:105
   paths[id]={}
-  for(const kind of ['car','truck','rail']){
-   const mode=kind==='rail'?'rail':'road'
-   const eligible=e=>e.mode===mode&&!(kind==='truck'&&e.carOnly)
-   const first=shortest(nodes,id,dest,eligible)
-   if(!first)throw Error('Disconnected '+id+' '+kind)
-   const alts=first.edges.map(edge=>shortest(nodes,id,dest,e=>e!==edge&&eligible(e))).filter(Boolean).sort((a,b)=>a.time-b.time)
-   const cross=first.edges.find(e=>e.name&&Math.floor(e.a/100)!==Math.floor(e.b/100))
-   const other=alts.find(p=>!p.edges.includes(cross))
-   paths[id][kind]=[first,...new Map([other,alts[0]].filter(Boolean).map(p=>[p.ids.join(),p])).values()]
+  for(const destination of Object.keys(commuteTable[id][1])){
+   const dest=Number(destination)
+   const route=paths[id][dest]={}
+   for(const kind of ['car','truck','rail']){
+    const mode=kind==='rail'?'rail':'road'
+    if(id===dest){
+     // A same-hub journey still consumes a local service slot.
+     if(kind!=='truck')add(id,id,mode,10)
+     route[kind]=[{ids:[id],edges:[edges.at(-1)],time:10,mode}]
+     continue
+    }
+    const eligible=e=>e.mode===mode&&!(kind==='truck'&&e.carOnly)
+    const first=shortest(nodes,id,dest,eligible)
+    if(!first)throw Error('Disconnected '+id+' '+kind+' to '+dest)
+    const crossing=first.edges.find(e=>e.name&&Math.floor(e.a/100)!==Math.floor(e.b/100))
+    const alt=[]
+    for(const banned of new Set([crossing,first.edges[0],first.edges.at(-1)])){
+     if(!banned)continue
+     const other=shortest(nodes,id,dest,e=>e!==banned&&eligible(e))
+     if(other&&!alt.some(p=>p.ids.join()===other.ids.join()))alt.push(other)
+    }
+    route[kind]=[first,...alt.sort((a,b)=>a.time-b.time).slice(0,2)]
+   }
   }
  }
  return {edges,paths}

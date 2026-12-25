@@ -45,28 +45,52 @@ function parse(input){
  }
  return {events,skipped}
 }
-const zones=geo.map(([id,x,y])=>{
- const b=Math.floor(id/100), count=geo.filter(d=>Math.floor(d[0]/100)===b).length
- const j=jobs[b]/count
- const {car,rail,truck}=paths[id]
- return {id,b,j,car:car.concat(rail),rail:rail.concat(car),truck}
+const od=typeof module==='undefined'?commute:require('./jobs')
+const dot=(typeof module==='undefined'?evidence:require('./evidence')).bridge
+const workplaces=[0,0,0,0,0,0]
+for(const [id,[n]] of Object.entries(od))workplaces[Math.floor(id/100)]+=n
+const zones=geo.map(([id])=>{
+ const b=Math.floor(id/100)
+ const [w,dests]=od[id]
+ const j=jobs[b]*w/workplaces[b]
+ const base=Object.values(dests).reduce((a,b)=>a+b,0)
+ const groups=Object.entries(dests).map(([hub,n])=>{
+  const {car,rail,truck}=paths[id][hub]
+  const bridge=car[0].edges.some(e=>e.name==='Bridge')
+  return {dest:+hub,weight:n/base,bridge,car:car.concat(rail),rail:rail.concat(car),truck}
+ })
+ return {id,b,j,groups,base}
 })
 const profile=[1,1,1,1,2,4,9,17,22,14,6,3,2,2,2,2,2,2,2,1,1,1,1,1]
-const fraction=t=>profile[t%24]/profile.reduce((a,b)=>a+b)
-const base=z=>3700000*(.55/59+.45*z.j/jobs.reduce((a,b)=>a+b))
+const daily=profile.reduce((a,b)=>a+b)
+const fraction=t=>profile[t%24]/daily
 const index=new Map(zones.map((z,i)=>[z.id,i]))
-for(const z of zones){
- for(const [type,n] of [['car',base(z)*.4],['rail',base(z)*.6],['truck',z.j*.038]])
-  for(const e of z[type][0].edges)e.peak+=n*fraction(8)
+// Cars assigned to the bridge use a time-varying split fitted to the
+// two-day count profile. Outside that catchment use a synthetic prior.
+const occupancy=1.2
+const pool=zones.reduce((s,z)=>s+z.base*z.groups.filter(g=>g.bridge).reduce((n,g)=>n+g.weight,0),0)
+const roadShare=(g,t)=>g.bridge?Math.min(.4,occupancy*dot.hourly[t%24]/(pool*fraction(t))):.4
+for(const z of zones)for(const g of z.groups){
+ const car=roadShare(g,8)
+ for(const [type,n] of [['car',z.base*car],['rail',z.base*(1-car)],['truck',z.j*.038]])
+  for(const e of g[type][0].edges)e.peak+=n*g.weight*fraction(8)
 }
 const plans=['Baseline','Shock','Bus lanes','Backup power','Freight first']
-function run(events,plan=1,demand=1,isolate=false){
+function run(events,plan=1,demand=1,isolate=false,baseline=null){
  if(!plan)events=[]
  let waiting=[]
  const frames=[],total={wait:0,truckWait:0,missed:0,hours:0,freight:0,offline:0,shift:0,reroute:0,cost:0,work:0}
  const residual=zones.map(()=>0)
  for(let t=0;t<72;t++){
   const active=events.filter(e=>e.start<=t&&t<e.end)
+  // Share only frames starting with identical empty queues and recovered power.
+  const normal=baseline?.frames[t]
+  if(normal&&!active.length&&!waiting.length&&!residual.some(Boolean)&&
+      !normal.rows.some(r=>r.wait||r.truckWait||r.carry||r.truckCarry)){
+    frames.push(normal)
+    for(const r of normal.rows)for(const k in total)if(k!=='cost')total[k]+=r[k]
+    continue
+  }
   const rows=zones.map((z,i)=>{
    let homes=0,added=0,crowd=0,storm=0,power=0,transit=0
    for(const e of active){
@@ -85,7 +109,7 @@ function run(events,plan=1,demand=1,isolate=false){
    residual[i]=Math.max(power,residual[i]-(plan===3?.4:.15),0)
    const off=residual[i]*(plan===3?.35:1)
    const jobsHere=Math.max(0,z.j+added)
-   const trips=Math.max(0,base(z)+homes*1.2+Math.max(-z.j,added)*.8)*fraction(t)*demand+crowd
+   const trips=Math.max(0,z.base+homes*1.2+Math.max(-z.j,added)*.8)*fraction(t)*demand+crowd
    return {id:z.id,trips,loads:jobsHere*fraction(t)*.038,jobs:jobsHere,off,offline:jobsHere*off,storm,transit,served:0,delivered:0,missed:0,freight:0,shift:0,reroute:0,hours:0,work:0}
   })
   const responding=active.length||rows.some(r=>r.off)
@@ -97,7 +121,7 @@ function run(events,plan=1,demand=1,isolate=false){
    const road=e.mode==='road'
    const factor=Math.min(edgeLoss(rows[index.get(e.a)],road),edgeLoss(rows[index.get(e.b)],road))
    const closed=e.name&&active.some(a=>a.kind===e.name)
-   const cap=isolate||closed?0:Math.round((e.peak*1.06+1200)*factor*(bus?(road?.85:1.32):1))
+   const cap=isolate||closed?0:Math.round((e.name==='Bridge'?dot.cap*occupancy:e.peak*1.06+1200)*factor*(bus?(road?.85:1.32):1))
    space[e.num]=cap
    if(e.name){
     const l=links[e.name]??={cap:0,used:0}
@@ -108,8 +132,14 @@ function run(events,plan=1,demand=1,isolate=false){
   zones.forEach((z,i)=>{
    const r=rows[i]
    Object.assign(r,{carry:0,truckCarry:0,wait:0,truckWait:0,pin:null})
-   for(const [type,n] of [['car',r.trips*.4],['rail',r.trips*.6],['truck',r.loads]])
-    incoming.push({i,type,n,paths:z[type],born:t})
+   for(const g of z.groups){
+    if(!g.weight)continue
+    const cars=roadShare(g,t)
+    const trips=g.weight*r.trips
+    incoming.push({i,type:'car',n:trips*cars,paths:g.car,born:t},
+      {i,type:'rail',n:trips*(1-cars),paths:g.rail,born:t},
+      {i,type:'truck',n:r.loads*g.weight,paths:g.truck,born:t})
+   }
   })
   for(const f of waiting)rows[f.i][f.type==='truck'?'truckCarry':'carry']+=f.n
   function admit(f,path,n,step){
@@ -121,7 +151,7 @@ function run(events,plan=1,demand=1,isolate=false){
    if(changed)r.shift+=n
    if(step)r.reroute+=n
    r.hours+=n*Math.max(0,duration-f.paths[0].time)/60
-   if(f.type==='car'&&f.born===t&&(!r.pin||n>r.pin.n))
+   if(f.type==='car'&&f.born===t&&path.ids.at(-1)===(r.id===105?101:r.id===302?101:105)&&(!r.pin||n>r.pin.n))
     r.pin={ids:path.ids,mode:path.mode,mins:duration,n}
   }
   for(const group of [waiting,incoming]){
@@ -151,14 +181,22 @@ function run(events,plan=1,demand=1,isolate=false){
  }
  return {frames,total}
 }
-function flip(events,selected,delta){
+function compare(events,demand){
+ const normal=run([],0,demand)
+ return plans.map((_,i)=>i?run(events,i,demand,false,normal):normal)
+}
+function flip(events,selected,delta,penalty=1){
  const grid=Array.from({length:12},(_,i)=>75+i*5).filter(d=>d!==selected)
  for(const d of grid.sort((a,b)=>Math.abs(a-selected)-Math.abs(b-selected))){
-  const change=run(events,2,d/100).total.hours-run(events,1,d/100).total.hours
+  const change=value(run(events,2,d/100).total,penalty)-value(run(events,1,d/100).total,penalty)
   if((delta<0)!==(change<0))return {d,change}
  }
  return null
 }
-return {run,parse,zones,names,plans,routes,flip,feeder}
+function value(total,penalty){
+ if(!Number.isFinite(penalty)||penalty<0||penalty>24)throw RangeError('Invalid missed-trip hours')
+ return total.hours+(penalty-1)*total.missed
+}
+return {compare,run,parse,zones,names,plans,routes,flip,feeder,value,occupancy,paths}
 })()
 if(typeof module!=='undefined')module.exports=City

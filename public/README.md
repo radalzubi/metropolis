@@ -22,3 +22,5 @@ The sign at Bedford–Nostrand was wrong. June 2,489 daily entries became 2,209 
 ## Workflows
 
 [US Census LEHD LODES8](https://lehd.ces.census.gov/data/lodes/LODES8/ny/) 2022 JT01 primary jobs in NY with both endpoints in NYC. The 2020 block crosswalk coordinates are assigned to nearest [NYC Planning CD](https://data.cityofnewyork.us/d/5crt-au7u) in the same county before aggregation. Each pair is weighted by S000. The result has 2,782,477 primary jobs. These disclosure-protected modeled job links do not measure travel, mode or attendance. 2026 download vintage. This table is independent of the 2024 station experiment.
+
+Run `python public/aggregate.py` after building the OD table. Each row of lab/jobs.js contains total inbound workers and outbound workers by destination hub. The [archived case](../lab/previous.html) is regenerated from the prior public commit by public/previous.py. Its historic ranking is retained separately to avoid implying that calibrating a model must preserve a headline.

@@ -80,8 +80,28 @@ assert.deepEqual(run(events).frames[8].rows.find(r=>r.id===302).pin.ids,[302,103
 const delta=run(events,2).total.hours-run(events).total.hours
 assert(delta<0)
 const flipped=require('./model').flip(events,100,delta)
-assert.equal(flipped.d,95)
-assert(flipped.change>0)
+assert.equal(flipped,null)
+const city=require('./model')
+assert(run(events,2,.95).total.hours<run(events,1,.95).total.hours)
+const stressRanking=city.compare(parse('Power outage in Brooklyn and shut the L train').events,1.2)
+const frozen=JSON.stringify(stressRanking.map(r=>r.total))
+const contrast=p=>city.value(stressRanking[2].total,p)-city.value(stressRanking[1].total,p)
+assert(contrast(1)<0&&contrast(3)>0)
+assert.equal(frozen,JSON.stringify(stressRanking.map(r=>r.total)))
+assert.throws(()=>city.value(baseline.total,-1))
+const od=require("./jobs")
+assert.equal(zones.reduce((n,z)=>n+z.base,0),2782477)
+for(const [i,z] of zones.entries()){
+ assert.equal(z.base,Object.values(od[z.id][1]).reduce((n,x)=>n+x,0))
+ for(let b=1;b<=5;b++){
+  const n=Object.values(od[z.id][1]).reduce((n,x,j)=>n+(Math.floor(Object.keys(od[z.id][1])[j]/100)===b?x:0),0)
+  assert.equal(Math.round(z.groups.filter(g=>Math.floor(g.dest/100)===b).reduce((n,g)=>n+g.weight*z.base,0)),n)
+ }
+}
+const combined=city.compare(events,1)
+for(let i=0;i<5;i++)assert.deepEqual(combined[i],run(events,i))
+const delayed=run(parse('Power outage in Manhattan at 3pm').events)
+assert.deepEqual(delayed.frames.slice(0,15),baseline.frames.slice(0,15))
 const {feeder}=require('./model')
 assert.equal(feeder(302,1).minutes,60/6.3)
 assert(feeder(105,1).minutes>feeder(502,1).minutes)
