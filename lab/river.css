@@ -33,3 +33,17 @@
 [data-sky] [hidden]{display:none!important}
 #riverError{margin:1rem 3%}
 .riverScene .mast{letter-spacing:-.029em}
+#decision{padding:16px 3% 12px;border-block:1px solid #34516c;background:#112c45}
+.lanePitch{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#laneLabel{color:#d1e3f6;font:600 12px monospace;letter-spacing:.02em}
+#laneResult{font-size:clamp(23px,3vw,38px);line-height:1.15;letter-spacing:-.03em;color:#ffb487;display:block;margin:4px 0}
+#laneResult[data-gain=true]{color:#d0ff79}
+#lToggle{display:flex;align-items:center;gap:9px;border-radius:30px;background:#e6f4ff;color:#0e2136;padding:10px 16px;cursor:pointer;font-weight:700}
+#lToggle input{width:21px;height:21px;accent-color:#175647;margin:0}
+#lToggle span,.demandPick{font-size:13px}
+#counter{margin:6px 0}
+#trace{margin:5px 0 0}
+#trace summary{font-weight:700}
+#trace b{color:white}
+#riverURL{width:94%;margin:10px 3%;padding:8px}
+@media(max-width:680px){#decision{padding:12px 4%}#lToggle{padding:8px 14px}#counter{font-size:14px}.riverRead button{font-size:13px;padding:6px 8px}}

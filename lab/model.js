@@ -163,7 +163,7 @@ function run(events,plan=1,demand=1,isolate=false,baseline=null){
     l.cap+=cap
    }
   }
-  const incoming=[]
+  const incoming=[],corridor=[]
   zones.forEach((z,i)=>{
    const r=rows[i]
    Object.assign(r,{carry:0,truckCarry:0,wait:0,truckWait:0,pin:null})
@@ -178,12 +178,15 @@ function run(events,plan=1,demand=1,isolate=false,baseline=null){
     const trips=g.weight*initial+delta
     r.jobTrips+=delta
     incoming.push({i,type:'car',n:trips*cars,paths:g.car,born:t},
-      {i,type:'rail',n:trips*(1-cars),paths:g.rail,born:t},
+      {i,type:'rail',n:trips*(1-cars),paths:g.rail,born:t,
+       trace:z.id===301&&g.dest===105?corridor:null},
       {i,type:'truck',n:r.loads*g.weight,paths:g.truck,born:t})
    }
    r.trips=Math.max(0,initial+r.jobTrips)
   })
   for(const f of waiting)rows[f.i][f.type==='truck'?'truckCarry':'carry']+=f.n
+  // Keep the diagnostic cohort tied to its departure hour, excluding retries.
+  for(const f of waiting)f.trace=null
   function admit(f,path,n,step){
    const r=rows[f.i],truck=f.type==='truck'
    r[truck?'delivered':'served']+=n
@@ -219,7 +222,7 @@ function run(events,plan=1,demand=1,isolate=false,baseline=null){
    r.work=r.missed*(1-r.off)+r.off*r.trips
    for(const k in total)if(k!=='cost')total[k]+=r[k]
   }
-  frames.push({rows,links,minSpace})
+  frames.push({rows,links,minSpace,corridor})
  }
  return {frames,total}
 }

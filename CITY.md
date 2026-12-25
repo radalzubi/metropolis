@@ -35,3 +35,11 @@ For browser checks serve lab on port 8234 and run `python3 city_browser.py` with
 ### How long does it take to reach the corridor?
 
 The pinned trip accepts 0–4 extra miles of bus access. [NYC Comptroller, The Other Transit Crisis](https://comptroller.nyc.gov/reports/the-other-transit-crisis-how-to-improve-the-nyc-bus-system/) reports historical local speeds of 5.5, 6.5, 6.3, 8.1 and 11.4 mph in Manhattan, Bronx, Brooklyn, Queens and Staten Island respectively. Compute 60 × miles / mph before the selected path. This optional feeder does not reassign network flows or assume an observed bus stop. It excludes waiting and transfers.
+
+## Why the recommendation reverses
+
+The [paired decision](lab/decision.js) uses a common baseline. Only the L event changes. The case switch recognizes a standard 08:00–14:00 bridge closure and an 08:00–12:00 L suspension. Custom shocks keep the editor and their own ranking. The map and route follow the selected plan and clock. The recommendation compares passenger burden over the full run, even after reopening. Dollar costs, freight and lost work stay separate.
+
+The [allocator](lab/network.js) records a fresh CD 301 → 105 rail cohort before mutating capacity in each pass. A blocked path contributes no request. A feasible path admits the minimum ratio of remaining space to current requests along it, capped at one. Previous-hour retries run first. At 08:00 and 100% demand the L closure sends 4,471 riders via 103. Link 103–105 has 2,381 slots left against 16,427 requests. With the transit allocation it has 9,440. Admissions rise from 648 to 2,570. This illustrates one mechanism in the aggregate ranking. It cannot attribute all citywide changes to one edge. Without the L closure the direct route fits the group, and reduced road capacity induces extra mode changes elsewhere. No actual bus-lane intervention was measured.
+
+Run `node lab/decision.test.cjs` for four demand levels and 400 seeded randomized networks compared against a separately implemented allocation reference.

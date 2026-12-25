@@ -96,6 +96,16 @@ function allocate(batch,space,admit){
    for(const e of path.edges)requested[e.num]+=f.n
   }
   if(!any)break
+  // Snapshot shared requests BEFORE mutating residuals. The trace is observational.
+  // A rejected path can have zero requests because a different edge is closed.
+  for(const f of batch){
+   const path=f.trace&&f.paths[i]
+   if(!path||f.n<=1e-8)continue
+   const legs=path.edges.map(e=>({
+    name:e.name||[e.a,e.b].join('–'),free:space[e.num],requested:requested[e.num]
+   }))
+   f.trace.push({mode:path.mode,ids:path.ids,attempt:f.n,legs})
+  }
   for(let j=0;j<space.length;j++)if(requested[j])requested[j]=Math.max(0,Math.min(1,space[j]/requested[j]))
   for(const f of batch){
    const path=f.paths[i]

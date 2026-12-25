@@ -9,36 +9,45 @@ function crossing(t,p){
  const next=events.filter(e=>e.end>t&&e.end<72).sort((a,b)=>a.end-b.end)[0]
  const displaced=runs[0].frames.reduce((sum,f,i)=>sum+
    (p&&events.some(e=>i>=e.start&&i<e.end)?f.links.Bridge.used:0),0)
- const one='Close the Brooklyn Bridge at 8am for six hours'
- const single=scenario===one&&p!==0
- $('oneBridge').textContent=single?'Reopen bridge →':p&&events.length?'Close bridge only →':'Close the bridge →'
- $('oneBridge').onclick=()=>{
+ const mode=Decision.decode(scenario)
+ const switchCase=(bridge,train)=>{
   if(timer)$('play').click()
-  $('scenario').value=single?'':one
-  $('plan').value=1
-  $('district').value=302
-  simulate()
+  $('scenario').value=Decision.text(bridge,train)
+  simulate(false)
  }
- $('riverTime').value=t
+ $('oneBridge').textContent=mode?.bridge?(closed?'Reopen bridge →':'Remove closure →'):'Close the bridge →'
+ $('oneBridge').onclick=()=>{
+  if(!mode){$('plan').value=1;$('hour').value=8}
+  switchCase(!mode?.bridge,mode?.train||false)
+ }
+ $('alsoL').checked=!!mode?.train
+ $('lToggle').hidden=!mode
+ $('alsoL').onchange=()=>switchCase(mode.bridge,!mode.train)
+  $('riverTime').value=t
  $('riverTime').setAttribute('aria-valuetext',stamp(t))
  $('gate').textContent=stamp(t)+' / '+(closed?'CLOSED':'OPEN')
  $('riverFlow').textContent=fmt(link.used)+' crossings this hour · '+fmt(base)+' baseline'
  $('recovery').hidden=!events.length||!p
  $('recovery').textContent=next?'Jump to reopening':'Replay closure'
  $('recovery').onclick=()=>{ $('hour').value=next?next.end:events[0].start;draw() }
- const a=runs[1].total,b=runs[2].total
  const penalty=+$('penalty').value
- const delta=City.value(b,penalty)-City.value(a,penalty)
- const trucks=b.truckWait-a.truckWait
- const pin=frame.rows.find(r=>r.id===+$('district').value).pin
+ renderChoice(t,mode,penalty)
+  const pin=frame.rows.find(r=>r.id===+$('district').value).pin
  const ref=runs[0].frames[t].rows.find(r=>r.id===+$('district').value).pin
- $('riverImpact').textContent=(p===1&&scenario===cases[0]?'Bridge + L':City.plans[p])+' · '+(events.length&&p?fmt(displaced)+' baseline crossings displaced during closure':'72 h · '+fmt(runs[p].total.reroute)+' trips rerouted')
- $('riverPin').textContent='CD '+$('district').value+' · '+(pin?pin.mins.toFixed(0)+' min '+pin.mode:'No car group admitted')+(ref?' vs '+ref.mins.toFixed(0)+' min baseline':'')+
- '. Over 72 h, bus lanes '+(delta<0?'save ':'add ')+fmt(Math.abs(delta))+' burden hours and '+(trucks<0?'avoid ':'add ')+fmt(Math.abs(trucks))+' truck waits vs shock alone.'
+ $('riverImpact').textContent=City.plans[p]+' · '+(events.length&&p?fmt(displaced)+' baseline crossings displaced during closure':'72 h · '+fmt(runs[p].total.reroute)+' trips rerouted')
+ $('riverPin').textContent='CD '+$('district').value+' · '+(pin?fmt(pin.mins)+' min '+pin.mode:'No car group admitted')+(ref?' vs '+fmt(ref.mins)+' min baseline':'')
  $('riverPlan').textContent=p===2?'Undo bus lanes':'Try bus lanes'
  $('riverPlan').onclick=()=>{$('plan').value=p===2?1:2;draw()}
- $('riverMap').onclick=()=>{ $('scenario').focus({preventScroll:true});document.querySelector('main').scrollIntoView() }
- $('riverTime').oninput=()=>{$('hour').value=$('riverTime').value;draw()}
+ $('riverMap').onclick=()=>{ $('layer').focus({preventScroll:true});document.querySelector('article').scrollIntoView() }
+ $('riverDemand').value=$('scale').value
+ $('riverDemand').onchange=()=>{$('scale').value=$('riverDemand').value;simulate(false)}
+ $('riverShare').onclick=()=>{
+  $('riverURL').hidden=false
+  $('riverURL').value=replayURL()
+  $('riverURL').select()
+ }
+ if(!$('riverURL').hidden)$('riverURL').value=replayURL()
+  $('riverTime').oninput=()=>{$('hour').value=$('riverTime').value;draw()}
  scene.dataset.closed=String(closed)
  scene.dataset.flow=String(link.cap?Math.min(1,link.used/link.cap):0)
  const h=t%24
@@ -52,3 +61,55 @@ function scoreDispatch(){
  const mae=series.reduce((n,v,i)=>n+Math.abs(v-evidence.bridge.holdout[i]),0)/24
  $('dispatched').textContent='At '+$('scale').value+'% demand, the modeled baseline sends '+fmt(series.reduce((a,b)=>a+b))+' vehicle equivalents over the bridge on day one. Its hourly mean absolute error is '+fmt(mae)+'. The count profile above includes both directions all day. The model sends workers to jobs once and omits return and nonwork travel.'
 }
+
+let sibling=null
+function preparePair(scale){
+ const mode=Decision.decode(scenario)
+ sibling=null
+ if(!mode)return
+ const alternate=City.parse(Decision.text(mode.bridge,!mode.train)).events
+ // Same baseline object, demand, occupancy and capacities. Only L service changes.
+ sibling=[runs[0],...[1,2].map(plan=>City.run(alternate,plan,scale,false,runs[0]))]
+}
+function renderChoice(t,mode,penalty){
+ const result=Decision.contrast(runs,penalty)
+ const verb=h=>Math.abs(h)<.5?'break even':(h<0?'save ':'add ')+fmt(Math.abs(h))+' h'
+ const signed=n=>(Math.round(n)>0?'+':'')+fmt(n)
+ const active=mode?[mode.bridge?'Bridge 08–14':'',mode.train?'L 08–12':''].filter(Boolean).join(' + ')||'No closures':'Custom scenario'
+ $('laneLabel').textContent=active+' · 72 h vs no intervention'
+ $('laneResult').textContent='Bus lanes '+verb(result.hours)
+ $('laneResult').dataset.gain=String(result.hours<0)
+ const alt=sibling&&Decision.contrast(sibling,penalty)
+ const reversal=alt&&Math.sign(alt.hours)*Math.sign(result.hours)<0
+ $('counter').textContent=(alt?(mode.train?'With the L running':'With the L suspended')+', lanes '+verb(alt.hours)+'. ':'')+
+   (reversal?'The choice flips. ':'')+signed(result.freight)+' truck waits in this case.'
+ $('groupsCost').textContent='Across 72 hours, lanes change passenger waits by '+signed(result.waiting)+', missed trips by '+signed(result.missed)+' and truck waits by '+signed(result.freight)+'. This ranking counts passenger time. It excludes freight and the $'+fmt(result.cost)+' response. '+$('harm').textContent
+ const target=$('bottleneck')
+ target.replaceChildren()
+ if(!mode)return
+ const explain=(dispatch,t,label)=>{
+  const [before,after]=Decision.pathway(dispatch,t)
+  const step=before.steps.findIndex(x=>x.mode==='rail'&&x.legs.every(l=>l.free>1e-8))
+  const p=document.createElement('p'),title=document.createElement('b')
+  title.textContent=label+' · '+stamp(t)+' · CD 301 to Midtown'
+  p.append(title,document.createElement('br'))
+  const a=before.steps[step],b=after.steps.find(x=>a&&x.mode===a.mode&&String(x.ids)===String(a.ids))
+  if(a&&b){
+   const leg=b.legs.find(l=>l.name===a.tight.name)
+   p.append((step?'The L is blocked. ':'')+fmt(a.attempt)+' riders try '+a.ids.join(' → ')+'. ')
+   if(a.ratio<1&&leg)p.append('The tightest link is '+a.tight.name+'. After earlier allocations, '+fmt(a.tight.requested)+' requests compete for '+fmt(a.tight.free)+' slots. Lanes leave '+fmt(leg.free)+' for '+fmt(leg.requested)+' requests. ')
+   else if(a.ratio===1)p.append('This route already fits the group. ')
+   p.append('Admitted on that route, '+fmt(a.served)+' → '+fmt(b.served)+'. ')
+  }
+  p.append('After all detours, '+fmt(before.remaining)+' → '+fmt(after.remaining)+' still unserved this hour.')
+  target.append(p)
+ }
+ explain(runs,t,mode.train?'L suspension case':'L running')
+ if(sibling)explain(sibling,t,mode.train?'L running':'L suspension case')
+ if(t<8||t>=12){
+  const note=document.createElement('p')
+  note.textContent='The L suspension spans day one from 08:00 to noon. Scrub to 08:00 to see the detour.'
+  target.prepend(note)
+ }
+}
+for(let value=75;value<=130;value+=5)document.getElementById('riverDemand').add(new Option(value+'%',value))

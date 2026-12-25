@@ -44,7 +44,7 @@ function draw(){
  const miles=+$('miles').value,{speed,minutes}=City.feeder(r.id,miles)
  $('bus').textContent=miles+' mi at '+speed+' mph adds '+minutes.toFixed(1)+' minutes.'+(r.pin?' Total '+(minutes+r.pin.mins).toFixed(1)+' min before waiting.':'')
  if(r.pin)$('lines').insertAdjacentHTML('beforeend','<polyline fill="none" stroke="#cbfb69" stroke-width="5" points="'+r.pin.ids.map(id=>pos(id).join(',')).join(' ')+'"/>')
- $('url').hidden=true
+ if(!$('url').hidden)$('url').value=replayURL()
  const v=runs[p].total
  $('impact').innerHTML='<small>'+City.plans[p].toUpperCase()+' / ALL 72 HOURS</small><strong>'+fmt(v.reroute)+' rerouted</strong>'+fmt(v.missed)+' missed trips · '+fmt(City.value(v,+$('penalty').value)-City.value(runs[0].total,+$('penalty').value))+' extra burden hours'
  document.querySelectorAll('footer > div > table tbody tr').forEach((tr,i)=>{tr.classList.toggle('active',i===p);tr.querySelector('button').setAttribute('aria-pressed',i===p)})
@@ -58,6 +58,7 @@ function simulate(reset=true){
  $('parsed').textContent=[...assumptions,...skipped.map(s=>'Unsupported, ignored — '+s),...(!events.length?['No events applied.']:[])].join('\n')
  if(reset)$('hour').value=events[0]?.start??8
  runs=City.compare(events,scale)
+ if(typeof preparePair==='function')preparePair(scale)
  if(typeof scoreDispatch==='function')scoreDispatch()
  rescore()
  function rescore(){
@@ -131,10 +132,13 @@ $('play').onclick=()=>{
  if(timer){clearInterval(timer);timer=null;$('play').textContent='▶ Play'}
  else{timer=setInterval(()=>{$('hour').value=(+$('hour').value+1)%72;draw()},750);$('play').textContent='Ⅱ Pause'}
 }
-$('share').onclick=()=>{
+function replayURL(){
  const state=new URLSearchParams({scenario})
  for(const key of ['district','layer','hour','plan','scale','miles','penalty'])state.set(key,$(key).value)
- $('url').value=location.href.split('#')[0]+'#'+state
+ return location.href.split('#')[0]+'#'+state
+}
+$('share').onclick=()=>{
+ $('url').value=replayURL()
  $('url').hidden=false
  $('url').select()
 }

@@ -4,8 +4,17 @@
 <div data-sky>
 <div class="riverScene"><canvas tabindex="0" role="img" aria-label="View from Brooklyn toward Lower Manhattan. Drag or use arrow keys to move, plus and minus to zoom, Home to reset."></canvas>
 <div class="mast"><span>METROPOLIS / EAST RIVER</span>Brooklyn Bridge</div><button class="riverAction" id="oneBridge">Close bridge only →</button></div>
-<p id="riverError" role="alert" hidden>Bridge controls couldn’t connect. <a href="#scenario">Use the scenario and district map</a> or <button id="fresh">Retry with fresh files</button>.</p><div class="riverData"><span id="gate"></span><input type="range" id="riverTime" value="8" min="0" max="71" aria-label="Simulation hour at the bridge"><span id="riverFlow"></span><button id="recovery">Jump to reopening</button></div>
-<div class="riverRead"><div aria-live="polite"><b id="riverImpact"></b><span id="riverPin"></span></div><button id="riverPlan">Try bus lanes</button><button id="riverMap">All 59 districts ↓</button></div>
+<p id="riverError" role="alert" hidden>Bridge controls couldn’t connect. <a href="#scenario">Use the scenario and district map</a> or <button id="fresh">Retry with fresh files</button>.</p><div id="decision">
+<div class="lanePitch"><div><span id="laneLabel"></span><strong id="laneResult" aria-live="polite"></strong></div>
+<label id="lToggle"><input type="checkbox" id="alsoL"> Also suspend the L <span>08–12</span></label></div>
+<div id="counter"></div>
+<details id="trace"><summary>Who gains, who waits?</summary>
+<p id="groupsCost"></p><div id="bottleneck"></div>
+<p><a href="https://github.com/radalzubi/metropolis/blob/main/lab/network.js">Allocation</a> · <a href="https://github.com/radalzubi/metropolis/blob/main/lab/decision.js">Comparison</a> · <a href="https://github.com/radalzubi/metropolis/blob/main/lab/decision.test.cjs">Reference checks</a></p>
+</details></div>
+<div class="riverData"><span id="gate"></span><input type="range" id="riverTime" value="8" min="0" max="71" aria-label="Simulation hour at the bridge"><span id="riverFlow"></span><button id="recovery">Jump to reopening</button></div>
+<div class="riverRead"><div aria-live="polite"><b id="riverImpact"></b><span id="riverPin"></span></div><label class="demandPick">Demand <select id="riverDemand" aria-label="Bridge experiment demand"></select></label><button id="riverPlan">Try bus lanes</button><button id="riverMap">Districts ↓</button><button id="riverShare">Share</button></div>
+<input hidden readonly id="riverURL" aria-label="Share this decision">
 <div class="riverTools"><select data-light aria-label="Sky lighting"><option value="blue">Blue hour</option><option value="dawn">Dawn</option><option value="day">Day</option><option value="night">Night</option></select>
 <button data-pause>Pause motion</button><button data-reset>Reset view</button>
 <span><span data-view></span> · Drag to explore or tap the span · <a href="https://github.com/radalzubi/metropolis/blob/main/public/GEOMETRY.md">NYC geometry</a> · Moving lights illustrate modeled traffic · No live feed</span></div></div>
@@ -44,14 +53,14 @@
 <p>Illustrative stress test. The district outlines are real. 214 schematic links connect district points. The map highlights crossing groups and the pinned path. Queued trips get one retry next hour. The default penalty is one hour per missed trip, each hour waiting adds one hour and switching modes adds 9 minutes. All plans and times use the same fixed, square-root scale per layer. The brightest bin includes values above the legend maximum. Job-hours offline measure power exposure.</p>
 <p>Bus lanes exchange 15% of road slots for a modeled 32% uplift to transit. Backup power reduces outages and speeds recovery. Freight priority gives trucks priority on roads within each queue age group. Costs are assumptions per active hour including recovery.</p>
 <p><a href="https://data.cityofnewyork.us/d/5crt-au7u">NYC Planning boundaries</a> · <a href="https://www.bls.gov/regions/northeast/news-release/countyemploymentandwages_newyork.htm">BLS employment</a> · <a href="https://comptroller.nyc.gov/reports/the-impact-of-hybrid-work-on-commuters-and-nyc-sales-tax/">Comptroller commuting</a> · <a href="https://github.com/radalzubi/metropolis/blob/main/CITY.md">Method and limits</a></p>
-<p><a href="https://github.com/radalzubi/metropolis/blob/main/lab/network.js">Routing engine</a> · <a href="https://github.com/radalzubi/metropolis/blob/main/lab/model.js">Hourly model</a> · <a href="https://radalzubi.github.io/radalzubi/hindsight/index.html">Next experiment → Vote on the jobs report</a></p><section id="field"></section></footer><script src="evidence.js"></script><script src="checks.js"></script><script src="gcheck.js"></script><script src="districts.js"></script><script src="neighbors.js"></script><script src="jobs.js"></script><script src="network.js"></script><script src="model.js"></script><script src="crossing.js"></script><script src="city.js"></script><script>
+<p><a href="https://github.com/radalzubi/metropolis/blob/main/lab/network.js">Routing engine</a> · <a href="https://github.com/radalzubi/metropolis/blob/main/lab/model.js">Hourly model</a> · <a href="https://radalzubi.github.io/radalzubi/hindsight/index.html">Next experiment → Vote on the jobs report</a></p><section id="field"></section></footer><script src="evidence.js"></script><script src="checks.js"></script><script src="gcheck.js"></script><script src="districts.js"></script><script src="neighbors.js"></script><script src="jobs.js"></script><script src="network.js"></script><script src="model.js"></script><script src="decision.js"></script><script src="crossing.js"></script><script src="city.js"></script><script>
 // Older cached city.js can draw the map but knows nothing about the bridge strip.
 // Reconnect to its dispatch when compatible. Never present inert controls as live.
 (()=>{
  const scene=document.querySelector('[data-sky]')
  const fail=()=>{
   document.getElementById('riverError').hidden=false
-  for(const el of scene.querySelectorAll('.riverData,.riverRead,.riverAction'))el.hidden=true
+  for(const el of scene.querySelectorAll('.riverData,.riverRead,.riverAction,#decision'))el.hidden=true
  }
  document.getElementById('fresh').onclick=()=>{
   const url=new URL(location.href)

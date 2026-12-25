@@ -2,7 +2,7 @@
 
 **[Run Metropolis →](https://radalzubi.github.io/radalzubi/metropolis/index.html)** · [All six experiments](https://radalzubi.github.io/radalzubi/)
 
-Close the Brooklyn Bridge at 8am and suspend the L train until noon. Compare missed trips and freight under bus lanes versus freight priority.
+[Close the Brooklyn Bridge at 8am](https://radalzubi.github.io/radalzubi/metropolis/index.html#scenario=Close+the+Brooklyn+Bridge+at+8am+for+six+hours&hour=8&plan=1&district=302), then turn on **Also suspend the L**. With demand fixed at 100%, bus lanes add 1,166 modeled passenger hours in the first case and save 13,030 in the second. Open **Who gains, who waits?** for the bottleneck and freight tradeoff.
 
 [![Verify](https://github.com/radalzubi/metropolis/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/radalzubi/metropolis/actions/workflows/check.yml)
 
