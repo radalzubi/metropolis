@@ -115,9 +115,9 @@ const Corridor=(()=>{
   return state
  }
  const direct=[{line:'L',walk:360}],detour=[{line:'M',walk:660},{line:'6',walk:feed.walk}]
- function cohort(){
+ function cohort(volumes=feed.demand){
   const people=[]
-  feed.demand.forEach((volume,h)=>{
+  volumes.forEach((volume,h)=>{
    // Arrival times are spread evenly inside each observed hour. The six
    // minutes of access are backed out so the L entry remains in that hour.
    for(let i=0;i<volume;i++){
@@ -129,7 +129,21 @@ const Corridor=(()=>{
  }
  const workers=cohort()
  const pinned=workers.find(r=>r.start>=11*hour+40*60)
- function compare({slots=14,limit=90,person=pinned.id,reopen=noon,walkAtNoon=null}={}){
+ function compare(options={}){
+  return dispatch(workers,options)
+ }
+ // A matched departure, not a longitudinal passenger. Replace the first
+ // synthetic start at or after 11:40:03 so no extra demand is introduced.
+ function compareDay(day,{slots,limit,walkAtNoon}={}){
+  const values=feed.days.filter(row=>row.day_of_week===day)
+    .sort((a,b)=>Number(a.hour_of_day)-Number(b.hour_of_day))
+  if(values.length!==7||values.some((v,i)=>Number(v.hour_of_day)!==8+i))throw RangeError('Missing weekday')
+  const passengers=cohort(values.map(v=>Math.round(Number(v.n))))
+  const matched=passengers.find(r=>r.start>=pinned.start)
+  matched.start=pinned.start
+  return dispatch(passengers,{slots,limit,walkAtNoon,person:matched.id})
+ }
+ function dispatch(workers,{slots=14,limit=90,person=pinned.id,reopen=noon,walkAtNoon=null}){
   if(!valid(person)||!workers[person-1]||!valid(reopen))throw RangeError('Unknown trip or closure')
   const run=(normal,switchOne)=>{
    const people=workers.map(r=>{
@@ -199,6 +213,6 @@ const Corridor=(()=>{
    if(time<stop.leave||i===stops.length-1)return {progress:stop.at,station:stop}
   }
  }
- return {simulate,compare,position,count,workers,pinned,noon,fmt,spillover,calls,track}
+ return {simulate,compare,compareDay,position,count,workers,pinned,noon,fmt,spillover,calls,track}
 })()
 if(typeof module!=='undefined')module.exports=Corridor

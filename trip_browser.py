@@ -19,6 +19,11 @@ with sync_playwright() as pw:
   assert '12:41:30' in p.inner_text('#outcome')
   assert '5m 30s earlier' in p.inner_text('#difference')
   assert '13m 57s' in p.inner_text('#intro')
+  p.locator('#seats').fill('17')
+  assert 'depends on weekday' in p.inner_text('#dayVerdict')
+  assert p.locator('#dayRows .wins').all_inner_texts()==['12:37:00','12:41:30','12:37:00']
+  assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  p.locator('#seats').fill('14')
   p.tap('#edge')
   assert '12:41:30' in p.inner_text('#outcome')
   assert p.inner_text('#now')=='12:19:30'

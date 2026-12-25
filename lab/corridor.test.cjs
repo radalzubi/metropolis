@@ -197,3 +197,36 @@ const crossing=C.calls('M',44370)
 assert.equal(C.track(crossing,44820).station.name,'Delancey St-Essex St')
 assert.equal(C.track(crossing,44820).station.leave,44850)
 assert.throws(()=>C.calls('M',44371),RangeError)
+
+// Independent direct-route oracle. Compute the rank from aggregate weekday
+// rows and subtract both timed-out riders and train capacity up to boarding.
+function boarding(day,slots){
+ const ready=[]
+ for(let hour=8;hour<=14;hour++){
+  const count=Math.round(+D.days.find(v=>v.day_of_week===day&&+v.hour_of_day===hour).n)
+  for(let i=1;i<=count;i++)ready.push(hour*3600+Math.floor((2*i-1)*1800/count))
+ }
+ const index=ready.findIndex(t=>t>=42363)
+ let first=0
+ for(const [departure,arrival] of D.sched.L){
+  if(departure<C.noon)continue
+  while(first<index&&ready[first]<departure-5400)first++
+  if(departure>42363+5400)return undefined
+  // Among earlier index positions every third traveler detours. The
+  // pinned traveler is always in line, even at an ID divisible by three.
+  let rank=index-first+1-(Math.floor(index/3)-Math.floor(first/3))
+  if(rank<=slots)return arrival+240
+  for(let n=0;n<slots;first++)if((first+1)%3!==0)n++
+ }
+}
+for(const [day,n] of [['Tuesday',1144],['Wednesday',1169],['Thursday',1114]]){
+ for(const slots of [8,14,16,17,18,36]){
+  const run=C.compareDay(day,{slots,walkAtNoon:1080})
+  assert.equal(run.wait.riders.length,n)
+  assert.equal(run.wait.pin.start,C.pinned.start)
+  assert.equal(run.wait.pin.finish,boarding(day,slots))
+  assert.equal(run.switch.pin.finish,45690)
+  if(slots===17)assert.equal(run.wait.pin.finish>run.switch.pin.finish,day==='Wednesday')
+ }
+}
+assert.throws(()=>C.compareDay('Friday'),RangeError)

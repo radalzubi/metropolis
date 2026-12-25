@@ -186,7 +186,7 @@ function renderSpillover(){
 function decisionTime(isM){
  const late=walkAtNoon!==null
  $('edition').textContent=late?'CORRIDOR V2':'CORRIDOR V1'
- $('intro').innerHTML=late?'It’s noon at Bedford. You’ve waited <b>'+duration(noon-runs.wait.pin.log[0].to)+'</b>. Stay in line or walk to the M? Both trips have the same past.':
+ $('intro').innerHTML=late?'By noon at Bedford you’ve waited <b>'+duration(noon-runs.wait.pin.log[0].to)+'</b>. Stay in line or walk to the M? Both trips have the same past.':
   'You leave home at <b>'+fmt(runs.wait.pin.start)+'</b>. Wait for the L or walk to Marcy Avenue for the M and 6. One simulated rider on a published weekday timetable.'
  $('when').textContent=late?'← Decide at home instead':'What if you’ve already waited until noon?'
  $('margin').hidden=!late
@@ -234,10 +234,32 @@ function render(){
  itinerary()
  display()
 }
+function matchDemand(){
+ $('matchedDays').hidden=walkAtNoon===null
+ if(walkAtNoon===null)return
+ const slots=+$('seats').value,limit=+$('limit').value
+ const outcomes=new Set()
+ const arrival=t=>t===undefined?'Timeout':fmt(t)
+ $('dayRows').innerHTML=['Tuesday','Wednesday','Thursday'].map(day=>{
+  const test=Corridor.compareDay(day,{slots,limit,walkAtNoon})
+  const left=test.wait.pin.finish,right=test.switch.pin.finish
+  const winner=left===right?(left===undefined?'Neither finishes':'Tie'):
+    (left??Infinity)<(right??Infinity)?'Stay':'Switch'
+  outcomes.add(winner)
+  const cell=(route,t)=>'<td'+(route===winner?' class="wins"':'')+'>'+arrival(t)+'</td>'
+  return '<tr><th scope="row">'+day.slice(0,3)+'</th><td>'+count(test.wait.riders.length)+'</td>'+
+   cell('Stay',left)+cell('Switch',right)+'</tr>'
+ }).join('')
+ $('dayVerdict').textContent=outcomes.size===1?[...outcomes][0]+' on all three profiles.':'The better route depends on weekday demand.'
+ if(limit===90&&walkAtNoon===standardWalk&&slots!==17){
+  $('dayVerdict').textContent+=' Try 17 places.'
+ }
+}
 function calculate(){
  pause()
  reference=Corridor.compare({walkAtNoon,slots:+$('seats').value})
  runs=+$('limit').value===90?reference:Corridor.compare({walkAtNoon,slots:+$('seats').value,limit:+$('limit').value})
+ matchDemand()
  $('clock').min=runs.wait.pin.start
  $('clock').max=Math.max(noon+300,...Object.values(runs).map(x=>x.pin.finish??x.pin.expired))
  render()

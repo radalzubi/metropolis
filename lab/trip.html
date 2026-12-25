@@ -58,7 +58,13 @@
  <div><small>CHANGE ONE ASSUMPTION</small><h2>What if there’s more room?</h2>
  <label for="seats">Places left on each L train <output id="places"></output></label><input type="range" id="seats" min="8" max="36" step="1" value="14">
  <label>Maximum wait per platform <select id="limit"><option value="90">90 min</option><option value="45">45 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="120">120 min</option></select></label>
- <p id="patience"></p><p id="system"></p>
+ <p id="patience"></p>
+ <section id="matchedDays" hidden>
+  <small>SAME TRIP · THREE DEMAND PROFILES</small>
+  <h3 id="dayVerdict"></h3>
+  <table><thead><tr><th>May 2024</th><th>Trips</th><th>Stay</th><th>Switch</th></tr></thead><tbody id="dayRows"></tbody></table>
+  <p>Each row uses MTA’s average for that weekday, rounded by hour. The simulated 11:40:03 start, timetable, walk and capacity stay fixed. These are sensitivity checks, not observed trips.</p>
+ </section><p id="system"></p>
  <details><summary>Account for all trips at this second</summary><div id="inventory"></div><p id="balance"></p></details>
  <details><summary>Check every train after reopening</summary><table><thead><tr><th>Leave</th><th>Ready</th><th>Board</th><th>Left</th></tr></thead><tbody id="services"></tbody></table></details>
  <button id="share">Share this replay</button> <button id="reset">Reset</button><input id="link" aria-label="Replay link" hidden readonly>

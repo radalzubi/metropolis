@@ -51,3 +51,17 @@ One second changes the connection because the simulator permits boarding at the 
 ### Position between stops
 
 The bundled timetable retains intermediate arrival and departure offsets for all 389 departures. The 12:19:30 M, for example, reaches Delancey St–Essex St at 12:26:30 and stays there until 12:27:30. The marker now holds there during the stop. The generator projects station points onto a simplified GTFS shape for each line and interpolates distance between successive calls. This affects display only. Movement between calls is a schematic estimate. The same route may use more than one shape in the feed. The test checks progression every simulated second and both edges of each dwell.
+
+### Does averaging demand hide a reversal?
+
+[Open the platform replay at 17 places](https://radalzubi.github.io/radalzubi/metropolis/trip.html#decision=noon&via=M&seats=17). Walk time is 18 minutes. The average-day model now favors waiting. Rerun it on each separate May 2024 MTA weekday profile to see the exception.
+
+| Profile | Trips | Stay at Bedford | Leave at noon |
+|---|---:|---|---|
+| Tuesday | 1,144 | 12:37:00 | 12:41:30 |
+| Wednesday | 1,169 | 12:42:00 | 12:41:30 |
+| Thursday | 1,114 | 12:37:00 | 12:41:30 |
+
+Each profile uses seven hourly estimates from the same public OD extract. Round each weekday-hour once. Replace the first synthetic start at or after 11:40:03 with a start at exactly 11:40:03. This retains the rounded count. IDs and who falls into every third diverted traveler may vary with the cohort. The rider, walk, patience, timetable and residual capacity assumptions are otherwise matched. The profile table recomputes under the same slider and wait-limit choices as the main comparison. Its rows describe three weekday averages, not a sample of individual days. Wednesday’s 30-second advantage is smaller than plausible variation in the transfer walk.
+
+An independent check reconstructs the passenger’s direct-route rank from the raw weekday rows. It skips every third person ahead, advances the front of the line for departures and expirations, and checks arrival times against the full model across 18 weekday/capacity combinations.
