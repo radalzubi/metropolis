@@ -1,7 +1,29 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Metropolis · New York City</title>
-<link rel="stylesheet" href="city.css"><link rel="stylesheet" href="river.css">
-<header><strong><i>M</i> Metropolis</strong><nav><a href="https://radalzubi.github.io/radalzubi/">Portfolio</a> · <a href="https://rad-alzubi.snugcactus.chatgpt.site/metropolis/" id="shift">Shuttle game</a> · <a href="https://github.com/radalzubi/metropolis/tree/main/lab">Code</a> · <a href="https://github.com/radalzubi/metropolis/blob/main/lab/test.cjs">Tests</a></nav></header>
-<a class="journey" id="followTrip" href="trip.html">Follow a commuter when the L reopens</a>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Metropolis · Capacity and waiting in New York</title>
+<link rel="stylesheet" href="paper.css"><link rel="stylesheet" href="city.css"><link rel="stylesheet" href="river.css">
+<link rel="stylesheet" href="city-study.css">
+<header class="byline"><a href="https://radalzubi.github.io/radalzubi/">Rad AlZubi</a><span>Engineering / 01</span></header>
+<div class="study">
+<div class="eyeline">Metropolis · Two models of transit capacity</div>
+<h1>Who waits after a closure</h1>
+<p>One model follows individual riders through a station. The other compares policies across 59 New York districts. Each makes a different assumption about when a traveler gets a place.</p>
+<h2>Bedford Avenue · By departure</h2>
+<p>At 12:02:30 the first L has 14 places for 121 riders. The simulation takes people in arrival order. Others keep waiting until they board or reach their deadline. Shorter waits can conceal more people giving up.</p>
+<a id="followTrip" href="trip.html">Inspect rider 854 and the departure log</a> · <a href="advice.html">Test the detour with a crowd</a>
+<h2>Brooklyn Bridge · By hour</h2>
+<p>The city model reserves a whole path at departure. A bus lane trades 15% of road capacity for 32% more transit capacity. Compare three days at default demand against the same closures without bus lanes.</p>
+<dl><div><dt>Bridge closed, 8 am to 2 pm</dt><dd>1,166 passenger hours added</dd></div>
+<div><dt>Also suspend the L until noon</dt><dd>13,030 passenger hours saved</dd></div></dl>
+<p>With the L down, extra transit seats absorb displaced riders. Trucks still lose road space and incur 1,200 additional hours of delay in that case. The passenger measure includes a one-hour penalty per missed trip.</p>
+<nav><a href="https://github.com/radalzubi/metropolis/blob/main/lab/network.js">Route allocation</a> · <a href="https://github.com/radalzubi/metropolis/blob/main/lab/decision.test.cjs">Scenario tests</a> · <a href="https://rad-alzubi.snugcactus.chatgpt.site/metropolis/" id="shift">Original shuttle game</a></nav>
+</div>
+<details id="city"><summary>Explore the skyline and 59-district model</summary>
+<script>
+function openScenario(){
+ if(location.hash==='#city'||new URLSearchParams(location.hash.slice(1)).has('scenario'))document.getElementById('city').open=true
+}
+openScenario()
+addEventListener('hashchange',openScenario)
+</script>
 <div data-sky>
 <div class="riverScene"><canvas tabindex="0" role="img" aria-label="View from Brooklyn toward Lower Manhattan. Drag or use arrow keys to move, plus and minus to zoom, Home to reset."></canvas>
 <div class="mast"><span>BROOKLYN BRIDGE · SIMULATION</span>Should buses get a lane?</div><button class="riverAction" id="oneBridge">Close bridge</button></div>
@@ -21,7 +43,7 @@
 <span><span data-view></span> · Tap bridge to toggle · <a href="https://github.com/radalzubi/metropolis/blob/main/public/GEOMETRY.md">NYC geometry</a> · Simulated traffic</span></div></div>
 <script defer src="harbor.js"></script><script defer src="skyline.js"></script><main><section>
 <small>59 DISTRICTS · 72 HOURS</small>
-<h1>NYC trip map</h1>
+<h2>NYC trip map</h2>
 <label for="scenario">Change the scenario</label>
 <textarea id="scenario" maxlength="600" rows="3">Close the Brooklyn Bridge at 8am for six hours and shut the L train until noon.</textarea>
 <div id="examples"><button>Two closures</button><button>Storm</button><button>Growth</button><button>Concert</button><button>Power + L</button></div>
@@ -55,7 +77,7 @@
 <p>Illustrative stress test. The district outlines are real. 214 schematic links connect district points. The map highlights crossing groups and the pinned path. Queued trips get one retry next hour. The default penalty is one hour per missed trip, each hour waiting adds one hour and switching modes adds 9 minutes. All plans and times use the same fixed, square-root scale per layer. The brightest bin includes values above the legend maximum. Job-hours offline measure power exposure.</p>
 <p>Bus lanes exchange 15% of road slots for a modeled 32% increase in transit capacity. Backup power reduces outages and speeds recovery. Freight priority gives trucks priority on roads within each queue age group. Costs are assumptions per active hour including recovery.</p>
 <p><a href="https://data.cityofnewyork.us/d/5crt-au7u">NYC Planning boundaries</a> · <a href="https://www.bls.gov/regions/northeast/news-release/countyemploymentandwages_newyork.htm">BLS employment</a> · <a href="https://comptroller.nyc.gov/reports/the-impact-of-hybrid-work-on-commuters-and-nyc-sales-tax/">Comptroller commuting</a> · <a href="https://github.com/radalzubi/metropolis/blob/main/CITY.md">Method and limits</a></p></details>
-<p><a href="https://github.com/radalzubi/metropolis/blob/main/lab/network.js">Routing engine</a> · <a href="https://github.com/radalzubi/metropolis/blob/main/lab/model.js">Hourly model</a> · <a href="https://radalzubi.github.io/radalzubi/hindsight/index.html">Next · Hire using a jobs report</a></p><details><summary>Where the model missed actual bridge and subway counts</summary><section id="field"></section></details></footer><script src="evidence.js"></script><script src="checks.js"></script><script src="gcheck.js"></script><script src="districts.js"></script><script src="neighbors.js"></script><script src="jobs.js"></script><script src="network.js"></script><script src="model.js"></script><script src="decision.js"></script><script src="crossing.js"></script><script src="city.js"></script><script>
+<p><a href="https://github.com/radalzubi/metropolis/blob/main/lab/network.js">Routing engine</a> · <a href="https://github.com/radalzubi/metropolis/blob/main/lab/model.js">Hourly model</a> · <a href="https://radalzubi.github.io/radalzubi/hindsight/index.html">Next · Hire using a jobs report</a></p><details><summary>Where the model missed actual bridge and subway counts</summary><section id="field"></section></details></footer></details><script src="evidence.js"></script><script src="checks.js"></script><script src="gcheck.js"></script><script src="districts.js"></script><script src="neighbors.js"></script><script src="jobs.js"></script><script src="network.js"></script><script src="model.js"></script><script src="decision.js"></script><script src="crossing.js"></script><script src="city.js"></script><script>
 // Older cached city.js can draw the map but knows nothing about the bridge strip.
 // Reconnect to its dispatch when compatible. Never present inert controls as live.
 (()=>{

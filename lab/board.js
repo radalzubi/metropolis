@@ -26,12 +26,6 @@ function share(){
  if(back)params.set('trip',back)
  $('link').value=location.href.split('#')[0]+'#'+params
 }
-const places=Array.from({length:Advice.size},(_,i)=>{
- const span=document.createElement('span')
- if(i+1===Advice.rank)span.id='you'
- $('platform').append(span)
- return span
-})
 function tieProof({k,ties:{minimum,maximum,witness}}){
  $('ties').hidden=!k
  $('bounds').textContent=minimum===maximum?
@@ -54,7 +48,7 @@ function show(){
  const k=+slider.value
  const r=row(k)
  tieProof(r)
- places.forEach((place,i)=>place.classList.toggle('told',i>=Advice.size-k))
+ $('platform').style.setProperty('--share',100*k/Advice.size+'%')
  $('group').value=k+' of '+Advice.size
  $('arrival').textContent=fmt(r.pin)
  $('summary').textContent=(Advice.stay===r.pin?'Unchanged from no bulletin. ':explain(Advice.stay-r.pin)+' than no bulletin. ')+(Advice.rank>Advice.size-k?'You switch.':'You stay on the L.')

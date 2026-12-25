@@ -2,22 +2,41 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Noon crossing · Metropolis</title>
+<title>Metropolis · The queue at Bedford Avenue</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="trip.css">
-<script defer src="timetable.js"></script><script defer src="corridor.js"></script><script defer src="trip.js"></script>
+<link rel="stylesheet" href="paper.css"><link rel="stylesheet" href="trip.css">
+<script defer src="timetable.js"></script><script defer src="corridor.js"></script><script defer src="ledger.js"></script><script defer src="trip.js"></script>
 </head>
-<body>
-<header><a id="back" href="index.html">← Skyline &amp; 59 districts</a><span>METROPOLIS / <span id="edition">DECIDE AT HOME</span></span></header>
+<body><noscript><style>.interactive{display:none}</style></noscript>
+<header class="byline"><a href="https://radalzubi.github.io/radalzubi/">Rad AlZubi</a><span>Engineering / 01</span></header>
 <main>
-<div class="intro">
- <div><small>WILLIAMSBURG → UNION SQUARE</small><h1>The L reopens at noon.<br>Can you get on?</h1></div>
- <p id="intro">You leave home at <b id="homeTime">…</b>. Wait for the L or walk to Marcy Avenue for the M and 6. One simulated rider on a published weekday timetable.</p>
-</div>
-<div class="spread">
- <section class="chart" aria-label="Trip through time">
-  <div class="railTop"><time id="now">Loading…</time><span id="location"></span></div>
-  <svg id="geo" role="img" aria-label="East River routes from Williamsburg to Union Square. The itinerary below gives every boarding and transfer." viewBox="-280 0 4680 3850">
+<article>
+<div class="eyeline">Metropolis · Base case · 14 places, 90 min</div>
+<h1>The queue at Bedford Avenue</h1>
+<p class="lead">When the L reopens at noon, rider 854 is 104th in line. Four people ahead give up before the 12:02:30 departure. That puts the rider 100th for just 14 places.</p>
+<p>Cut the wait limit to 30 minutes and rider 854 arrives at <b>12:17:30 instead of 12:47</b>. Service stays fixed. Across 1,141 modeled trips, <b>552 people time out instead of 470</b>.</p>
+<p class="sources">MTA weekday schedule and demand estimates · Assumed capacity and walking times<br><a href="https://github.com/radalzubi/metropolis/blob/main/lab/corridor.js#L67-L103">Boarding algorithm</a> · <a href="https://github.com/radalzubi/metropolis/blob/main/lab/ledger.test.cjs">Independent replay</a> · <a id="back" href="index.html">City model and skyline</a></p>
+</article>
+<noscript><p>At the first departure, 121 are ready, 14 board and 107 remain. The four earlier exits are already excluded. Rider 854 boards at 12:37, then rides six minutes and walks four.</p></noscript>
+<div class="interactive">
+<section class="panel">
+<div class="controls"><h2>Bedford departures</h2><label>Wait limit <select id="limit"><option value="90">90 min</option><option value="45">45 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="120">120 min</option></select></label>
+ <button id="reset">Reset</button></div>
+<div class="controls"><label for="seats">Spare places per L train <output id="places"></output></label><input type="range" id="seats" min="8" max="36" step="1" value="14"></div>
+<p id="patience" role="status"></p>
+<div class="key"><span>People · 0–180 · ticks every 30</span><span class="board">Boarded</span><span class="held">Left waiting</span><span class="quit">Timed out</span><span>│ Rider 854</span></div>
+<table class="figure" aria-label="First eight L departures and any later departure needed by rider 854"><thead><tr><th>Time</th><th>Ready</th><th>Places</th><th>Board</th><th>Left</th><th>Out</th><th>Rider 854</th><th aria-label="Counts on a common scale"></th></tr></thead><tbody id="departures"></tbody></table>
+<p class="note">Ready counts people just before boarding. Out counts timeouts after the previous departure through this one, starting just after noon. Earlier exits are already missing from Ready. A rider at the deadline can still board.</p>
+<p id="system"></p>
+</section>
+<section class="panel">
+<div class="eyeline">Rider 854 · Williamsburg to Union Square</div>
+<div class="railTop"><time id="now"></time><span id="location"></span></div>
+<div class="scrub"><button id="play">Play</button><input id="clock" aria-label="Trip clock" type="range" step="1"><button id="nextEvent">Next event</button></div>
+  <div class="status"><span id="station"></span><span id="phase"></span></div>
+
+<div class="receipt"><b id="stamp"></b><p id="load"></p><p id="queueNote"></p></div>
+<details><summary>Track the route on the map</summary><svg id="geo" role="img" aria-label="East River routes from Williamsburg to Union Square. The itinerary below gives every boarding and transfer." viewBox="-280 0 4680 3850">
    <defs>
     <linearGradient id="sea" x2="1" y2="1"><stop stop-color="#184667"/><stop offset="1" stop-color="#0b2438"/></linearGradient>
     <pattern id="blocks" width="104" height="240" patternUnits="userSpaceOnUse" patternTransform="rotate(29)"><rect width="104" height="240" fill="#112537"/><path fill="none" stroke="#20384b" stroke-width="9" d="M0 0H104V240H0Z"/></pattern>
@@ -26,56 +45,50 @@
    <g id="shore"></g><g id="paths"></g><g id="names"></g>
    <g id="dot" visibility="hidden"><circle r="134" fill="#d4ff72" opacity=".2"/><circle r="69" fill="#d4ff72" stroke="#102130" stroke-width="18"/></g>
   </svg>
-  <div class="scrub"><button id="play">Play</button><input id="clock" aria-label="Trip clock" type="range" step="1"><button id="nextEvent">Next stop →</button></div>
-  <div class="status"><span id="station"></span><span id="phase"></span></div>
- </section>
- <section class="ticket">
-  <div class="stub"><small id="rider"></small><span>Simulated</span></div>
-  <h2 id="outcome" aria-live="polite"></h2>
+  </details>
+</section>
+<div class="columns"><section class="ticket"><small id="rider"></small><h2 id="outcome" aria-live="polite"></h2>
   <div id="arrivals"></div>
   <button class="take" id="choose" disabled>Take the M and 6</button>
   <p id="difference"></p>
-  <div id="switchPoint">
+  <div id="switchPoint"><small id="edition"></small><p id="intro"></p>
    <button id="when">What if you’ve already waited until noon?</button>
    <div id="margin" hidden>
     <p id="window"></p>
     <button id="edge"></button>
    </div>
   </div>
-  <div class="receipt"><b id="stamp"></b><p id="load"></p><div id="queueDots" aria-hidden="true"></div><p id="queueNote"></p></div>
- </section>
-</div>
-<section class="manifest">
- <div><small>THE WHOLE TRIP</small><h2>Where did the minutes go?</h2><div id="timeline"></div><ol id="steps"></ol>
- <div class="ripple">
- <small>THE NEXT PERSON IN LINE</small>
- <h2>Who gets your place?</h2>
- <p id="handoff"></p><a id="bulletin" href="advice.html">Send the shortcut to the crowd</a><p id="trade"></p>
- <details><summary id="audit"></summary>
- <p>Compare waiting for the L with taking the M and 6. At each changed departure, see whose ticket moves. A dash means the place stays empty in one run.</p>
- <table><thead><tr><th>Train</th><th>If you wait</th><th>If you switch</th></tr></thead><tbody id="exchanges"></tbody></table>
- </details></div></div>
- <div><small>CHANGE ONE ASSUMPTION</small><h2>What if there’s more room?</h2>
- <label for="seats">Places left on each L train <output id="places"></output></label><input type="range" id="seats" min="8" max="36" step="1" value="14">
- <label>Maximum wait per platform <select id="limit"><option value="90">90 min</option><option value="45">45 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="120">120 min</option></select></label>
- <p id="patience"></p>
- <section id="matchedDays" hidden>
+  <section id="matchedDays" hidden>
   <small>SAME TRIP · THREE DEMAND PROFILES</small>
   <h3 id="dayVerdict"></h3>
   <table><thead><tr><th>May 2024</th><th>Trips</th><th>Stay</th><th>Switch</th></tr></thead><tbody id="dayRows"></tbody></table>
   <p>Each row uses MTA’s average for that weekday, rounded by hour. The simulated 11:40:03 start, timetable, walk and capacity stay fixed. These are sensitivity checks, not observed trips.</p>
- </section><p id="system"></p>
- <details><summary>Account for all trips at this second</summary><div id="inventory"></div><p id="balance"></p>
+ </section>
+<button id="share">Share replay</button> <input id="link" aria-label="Replay link" hidden readonly></section>
+<section><h2>Trip timeline</h2><div id="timeline"></div><ol id="steps"></ol>
+ </section></div>
+<div class="ripple">
+
+ <h2>Who gets the freed seat</h2>
+ <p id="handoff"></p><p>In the separate noon test the M has 12 spare places. When everyone takes the same shortcut, the queue follows them.</p><a id="bulletin" href="advice.html">Test the shortcut with a crowd</a><p id="trade"></p>
+ <details><summary id="audit"></summary>
+ <p>Compare waiting for the L with taking the M and 6. At each changed departure, see whose ticket moves. A dash means the place stays empty in one run.</p>
+ <table><thead><tr><th>Train</th><th>If you wait</th><th>If you switch</th></tr></thead><tbody id="exchanges"></tbody></table>
+ </details></div>
+<details><summary>Account for all trips at this second</summary><div id="inventory"></div><p id="balance"></p>
  <h3>How much of Bedford Avenue is here?</h3>
  <div class="shareBar" aria-hidden="true"><div id="shareFill"></div></div>
  <p id="scopeNote"></p>
  <p id="entries"></p>
  <p><a href="https://data.ny.gov/d/jsu2-fbtj">MTA origin–destination estimates</a> · <a href="https://data.ny.gov/d/wujg-7c2s">MTA hourly station entries</a></p></details>
- <details><summary>Check every train after reopening</summary><table><thead><tr><th>Leave</th><th>Ready</th><th>Board</th><th>Left</th></tr></thead><tbody id="services"></tbody></table></details>
- <button id="share">Share this replay</button> <button id="reset">Reset</button><input id="link" aria-label="Replay link" hidden readonly>
+ <details><summary>Inspect L departures during the replay</summary><table><thead><tr><th>Leave</th><th>Ready</th><th>Board</th><th>Left</th></tr></thead><tbody id="services"></tbody></table></details>
  </div>
+<section class="method"><h2>Why boarding comes first</h2>
+<p>Each rider joins when the walk ends. The train takes the earliest arrivals first, breaking ties by rider ID. A transfer starts a new wait. A timed-out rider leaves without an arrival time.</p>
+<pre><code>while(index&lt;queue.length&amp;&amp;queue[index].ready+limit&lt;departure)expire(queue[index++])</code></pre>
+<p>The strict <code>&lt;</code> keeps riders eligible at their exact deadline. Using <code>&lt;=</code> here would send them home even with an empty seat. <a href="https://github.com/radalzubi/metropolis/blob/e6527bed3bc04bdd5ec4774e1491b86e311eb19d/lab/corridor.js#L70-L99">Simulation source, lines 70–99</a></p>
 </section>
-<footer><small>EXPERIMENTAL / NOT A JOURNEY PLANNER</small>
+<footer><small>Sources and limits</small>
 <p>This simulation follows one origin and destination. It reserves space only when a train departs. The <a id="cityLink" href="index.html">citywide model</a> reserves paths at departure and has its own demand and hourly capacity rules. The two models answer different questions. The corridor isolates an 08:00–12:00 L suspension.</p>
 <p>Scheduled times and tracks from <a href="https://www.mta.info/developers">MTA GTFS</a>, regular weekday service from November 2026. The <a href="https://data.ny.gov/d/jsu2-fbtj">May 2024 OD estimates</a> supply hourly volumes. Walks, residual places, the suspension and travelers are synthetic. The marker follows scheduled stops and dwell times. Positions between stops are interpolated. No live trains or personal data.</p>
 <p><a href="https://github.com/radalzubi/metropolis/blob/main/public/CORRIDOR.md">Inputs &amp; limitations</a> · <a href="https://github.com/radalzubi/metropolis/blob/main/lab/corridor.js">Queue engine</a> · <a href="https://github.com/radalzubi/metropolis/blob/main/lab/corridor.test.cjs">Reference tests</a></p></footer>

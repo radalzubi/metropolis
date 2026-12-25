@@ -10,6 +10,7 @@ with sync_playwright() as w:
     for width in (1440,320,390,1024):
         page.set_viewport_size({'width':width,'height':900})
         page.goto(os.environ.get('URL','http://127.0.0.1:8234/'))
+        page.tap("#city > summary")
         page.context.set_offline(True)
         assert page.locator('#map path').count()==59
         assert '302 → 103 → 101' in page.locator('#route').inner_text()

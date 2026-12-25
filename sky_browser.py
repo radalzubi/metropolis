@@ -14,7 +14,7 @@ with sync_playwright() as pw:
    p=browser.new_page(viewport={'width':w,'height':900},has_touch=True,reduced_motion='reduce')
    errs=[]
    p.on('pageerror',lambda e:errs.append(str(e)))
-   p.goto(url)
+   p.goto(url+"#city")
    sky=p.locator('[data-sky]')
    p.locator('[data-sky][data-ready]').wait_for()
    p.context.set_offline(True)

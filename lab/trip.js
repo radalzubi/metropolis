@@ -24,7 +24,6 @@ if(walkAtNoon!==null&&['exact','miss'].includes(params.get('edge'))){
 }
 let reference
 let choice=params.get('via')==='M'?'switch':'wait',runs,events,frame
-const reduced=matchMedia('(prefers-reduced-motion:reduce)')
 const color={L:'#e8e5dc',M:'#ff945a',6:'#63dcac',walk:'#d4ff72'}
 const count=n=>n.toLocaleString('en-US')
 const duration=t=>Math.floor(t/60)+'m'+(t%60?' '+t%60+'s':'')
@@ -61,17 +60,6 @@ label(home,'Home',-112,32,'end')
 label(work,'Union Square · Work',140,59)
 label([2140,900],'EAST RIVER',0,0,'middle',true)
 const geo=$('geo')
-const finalBox=geo.getAttribute('viewBox').split(' ').map(Number)
-if(!reduced.matches&&!params.has('time')){
- const start=performance.now()
- const origin=[-100,2900,1280,1053]
- function fly(now){
-  const t=Math.min(1,(now-start)/1250),fraction=t*t*(3-2*t)
-  geo.setAttribute('viewBox',origin.map((v,i)=>v+(finalBox[i]-v)*fraction).join(' '))
-  if(t<1)requestAnimationFrame(fly)
- }
- requestAnimationFrame(fly)
-}
 function marker(rider,stage){
  let pos
  if(stage.kind==='home')pos=project(home)
@@ -93,22 +81,41 @@ function seek(t){
  $('clock').value=t
  display()
 }
-function showTrain(train,rider){
- const {line,departure,waiting,boarded,left}=train
- const q=rider.log.find(e=>e.kind==='queue'&&e.line===line&&e.from<=departure&&e.to>=departure)
- const ahead=q?runs[choice].riders.filter(r=>r.log.some(e=>e.kind==='queue'&&e.line===line&&
-  e.from<=departure&&e.to>=departure&&(e.from<q.from||e.from===q.from&&r.id<rider.id))).length:null
- $('stamp').textContent=(q?'Boarding check · ':'Network · ')+line+' · '+fmt(departure)+(train.closed?' canceled':'')
- const time=+$('clock').value
- const stage=Corridor.position(rider,time)
- if(stage.kind==='queue'){
-  const earlier=runs[choice].riders.filter(r=>r.log.some(e=>e.kind==='queue'&&e.line===stage.line&&
-    e.from<=time&&e.to>time&&(e.from<stage.from||e.from===stage.from&&r.id<rider.id)))
-  $('location').textContent=name(stage)+' · #'+(earlier.length+1)+' now'
+// Rebuild the departure snapshots only when the route or policy changes.
+let snapshots,byLine
+function drawLedger(run){
+ byLine=new Map(['L','M','6'].map(line=>[line,Ledger.queues(run,line)]))
+ snapshots=Ledger.departures(run,'L',noon)
+ const bar=(type,count)=>'<i class="'+type+'" style="width:'+count/180*100+'%"></i>'
+ $('departures').innerHTML=snapshots.slice(0,Math.max(8,snapshots.findIndex(row=>row.boards)+1)).map(row=>{
+  const status=row.rank?'#'+row.rank+(row.boards?' boards':''):
+    run.pin.expired<=row.time?'Timed out':run.pin.finish<=row.time?'Arrived':choice==='switch'?'Detour':'On trip'
+  const values=[row.ready,row.places,row.boarded,row.left,row.exits,status]
+  return '<tr><th scope="row">'+fmt(row.time)+'</th>'+values.map((v,i)=>'<td data-label="'+['Ready','Places','Board','Left','Out','854'][i]+'">'+v+'</td>').join('')+
+   '<td aria-hidden="true"><div class="bars">'+bar('board',row.boarded)+bar('held',row.left)+bar('quit',row.exits)+(row.rank?'<em style="left:'+row.rank/180*100+'%"></em>':'')+'</div></td></tr>'
+ }).join('')
+}
+function showTrain(run,stage,time){
+ const r=run.pin
+ const live=stage.kind==='queue'?Ledger.rank(byLine.get(stage.line),r.id,time):null
+ if(live)$('location').textContent+=' · #'+live+' now'
+ // Only preview a train reachable from the current queue. A future
+ // transfer or a finished journey must never pick an unrelated service.
+ const queue=stage.kind==='queue'?stage:r.log.find(e=>e.kind==='queue'&&e.from>=time)
+ const train=queue&&run.services.find(t=>t.line===queue.line&&!t.closed&&t.departure>time&&
+  t.departure>=queue.from&&t.departure<=queue.to)
+ $('stamp').textContent=''
+ $('load').textContent=''
+ $('queueNote').textContent=''
+ if(!train){
+  $('stamp').textContent=queue?(r.expired===queue.to?'Wait ends before the next train':'Leave this queue at '+fmt(queue.to)):'No more departures for rider 854'
+  return
  }
- $('load').textContent=waiting+' ready · '+boarded.length+' board · '+left+' still waiting'+(train.timedOut?' · '+train.timedOut+' time out':'')
- $('queueDots').innerHTML=Array.from({length:waiting},(_,i)=>'<i class="'+(i===ahead?'mine':i<boarded.length?'seat':'')+'"></i>').join('')
- $('queueNote').textContent=(q?'At departure you’re number '+(ahead+1)+' in line. '+(boarded.includes(rider.id)?'You board. ':'You miss this departure. '):'')+'One dot per traveler. Green boards. Orange marks you.'
+ const {line,departure,waiting,boarded,left}=train
+ const place=Ledger.rank(byLine.get(line),r.id,departure,true)
+ $('stamp').textContent='Before boarding · '+line+' · '+fmt(departure)
+ $('load').textContent=waiting+' ready · '+boarded.length+' board · '+left+' still waiting'+(train.timedOut?' · '+train.timedOut+' expire at departure':'')
+ $('queueNote').textContent='Rank at departure: '+place+'. '+(boarded.includes(r.id)?'Rider 854 boards.':'No place for rider 854.')
 }
 function display(){
  const time=+$('clock').value,run=runs[choice],r=run.pin
@@ -125,11 +132,7 @@ function display(){
  $('clock').setAttribute('aria-valuetext',fmt(time))
  $('location').textContent=name(stage)
  $('phase').textContent=(time<noon?'L suspended. ':'L reopened at noon. ')+(stage.kind==='queue'?'Waiting '+duration(time-stage.from)+'. ':stage.kind==='arrived'?'Arrived at '+fmt(r.finish)+'. ':stage.kind==='expired'?'No arrival is assumed. ':'')+(stage.to?'Next change at '+fmt(stage.to)+'.':'')
- const nextRide=r.log.find(leg=>leg.kind==='ride'&&leg.from>=time)
- const queueLine=stage.kind==='queue'&&stage.to!==noon?stage.line:nextRide?.line||'L'
- // Keep the first post-reopening train inspectable even if you take the M.
- const departing=run.services.find(t=>t.line===queueLine&&t.departure>=Math.max(time,queueLine==='L'?noon:0))
- if(departing)showTrain(departing,r)
+ showTrain(run,stage,time)
  $('steps').querySelectorAll('li').forEach((li,i)=>li.classList.toggle('current',r.log[i].from<=time&&time<r.log[i].to))
  const totals=Corridor.count(run,time)
  $('inventory').innerHTML=Object.entries(totals).map(([k,n])=>'<span>'+k+' · '+n+'</span>').join('')
@@ -189,7 +192,7 @@ function decisionTime(isM){
  $('edition').textContent=late?'DECIDE AT NOON':'DECIDE AT HOME'
  $('intro').innerHTML=late?'By noon at Bedford you’ve waited <b>'+duration(noon-runs.wait.pin.log[0].to)+'</b>. Stay in line or walk to the M? Both trips have the same past.':
   'You leave home at <b>'+fmt(runs.wait.pin.start)+'</b>. Wait for the L or walk to Marcy Avenue for the M and 6. One simulated rider on a published weekday timetable.'
- $('when').textContent=late?'← Decide at home instead':'What if you’ve already waited until noon?'
+ $('when').textContent=late?'Decide at home instead':'What if you’ve already waited until noon?'
  $('margin').hidden=!late
  $('transferM').style.display=late?'':'none'
  $('walkM').style.display=late?'none':''
@@ -208,6 +211,7 @@ function render(){
  for(const path of $('paths').querySelectorAll('polyline[id]'))path.classList.toggle('inactive',path.id.endsWith('L')===isM)
  $('rider').textContent='Trip '+r.id+' / '+(isM?'M → 6':'L direct')
  decisionTime(isM)
+ drawLedger(run)
  $('outcome').textContent=r.finish?'At work by '+fmt(r.finish):'No train in time'
  $('arrivals').innerHTML=[['normal','L without closure'],['wait','Wait at Bedford'],['switch',walkAtNoon===null?'M and 6 from home':'M and 6 from noon']].map(([key,label])=>{
   const p=runs[key].pin
@@ -222,9 +226,9 @@ function render(){
  const gain=ref.pin.finish-r.finish
  const patience=$('patience')
  if(+$('limit').value===90){
-  patience.textContent='Try a 30-minute wait limit. Does a shorter queue mean more people reach work?'
+  patience.textContent='90 minutes per platform · '+run.expired+' timeouts. Rider 854 '+(r.finish?'arrives at '+fmt(r.finish):'times out')+'.'
  }else{
-  patience.textContent='Against a 90-minute limit at the same capacity, '+Math.abs(lost)+(lost>=0?' more':' fewer')+' time out. '+
+  patience.textContent=run.expired+' time out ('+Math.abs(lost)+(lost>=0?' more':' fewer')+' than at 90 min). '+(r.finish?'Rider 854 arrives at '+fmt(r.finish)+'. ':'')+
    (!Number.isFinite(gain)?'At least one arrival is missing.':gain===0?'Your arrival is unchanged.':'You arrive '+duration(Math.abs(gain))+(gain>0?' earlier.':' later.'))+
    (lost>0?' People who abandon the queue leave places for those behind them.':'')
  }
@@ -317,7 +321,7 @@ $('edge').onclick=()=>{
  calculate()
  seek(noon+walkAtNoon)
 }
-$('reset').onclick=()=>{walkAtNoon=null;$('seats').value=14;$('limit').value=90;choice='wait';calculate();seek(noon)}
+$('reset').onclick=()=>{$('link').hidden=true;walkAtNoon=null;$('seats').value=14;$('limit').value=90;choice='wait';calculate();seek(noon)}
 $('share').onclick=()=>{$('link').hidden=false;$('link').value=shareURL();$('link').select()}
 calculate()
 seek(noon)

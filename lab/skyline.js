@@ -467,7 +467,7 @@ function skyline(host){
  const metrics={renderer:render?'WebGL':'Canvas',faces:mesh.faces.length,frames:[],intervals:[],builds:[]}
  host.metrics=metrics
  let phase=host.querySelector('[data-light]')?.value||'blue' ,pan=0,zoom=1,down=null,shown=false,closed=host.dataset.closed==="true"
- let w,h,level,f,cam,project,current,paused=matchMedia('(prefers-reduced-motion:reduce)').matches
+ let w,h,level,f,cam,project,current,paused=!!host.closest('#city')||matchMedia('(prefers-reduced-motion:reduce)').matches
  let token,last=0,dt=0,previousLamps=[]
  const lights=[]
  let bankDepth
@@ -795,6 +795,15 @@ function skyline(host){
 if(typeof module!=="undefined"){module.exports={geometry,raster};return}
 // Let the controls paint before constructing the mesh, including on software GL.
 requestAnimationFrame(()=>setTimeout(()=>{
- document.querySelectorAll('[data-sky]').forEach(skyline)
+ document.querySelectorAll('[data-sky]').forEach(host=>{
+  const panel=host.closest('#city')
+  if(!panel||panel.open)return skyline(host)
+  function reveal(){
+   if(!panel.open)return
+   panel.removeEventListener('toggle',reveal)
+   skyline(host)
+  }
+  panel.addEventListener('toggle',reveal)
+ })
 },0))
 })()
