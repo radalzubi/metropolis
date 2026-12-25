@@ -47,3 +47,5 @@
 #trace b{color:white}
 #riverURL{width:94%;margin:10px 3%;padding:8px}
 @media(max-width:680px){#decision{padding:12px 4%}#lToggle{padding:8px 14px}#counter{font-size:14px}.riverRead button{font-size:13px;padding:6px 8px}}
+.journey{display:block;text-align:right;font-size:14px;text-decoration:none;color:#d0ff79;margin:10px 0}
+.journey:hover{text-decoration:underline}

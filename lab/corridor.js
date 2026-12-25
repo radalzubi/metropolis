@@ -66,7 +66,13 @@ const Corridor=(()=>{
      append(rider,'exit',arrival,rider.finish,line)
     }
    }
-   train.left=train.waiting-train.boarded.length
+   train.unboarded=train.waiting-train.boarded.length
+   // At equal timestamps all departures precede expiration. Distinguish
+   // unsuccessful attempts from people who remain available for another train.
+   let leaving=index
+   while(leaving<end&&queue[leaving].ready+limit===departure)leaving++
+   train.timedOut=leaving-index
+   train.left=train.unboarded-train.timedOut
    queue.splice(0,index)
   }
   for(const queue of queues.values())for(const entry of queue)expire(entry)

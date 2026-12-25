@@ -59,7 +59,7 @@ function verify(run){
  const rides=new Set()
  for(const train of run.services){
   assert(train.boarded.length<=train.slots)
-  assert.equal(train.boarded.length+train.left,train.waiting)
+  assert.equal(train.boarded.length+train.left+train.timedOut,train.waiting)
   for(const id of train.boarded)rides.add([id,train.line,train.departure].join('/'))
  }
  for(const p of run.riders){
@@ -93,4 +93,22 @@ verify(C.compare({limit:30,slots:10}).wait)
 verify(C.compare({slots:0}).wait)
 assert.deepEqual(C.compare(),g)
 assert.equal(D.walk,180)
+assert.equal(D.sched['6'].length,162)
+const deadline=C.simulate({A:[[1,2]]},[one(1,1),one(2,1)],{capacity,limit:0})
+assert.equal(deadline.services[0].timedOut,1)
+assert.equal(deadline.services[0].left,0)
+for(const train of g.wait.services.filter(s=>s.line==='L')){
+ const left=g.wait.riders.filter(p=>{
+  const state=C.position(p,train.departure)
+  return state.kind==='queue'&&state.line==='L'
+ }).length
+ assert.equal(left,train.left)
+}
 console.log('300 differential timetables, two exact networks and five corridor runs passed')
+
+// The Bronx express label does not remove 6X service at these Manhattan stops.
+assert.equal(C.compare({reopen:13*3600}).wait.riders[890].finish,45690)
+const shorter=C.compare({limit:30}).wait
+assert.equal(shorter.pin.finish,g.switch.pin.finish)
+assert.equal(shorter.expired-g.wait.expired,82)
+assert.equal(C.compare({limit:15}).wait.pin.expired,42363+15*60)

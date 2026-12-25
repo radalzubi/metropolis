@@ -13,7 +13,11 @@ from shapely import box, get_parts, union_all, LineString,Point
 from shapely.geometry import shape
 from shapely.affinity import affine_transform
 from urllib.parse import urlencode
-feed=zipfile.ZipFile(fetch('subway.zip','https://rrgtfsfeeds.s3.amazonaws.com/gtfs_subway.zip'))
+from hashlib import sha256
+archive=fetch('subway.zip','https://rrgtfsfeeds.s3.amazonaws.com/gtfs_subway.zip')
+if sha256(archive.read_bytes()).hexdigest()!='acb122715bd90aeacf61f4559722ccf0b7de9c63317200a6dd7480246488f1e6':
+    raise ValueError('The MTA feed has rolled. Use the frozen timetable.js or review a new edition.')
+feed=zipfile.ZipFile(archive)
 def rows(table):
     return csv.DictReader(io.TextIOWrapper(feed.open(table+'.txt'),encoding='utf-8-sig'))
 def seconds(s):
@@ -25,7 +29,13 @@ def compact(line):
     return [[round(x),round(y)] for x,y,*_ in line.coords]
 legs={'L':['L08N','L06N','L05N','L03N'],'M':['M16N','M18N','D21N'],'6':['637N','636N','635N']}
 # Only through trips. M trains may serve Bowery and Grand St via other services.
-trip={r['trip_id']:r for r in rows('trips') if r['service_id']=='Weekday' and r['route_id'] in legs}
+trip={}
+for r in rows('trips'):
+    # The 6X runs express in the Bronx but serves this same local segment.
+    if r['route_id']=='6X':
+        r['route_id']='6'
+    if r['service_id']=='Weekday' and r['route_id'] in legs:
+        trip[r['trip_id']]=r
 stops={r['stop_id']:[r['stop_name'],*xy(r['stop_lon'],r['stop_lat'])] for r in rows('stops') if r['stop_id'] in sum(legs.values(),[])}
 times=defaultdict(dict)
 for r in rows('stop_times'):

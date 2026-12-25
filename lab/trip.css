@@ -1,0 +1,82 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;--lime:#d4ff72;--muted:#b2c9d5}
+body{background:#071722;color:#f4f7f7;font:16px/1.46 system-ui;margin:auto;padding:0 5vw 4rem;max-width:1400px}
+header,.intro,.stub,.railTop,.scrub,.arrival,li,label{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{padding:21px 0;border-bottom:1px solid #304758;flex-wrap:wrap}
+a,summary{color:var(--lime);text-underline-offset:4px}
+small,header span,.stub,.arrival b,time,output{font:700 13px/1.4 monospace;letter-spacing:.04em}
+small{color:var(--lime)}
+.intro{margin:26px 0;align-items:end}
+.intro p{max-width:34ch;color:var(--muted);margin-bottom:4px}
+h1,h2{line-height:1.04;letter-spacing:-.038em;margin:7px 0;font-size:clamp(38px,4.6vw,68px)}
+h2{font-size:clamp(28px,2.4vw,40px);margin-bottom:18px}
+.spread,.manifest{display:grid;grid-template-columns:1.32fr 1fr;gap:22px}
+.chart,.ticket{border-radius:16px;overflow:hidden}
+.chart{background:#11293a;border:1px solid #395467;display:flex;flex-direction:column}
+.railTop,.scrub,.status{padding:12px 20px}
+time{font-size:22px;color:var(--lime)}
+#location{text-align:right;font-weight:620}
+#geo{width:100%;display:block;flex:1;background:#0d273b;max-height:475px;min-height:260px}
+#geo text{font:650 124px system-ui;fill:white;paint-order:stroke;stroke:#0d2334;stroke-width:28;stroke-linejoin:round}
+#geo .area{fill:#a8bfd0;font:bold 100px monospace;letter-spacing:12px}
+#geo polyline{fill:none;stroke-linejoin:round;stroke-linecap:round}
+#paths .inactive{opacity:.58}
+#clock{min-width:20px;flex:1}
+.status{font-size:15px;color:#d2e3ed;padding-top:0;min-height:56px}
+button,select,input{font:inherit;accent-color:var(--lime);cursor:pointer}
+button,select{border:1px solid #617d8e;border-radius:8px;background:#142e43;color:#fff;font-size:14px;font-weight:bold;padding:10px 13px;min-height:42px}
+button:hover,button:focus-visible{background:#31506b}
+:focus-visible{outline:3px solid #ff9866;outline-offset:2px}
+.ticket{position:relative;background:#f8f4e8;color:#132834;padding:clamp(20px,2.4vw,34px)}
+.stub{color:#50636b;margin-bottom:13px}
+.stub small{color:#184638}
+.arrival{padding:9px 0;border-top:1px solid #b8c6c3;font-size:15px}
+.arrival b{font-size:18px;letter-spacing:0}
+.arrival.chosen{color:#005c48;font-weight:bold}
+.take{width:100%;background:#154e43;padding:14px;margin:14px 0 0;font-size:17px}
+.take:hover,.take:focus-visible{background:#123b34}
+.receipt{border-top:2px dashed #a5b8b6;padding-top:16px}
+.ticket p{font-size:15px;margin:10px 0 16px}
+#queueDots{display:flex;flex-wrap:wrap;gap:4px}
+#queueDots i{background:#bcc5be;width:8px;height:8px;border-radius:50%}
+#queueDots i.seat{background:#00735f}
+#queueDots i.mine{background:#e3521d;outline:1px solid #833614}
+#queueNote{color:#485c62;font-size:13px}
+.manifest{margin:40px 0;padding-top:30px;border-top:1px solid #3b5362;gap:6vw}
+#timeline{display:flex;overflow:hidden;border-radius:6px;min-height:25px}
+ol{padding:0}
+li{border-top:1px solid #39515d;padding:8px 0}
+li button{font-family:monospace}
+li b{margin-right:auto}
+li span{font-size:14px}
+li.current{color:var(--lime)}
+label{flex-wrap:wrap}
+#seats,#link{width:100%;min-height:39px;margin:5px 0 16px}
+summary{cursor:pointer}
+details,footer{border-top:1px solid #3b5362;padding:15px 0;color:#c9dae3}
+table{width:100%;text-align:right;font-variant-numeric:tabular-nums}
+td{padding:6px 0}
+#inventory{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:15px}
+footer p{max-width:85ch}
+@media(max-width:800px){
+body{padding:0 4vw 3rem}
+header{padding:12px 0;font-size:14px}
+header span{font-size:11px}
+.intro{display:block;margin:16px 0}
+.intro p{font-size:15px;margin:8px 0;max-width:none}
+h1{font-size:clamp(29px,7vw,40px)}
+.spread,.manifest{grid-template-columns:100%;gap:16px}
+.ticket{display:flex;flex-direction:column}
+.ticket h2{margin:4px 0}
+.take{order:-1;margin:0 0 14px}
+.railTop,.scrub,.status{padding:9px 11px;gap:6px}
+#geo{min-height:0;flex:none}
+#geo text{font-size:158px}
+#location,.status{font-size:13px}
+time{font-size:18px}
+button,select{font-size:13px;padding:8px}
+.arrival{flex-wrap:wrap;gap:4px}
+.manifest{margin:28px 0;gap:28px}
+li{font-size:14px;gap:6px}
+}
+#patience{padding:12px 16px;border-left:3px solid #ff945a;background:#142d3f}

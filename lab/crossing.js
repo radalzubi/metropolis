@@ -1,6 +1,7 @@
 // Read the same dispatch as the map. Water and lamps are illustrative.
 function crossing(t,p){
  const scene=document.querySelector('[data-sky]')
+ if(typeof replayURL==="function"&&$("followTrip"))$("followTrip").href="trip.html#city="+encodeURIComponent(replayURL().split("#")[1])
  const base=runs[0].frames[t].links.Bridge.used
  const frame=runs[p].frames[t],link=frame.links.Bridge
  const parsed=City.parse(scenario).events
