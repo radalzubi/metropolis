@@ -2,6 +2,13 @@
 const City = (() => {
 const geo = typeof module==='undefined'?districts:require('./districts')
 const names=['Citywide','Manhattan','Bronx','Brooklyn','Queens','Staten Island']
+// Local bus averages by borough, NYC Comptroller, The Other Transit Crisis.
+const busMph=[null,5.5,6.5,6.3,8.1,11.4]
+function feeder(id,miles){
+ const speed=busMph[Math.floor(id/100)]
+ if(!speed||!Number.isFinite(miles)||miles<0)throw RangeError('Invalid feeder')
+ return {speed,minutes:60*miles/speed}
+}
 const jobs=[0,2543175,360872,935266,756774,139599]
 const net=typeof module==='undefined'?Network:require('./network')
 const routes=net.crossings
@@ -12,7 +19,7 @@ function parse(input){
  let last=8
  for(const raw of input.replace(/(\d),(?=\d{3})/g,'$1').split(/\band\b|\bthen\b|[,;.\n]/i)){
   if(!raw.trim()) continue
-  const s=raw.toLowerCase().replace(/\b[a-z]+\b/g,w=>words.includes(w)?words.indexOf(w):w)
+  const s=raw.toLowerCase().replace(/\b(\d+)k\b/g,(_,n)=>String(n*1000)).replace(/\b[a-z]+\b/g,w=>words.includes(w)?words.indexOf(w):w)
   const kind=Object.entries({Bridge:/brooklyn bridge/,L:/\bl (train|line|subway)\b/,power:/blackout|power|outage/,storm:/storm|blizzard|snow|hurricane|flood|severe weather|heat wave/,homes:/homes?|housing|apartments?|units?/,jobs:/jobs?/,crowd:/crowd|concert|parade|festival|fans|people/,transit:/subway|transit/}).find(([,r])=>r.test(s))?.[0]
   const b=Math.max(0,names.findIndex(n=>s.includes(n.toLowerCase())))
   const areas={midtown:105,dumbo:302,williamsburg:301,harlem:110,astoria:401,flushing:407,jamaica:412}
@@ -32,7 +39,7 @@ function parse(input){
   const duration=Number(s.match(/(\d+)\s*(?:hours?|hrs?)\b/)?.[1]??(['jobs','homes'].includes(kind)?72:6))
   const end=until===null?start+duration:until+(until<=start?24:0)
   const amount=Number(s.match(/(?:^|\s)(\d+)\s*(?:new |more )?(?:jobs?|homes?|housing|apartments?|units?|people|fans|attendees|spectators|crowd)/)?.[1]??10000)
-  if(!kind||!(start>=0&&start<24&&end>start&&end<=96&&amount<=5000000)||until>=24||/[:%]|minutes?|days?|reopen|restore|\bopen\b|\bno\b|tomorrow/.test(s)||/\b[a-z0-9] train\b/.test(s)&&kind!=='L'||id&&!geo.some(d=>d[0]===id)){skipped.push(raw.trim());continue}
+  if(/\b(?:at|from|until|till)\s+(?!\d|noon|midnight)/.test(s)||/\bfor\s+(?!\d+\s*(?:hours?|hrs?)\b)/.test(s)||/\b(?:million|thousand|billion)\b/.test(s)||!kind||!(start>=0&&start<24&&end>start&&end<=96&&amount<=5000000)||until>=24||/[:%]|minutes?|days?|reopen|restore|\bopen\b|\bno\b|tomorrow/.test(s)||/\b[a-z0-9] train\b/.test(s)&&kind!=='L'||id&&!geo.some(d=>d[0]===id)){skipped.push(raw.trim());continue}
   events.push({kind,b:kind==='Bridge'||kind==='L'?3:b,id,start,end:Math.min(72,end),amount:amount*(/\b(remove|lose|cut|demolish)\b/.test(s)?-1:1)})
   last=start
  }
@@ -152,6 +159,6 @@ function flip(events,selected,delta){
  }
  return null
 }
-return {run,parse,zones,names,plans,routes,flip}
+return {run,parse,zones,names,plans,routes,flip,feeder}
 })()
 if(typeof module!=='undefined')module.exports=City

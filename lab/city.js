@@ -36,6 +36,8 @@ function draw(){
  $('local').textContent=fmt(r.served)+' of '+fmt(r.trips+r.carry)+' trips served · '+fmt(r.reroute)+' rerouted · '+fmt(r.wait)+' waiting · '+fmt(r.truckWait)+' trucks queued · '+fmt(r.off*100)+'% power loss'
  const base=runs[0].frames[t].rows[i].pin
  $('route').textContent='Pinned commuter · '+(r.pin?r.pin.ids.join(' → ')+' · '+r.pin.mode+' · '+fmt(r.pin.mins)+' min':'No new car trip admitted')+(base?' (base '+fmt(base.mins)+' min)':'')+'. Largest admitted group starting by car, including switches.'
+ const miles=+$('miles').value,{speed,minutes}=City.feeder(r.id,miles)
+ $('bus').textContent=miles+' mi at '+speed+' mph adds '+minutes.toFixed(1)+' minutes.'+(r.pin?' Total '+(minutes+r.pin.mins).toFixed(1)+' min before waiting.':'')
  if(r.pin)$('lines').insertAdjacentHTML('beforeend','<polyline fill="none" stroke="#cbfb69" stroke-width="5" points="'+r.pin.ids.map(id=>pos(id).join(',')).join(' ')+'"/>')
  $('url').hidden=true
  const v=runs[p].total
@@ -57,8 +59,8 @@ function simulate(reset=true){
  const best=k=>runs.slice(1).reduce((a,r,j)=>r.total[k]<runs[a].total[k]?j+1:a,1)
  const win=best('missed'),freight=best('freight')
  const diff=k=>runs[win].total[k]-runs[1].total[k]
- const advice=(win===1?'No tested response cuts missed trips.':City.plans[win]+(win===2?' avoid ':' avoids ')+fmt(-diff('missed'))+' missed trips at $'+fmt(diff('cost'))+' with '+fmt(Math.abs(diff('freight')))+(diff('freight')>0?' more':' fewer')+' lost loads versus shock alone.')+' '+(freight===1?'No intervention improves freight service.':City.plans[freight]+' minimizes unserved freight.')+' Ties favor the first listed option.'
- $('advice').textContent=advice.replace('with 0 fewer lost loads','with no change in rounded lost loads')
+ const advice=(win===1?'No tested response cuts missed trips.':City.plans[win]+(win===2?' avoid ':' avoids ')+fmt(-diff('missed'))+' missed trips at $'+fmt(diff('cost'))+(Math.round(Math.abs(diff('freight')))?' with '+fmt(Math.abs(diff('freight')))+(diff('freight')>0?' more':' fewer')+' lost loads':' with no change in rounded lost loads')+' versus shock alone.')+' '+(freight===1?'No intervention improves freight service.':City.plans[freight]+' minimizes unserved freight.')+' Ties favor the first listed option.'
+ $('advice').textContent=advice
  const delta=runs[2].total.hours-runs[1].total.hours
  $('answer').textContent=$('flipped').textContent=''
  for(const id of ['yes','no','reveal'])$(id).onclick=()=>{
@@ -91,7 +93,7 @@ $('run').onclick=()=>simulate()
 $('scale').onchange=()=>simulate(false)
 $('scale').oninput=()=>$('pct').textContent=$('scale').value+'%'
 $('scenario').oninput=()=>{$('parsed').textContent='Run to apply edits. Results still use the last run.'}
-;['hour','district','layer','plan'].forEach(id=>$(id).oninput=draw)
+;['hour','district','layer','plan','miles'].forEach(id=>$(id).oninput=draw)
 document.querySelectorAll('#examples button').forEach((b,i)=>b.onclick=()=>{$('scenario').value=cases[i];simulate()})
 $('play').onclick=()=>{
  if(timer){clearInterval(timer);timer=null;$('play').textContent='▶ Play'}
@@ -99,7 +101,7 @@ $('play').onclick=()=>{
 }
 $('share').onclick=()=>{
  const state=new URLSearchParams({scenario})
- for(const key of ['district','layer','hour','plan','scale'])state.set(key,$(key).value)
+ for(const key of ['district','layer','hour','plan','scale','miles'])state.set(key,$(key).value)
  $('url').value=location.href.split('#')[0]+'#'+state
  $('url').hidden=false
  $('url').select()
@@ -107,7 +109,7 @@ $('share').onclick=()=>{
 function restore(){
  const state=new URLSearchParams(location.hash.slice(1))
  if(state.has('scenario'))$('scenario').value=state.get('scenario').slice(0,600)
- for(const key of ['district','layer','hour','plan','scale']){
+ for(const key of ['district','layer','hour','plan','scale','miles']){
   const v=state.get(key),input=$(key)
   if(v&&(!input.options||Array.from(input.options).some(o=>o.value===v)))input.value=v
  }
