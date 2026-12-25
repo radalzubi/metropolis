@@ -29,3 +29,7 @@ Schedules and arrivals are integer seconds. Queue order is ready time then synth
 Set the maximum wait to 30 minutes. Arrival on the L also becomes 12:17:30, but 552 people time out rather than 470. Reducing the limit to 15 minutes makes the featured rider time out. A conditional arrival statistic can improve while additional travelers are left behind.
 
 Run `python3 trip_browser.py` with the static lab served on port 8234. It checks the default boarding, transfer, alternative, limit, share link, and city return at four widths. The departure dots refer to that train's scheduled departure, while the accounting section describes the exact scrubbed second.
+
+## Who gets the place?
+
+Compare two runs with the same queue rules and person IDs. In the default run, 854 changing route **at home** lets 874 board the 12:37 L. That frees 874’s 12:42 place for 890, and so on through 1002. Ten other riders arrive five minutes earlier each. The change affects 13 departure manifests, including the M and 6. No one gains a second arrival. The replay shows every changed manifest, including any newly empty place. Timed-out riders are counted separately from time gains. The test reconstructs all changed boardings from passenger logs for 15 capacity and patience combinations.

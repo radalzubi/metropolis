@@ -26,6 +26,10 @@ with sync_playwright() as pw:
   assert '12:17:30' in p.inner_text('#outcome')
   assert '29m 30s earlier' in p.inner_text('#difference')
   assert '10 others earlier' in p.inner_text('#trade')
+  assert 'rider 874' in p.inner_text('#handoff') and '50m' in p.inner_text('#trade')
+  p.tap('#audit')
+  assert p.locator('#exchanges tr').count()==13
+  assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
   p.tap('#choose')
   p.select_option('#limit','30')
   assert "12:17:30" in p.inner_text("#outcome")

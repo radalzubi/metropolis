@@ -80,3 +80,12 @@ button,select{font-size:13px;padding:8px}
 li{font-size:14px;gap:6px}
 }
 #patience{padding:12px 16px;border-left:3px solid #ff945a;background:#142d3f}
+.ripple{margin-top:28px}
+#handoff{color:#d4ff72;font-size:18px;margin-bottom:6px}
+#trade{color:var(--muted)}
+#exchanges th{text-align:left;font:600 13px monospace}
+#exchanges td{font-variant-numeric:tabular-nums;color:var(--lime)}
+#exchanges tr{background:#122d3e}
+#exchanges td,#exchanges th{padding:9px 3px}
+#exchanges td:first-of-type{color:#f4b584}
+@media(max-width:410px){.ripple table{font-size:13px}}

@@ -112,3 +112,28 @@ const shorter=C.compare({limit:30}).wait
 assert.equal(shorter.pin.finish,g.switch.pin.finish)
 assert.equal(shorter.expired-g.wait.expired,82)
 assert.equal(C.compare({limit:15}).wait.pin.expired,42363+15*60)
+
+// A freed seat moves the cutoff on successive trains. Reconcile the manifest
+// differences against rider logs independently of the service-side set diff.
+const ripple=C.spillover(g)
+assert.equal(ripple.earlier,10)
+assert.equal(ripple.seconds,3000)
+assert.equal(ripple.services.length,13)
+assert.deepEqual(ripple.services.find(x=>x.line==='L'),{line:'L',time:45420,lost:[854],gained:[874]})
+assert.deepEqual(ripple.changes.at(-1),{id:1002,from:49020,to:48720})
+for(const slots of [8,14,36])for(const limit of [15,30,45,90,120]){
+ const runs=C.compare({limit,slots})
+ const diff=C.spillover(runs)
+ const manifest=new Set()
+ for(const {line,time,lost,gained} of diff.services){
+  for(const passenger of lost)manifest.add('-'+[line,time,passenger])
+  for(const passenger of gained)manifest.add('+'+[line,time,passenger])
+ }
+ const log=run=>new Set(run.riders.flatMap(p=>p.log.filter(e=>e.kind==='ride').map(e=>String([e.line,e.from,p.id]))))
+ const a=log(runs.wait),b=log(runs.switch)
+ const expected=new Set([...a].filter(key=>!b.has(key)).map(key=>'-'+key))
+ for(const key of b)if(!a.has(key))expected.add('+'+key)
+ assert.deepEqual(manifest,expected)
+ assert.equal(diff.saved-diff.failed,runs.switch.arrived-runs.wait.arrived-
+   Number(!!runs.switch.pin.finish)+Number(!!runs.wait.pin.finish))
+}

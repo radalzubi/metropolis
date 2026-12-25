@@ -89,8 +89,8 @@ function showTrain(train,rider){
  const q=rider.log.find(e=>e.kind==='queue'&&e.line===line&&e.from<=departure&&e.to>=departure)
  const ahead=q?runs[choice].riders.filter(r=>r.log.some(e=>e.kind==='queue'&&e.line===line&&
   e.from<=departure&&e.to>=departure&&(e.from<q.from||e.from===q.from&&r.id<rider.id))).length:null
- $('stamp').textContent='Next '+line+' · '+fmt(departure)+(train.closed?' canceled':'')
- $('location').textContent=name(Corridor.position(rider,+$('clock').value))+(q?' · #'+(ahead+1)+' for '+boarded.length+' places':'')
+ $('stamp').textContent=(q?'Your platform · ':'Network · ')+line+' · '+fmt(departure)+(train.closed?' canceled':'')
+ $('location').textContent=name(Corridor.position(rider,+$('clock').value))+(q&&+$('clock').value<departure?' · #'+(ahead+1)+' for '+boarded.length+' places':'')
  $('load').textContent=waiting+' ready · '+boarded.length+' board · '+left+' still waiting'+(train.timedOut?' · '+train.timedOut+' time out':'')
  $('queueDots').innerHTML=Array.from({length:waiting},(_,i)=>'<i class="'+(i===ahead?'mine':i<boarded.length?'seat':'')+'"></i>').join('')
  $('queueNote').textContent=(q?'At departure you’re number '+(ahead+1)+' in line. '+(boarded.includes(rider.id)?'You board. ':'You miss this departure. '):'')+'One dot per traveler. Green boards. Orange marks you.'
@@ -131,6 +131,25 @@ function itinerary(){
   $('timeline').append(segment)
  }
 }
+function renderSpillover(){
+ const {services,changes,earlier,later,saved,failed,seconds}=Corridor.spillover(runs)
+ const give=services.find(s=>s.line==='L'&&s.lost.includes(runs.wait.pin.id))
+ const gains=give?.gained[0]
+ const gain=changes.find(change=>change.id===gains)
+ let handoff='You would time out before boarding the L. Switching frees no L place.'
+ if(give){
+  handoff='At '+fmt(give.time)+', '+(gains?'rider '+gains+' takes your place on the L.':'your L place goes unused.')
+  if(gain&&gain.from!==undefined&&gain.to!==undefined){
+   handoff+=' Their arrival moves from '+fmt(gain.from)+' to '+fmt(gain.to)+'.'
+  }
+ }
+ $('handoff').textContent=handoff
+ $('trade').textContent='Switching just your route makes '+earlier+' others earlier and '+later+' later. '+saved+' more finish and '+failed+' newly time out.'+
+  (seconds?' Other riders who finish both times '+(seconds>0?'save ':'lose ')+duration(Math.abs(seconds))+' in total.':'')
+ $('audit').textContent='Trace '+services.length+' changed departures'
+ const ticket=ids=>ids.length?ids.map(id=>id===runs.wait.pin.id?'You':'#'+id).join(', '):'—'
+ $('exchanges').innerHTML=services.map(({line,time,lost,gained})=>'<tr><th scope="row">'+line+' '+fmt(time)+'</th><td>'+ticket(lost)+'</td><td>'+ticket(gained)+'</td></tr>').join('')
+}
 function render(){
  const isM=choice==='switch',run=runs[choice],r=run.pin
  for(const path of $('paths').querySelectorAll('polyline[id]'))path.classList.toggle('inactive',path.id.endsWith('L')===isM)
@@ -156,15 +175,7 @@ function render(){
    (!Number.isFinite(gain)?'At least one arrival is missing.':gain===0?'Your arrival is unchanged.':'You arrive '+duration(Math.abs(gain))+(gain>0?' earlier.':' later.'))+
    (lost>0?' People who abandon the queue leave places for those behind them.':'')
  }
- const effects={faster:0,slower:0,failed:0,saved:0}
- runs.switch.riders.forEach((p,i)=>{
-  const a=runs.wait.riders[i]
-  if(p.id===r.id||a.finish===p.finish)return
-  if(!a.finish)effects.saved++
-  else if(!p.finish)effects.failed++
-  else effects[p.finish<a.finish?'faster':'slower']++
- })
- $('trade').textContent='Switching just your route makes '+effects.faster+' others earlier and '+effects.slower+' later. '+effects.saved+' more finish and '+effects.failed+' newly time out.'
+ renderSpillover()
  $('system').textContent=count(run.arrived)+' of '+count(run.riders.length)+' reach work. '+run.expired+' time out, versus '+runs.normal.expired+' without the suspension. One in three other affected riders detours. Each M has 12 spare places, each 6 has 8.'
  $('services').innerHTML=run.services.filter(s=>s.line==='L'&&s.departure>=noon&&s.departure<=+$('clock').max).map(t=>'<tr><td><button data-time="'+t.departure+'">'+fmt(t.departure)+'</button></td><td>'+t.waiting+'</td><td>'+t.boarded.length+'</td><td>'+t.left+'</td></tr>').join('')
  $('services').querySelectorAll('button').forEach(b=>b.onclick=()=>{pause();seek(+b.dataset.time)})
@@ -209,3 +220,6 @@ calculate()
 seek(noon)
 restoreNumber('time',$('clock'))
 display()
+
+$('choose').disabled=false
+$('dot').removeAttribute('visibility')

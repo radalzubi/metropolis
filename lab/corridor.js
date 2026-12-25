@@ -119,6 +119,34 @@ const Corridor=(()=>{
   }
   return {normal:run(true,false),wait:run(false,false),switch:run(false,true)}
  }
- return {simulate,compare,position,count,workers,pinned,noon,fmt}
+ // Compare the same people in the same service order. Do not convert a
+ // timeout into a fictitious arrival or include it in minutes saved.
+ function spillover({wait, switch:alternate}){
+  const changes=[]
+  let seconds=0,earlier=0,later=0,saved=0,failed=0
+  for(const [i,before] of wait.riders.entries()){
+   const after=alternate.riders[i]
+   if(before.id!==after.id)throw Error('Mismatched rider cohorts')
+   if(before.id===wait.pin.id||before.finish===after.finish)continue
+   changes.push({id:before.id,from:before.finish,to:after.finish})
+   if(before.finish===undefined)saved++
+   else if(after.finish===undefined)failed++
+   else{
+    seconds+=before.finish-after.finish
+    if(before.finish>after.finish)earlier++
+    else later++
+   }
+  }
+  const services=[]
+  for(const [i,train] of wait.services.entries()){
+   const other=alternate.services[i]
+   if(train.line!==other.line||train.departure!==other.departure)throw Error('Mismatched timetable')
+   const lost=train.boarded.filter(id=>!other.boarded.includes(id))
+   const gained=other.boarded.filter(id=>!train.boarded.includes(id))
+   if(lost.length||gained.length)services.push({line:train.line,time:train.departure,lost,gained})
+  }
+  return {changes,services,seconds,earlier,later,saved,failed}
+ }
+ return {simulate,compare,position,count,workers,pinned,noon,fmt,spillover}
 })()
 if(typeof module!=='undefined')module.exports=Corridor
