@@ -47,3 +47,7 @@ The redirect event removes the rider from the queue before departures at that se
 | 19m31s | 12:27:30 | 12:46:30 | 12:53:30 | 6m30s later |
 
 One second changes the connection because the simulator permits boarding at the exact departure second. This sharp boundary tests the model. Actual dwell, walking and service times vary. Default residual capacity and patience only. At 17 places on the L, staying already wins over the 18-minute walk.
+
+### Position between stops
+
+The bundled timetable retains intermediate arrival and departure offsets for all 389 departures. The 12:19:30 M, for example, reaches Delancey St–Essex St at 12:26:30 and stays there until 12:27:30. The marker now holds there during the stop. The generator projects station points onto a simplified GTFS shape for each line and interpolates distance between successive calls. This affects display only. Movement between calls is a schematic estimate. The same route may use more than one shape in the feed. The test checks progression every simulated second and both edges of each dwell.

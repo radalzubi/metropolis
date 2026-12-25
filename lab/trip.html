@@ -27,7 +27,7 @@
    <g id="dot" visibility="hidden"><circle r="134" fill="#d4ff72" opacity=".2"/><circle r="69" fill="#d4ff72" stroke="#102130" stroke-width="18"/></g>
   </svg>
   <div class="scrub"><button id="play">Play</button><input id="clock" aria-label="Trip clock" type="range" step="1"><button id="nextEvent">Next stop →</button></div>
-  <div class="status" id="phase"></div>
+  <div class="status"><span id="station"></span><span id="phase"></span></div>
  </section>
  <section class="ticket">
   <div class="stub"><small id="rider"></small><span>Simulated</span></div>
@@ -66,6 +66,6 @@
 </section>
 <footer><small>EXPERIMENTAL / NOT A JOURNEY PLANNER</small>
 <p>Corridor v1 follows one origin and destination. It reserves space only when a train departs. The <a id="cityLink" href="index.html">citywide model</a> reserves paths at departure and has its own demand and hourly capacity rules. The two models answer different questions. The corridor isolates an 08:00–12:00 L suspension.</p>
-<p>Scheduled times and tracks from <a href="https://www.mta.info/developers">MTA GTFS</a>, regular weekday service from November 2026. The <a href="https://data.ny.gov/d/jsu2-fbtj">May 2024 OD estimates</a> supply hourly volumes. Walks, residual places, the suspension and travelers are synthetic. The map interpolates between stations. No live trains or personal data.</p>
+<p>Scheduled times and tracks from <a href="https://www.mta.info/developers">MTA GTFS</a>, regular weekday service from November 2026. The <a href="https://data.ny.gov/d/jsu2-fbtj">May 2024 OD estimates</a> supply hourly volumes. Walks, residual places, the suspension and travelers are synthetic. The marker follows scheduled stops and dwell times. Positions between stops are interpolated. No live trains or personal data.</p>
 <p><a href="https://github.com/radalzubi/metropolis/blob/main/public/CORRIDOR.md">Inputs &amp; limitations</a> · <a href="https://github.com/radalzubi/metropolis/blob/main/lab/corridor.js">Queue engine</a> · <a href="https://github.com/radalzubi/metropolis/blob/main/lab/corridor.test.cjs">Reference tests</a></p></footer>
 </main></body></html>

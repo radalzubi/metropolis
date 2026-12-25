@@ -175,6 +175,30 @@ const Corridor=(()=>{
   }
   return {changes,services,seconds,earlier,later,saved,failed}
  }
- return {simulate,compare,position,count,workers,pinned,noon,fmt,spillover}
+ // Arrival and departure clocks are observations in the published timetable.
+ // Only the position between stations is interpolated along the track shape.
+ function calls(line,departure){
+  const index=feed.sched[line].findIndex(train=>train[0]===departure)
+  if(index<0)throw RangeError('Unscheduled departure')
+  const last=feed.sched[line][index][1]
+  const offsets=feed.profiles[line][index]
+  return feed.legs[line].map((stop,i,stops)=>{
+   const endpoint=i===0?departure:i===stops.length-1?last:null
+   return {name:feed.stops[stop][0],at:feed.progress[line][i],
+    arrival:endpoint??(departure+offsets[2*i-2]),leave:endpoint??(departure+offsets[2*i-1])}
+  })
+ }
+ function track(stops,time){
+  if(time<stops[0].arrival||time>stops.at(-1).leave)return null
+  for(const [i,stop] of stops.entries()){
+   if(time<stop.arrival){
+    const prev=stops[i-1]
+    const fraction=(time-prev.leave)/(stop.arrival-prev.leave)
+    return {progress:prev.at+fraction*(stop.at-prev.at),next:stop}
+   }
+   if(time<stop.leave||i===stops.length-1)return {progress:stop.at,station:stop}
+  }
+ }
+ return {simulate,compare,position,count,workers,pinned,noon,fmt,spillover,calls,track}
 })()
 if(typeof module!=='undefined')module.exports=Corridor

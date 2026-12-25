@@ -173,3 +173,27 @@ for(const slots of [8,14,36])for(const limit of [15,30,45,90,120]){
  assert.equal(divert(0).riders[0].finish,8)
  assert.throws(()=>divert(-1),RangeError)
 }
+
+// Check every scheduled stop and the motion between calls, including dwells.
+for(const [line,trains] of Object.entries(D.sched)){
+ for(const [departure,arrival] of trains){
+  const calls=C.calls(line,departure)
+  assert.equal(C.track(calls,departure-1),null)
+  assert.equal(C.track(calls,arrival+1),null)
+  let last=-1
+  for(const stop of calls){
+   assert.equal(C.track(calls,stop.arrival).progress,stop.at)
+   assert.equal(C.track(calls,stop.leave).progress,stop.at)
+   assert(stop.arrival<=stop.leave)
+  }
+  for(let t=departure;t<=arrival;t++){
+   const value=C.track(calls,t).progress
+   assert(value>=last&&value<=1)
+   last=value
+  }
+ }
+}
+const crossing=C.calls('M',44370)
+assert.equal(C.track(crossing,44820).station.name,'Delancey St-Essex St')
+assert.equal(C.track(crossing,44820).station.leave,44850)
+assert.throws(()=>C.calls('M',44371),RangeError)

@@ -23,6 +23,13 @@ with sync_playwright() as pw:
   assert '12:41:30' in p.inner_text('#outcome')
   assert p.inner_text('#now')=='12:19:30'
   assert 'Ride M' in p.inner_text('#location')
+  p.locator('#clock').fill('44800')
+  assert 'Delancey' in p.inner_text('#station')
+  pos=p.get_attribute('#dot','transform')
+  p.locator('#clock').fill('44849')
+  assert p.get_attribute('#dot','transform')==pos
+  p.locator('#clock').fill('44851')
+  assert p.get_attribute('#dot','transform')!=pos
   p.focus('#edge');p.keyboard.press('Enter')
   assert '12:53:30' in p.inner_text('#outcome')
   assert '6m 30s later' in p.inner_text('#difference')

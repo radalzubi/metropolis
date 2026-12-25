@@ -113,6 +113,13 @@ function showTrain(train,rider){
 function display(){
  const time=+$('clock').value,run=runs[choice],r=run.pin
  const stage=Corridor.position(r,time)
+ if(stage.kind==='ride'){
+  const point=Corridor.track(Corridor.calls(stage.line,stage.from),time)
+  stage.progress=point.progress
+  $('station').textContent=point.station?
+   'At '+point.station.name+' until '+fmt(point.station.leave):
+   'Next · '+point.next.name+' '+fmt(point.next.arrival)
+ }else $('station').textContent=''
  marker(r,stage)
  $('now').textContent=fmt(time)
  $('clock').setAttribute('aria-valuetext',fmt(time))
@@ -132,12 +139,23 @@ function display(){
 function itinerary(){
  const r=runs[choice].pin
  events=[...new Set([r.start,noon,...r.log.map(e=>e.to),...runs.wait.services.filter(s=>s.line==='L'&&s.departure>=noon&&s.departure<=(r.finish??r.expired)).map(s=>s.departure)])].sort((a,b)=>a-b)
+ const stopTimes=r.log.filter(e=>e.kind==='ride').flatMap(e=>
+  Corridor.calls(e.line,e.from).flatMap(call=>[call.arrival,call.leave]))
+ events=[...new Set([...events,...stopTimes])].sort((a,b)=>a-b)
  $('steps').replaceChildren()
  $('timeline').replaceChildren()
  for(const e of r.log){
   const item=document.createElement('li')
   item.innerHTML='<button>'+fmt(e.from)+'</button><b>'+name(e)+'</b><span>'+duration(e.to-e.from)+'</span>'
   item.firstChild.onclick=()=>{pause();seek(e.from)}
+  if(e.kind==='ride'){
+   const stops=Corridor.calls(e.line,e.from).slice(1,-1)
+   const ribbon=document.createElement('div')
+   ribbon.className='calls'
+   ribbon.textContent=stops.map(stop=>stop.name+' '+fmt(stop.arrival)+
+    (stop.arrival<stop.leave?' · '+(stop.leave-stop.arrival)+'s stop':'')).join(' → ')
+   item.append(ribbon)
+  }
   $('steps').append(item)
   const segment=document.createElement('div')
   segment.style.flexGrow=e.to-e.from

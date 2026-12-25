@@ -43,11 +43,19 @@ for r in rows('stop_times'):
         times[r['trip_id']][r['stop_id']]=[seconds(r['arrival_time']),seconds(r['departure_time'])]
 sched={k:[] for k in legs}
 shapes=defaultdict(set)
+calls=defaultdict(dict)
 for key,t in times.items():
     route=trip[key]['route_id']
     first,*_,end=legs[route]
     if first not in t or end not in t or not 8*3600<=t[first][1]<18*3600:continue
     sched[route].append([t[first][1],t[end][0]])
+    # A compact stop profile stores seconds after leaving the origin.
+    # Keep dwell and running time separate even on the same track.
+    start=t[first][1]
+    assert start not in calls[route]
+    offsets=[clock-start for stop in legs[route][1:-1] for clock in t[stop]]
+    assert sorted([0,*offsets,t[end][0]-start])==[0,*offsets,t[end][0]-start]
+    calls[route][start]=offsets
     shapes[route].add(trip[key]['shape_id'])
 for k in legs:
     sched[k].sort()
@@ -58,6 +66,7 @@ for r in rows('shapes'):
     if r['shape_id'] in set.union(*shapes.values()):
         lines[r['shape_id']].append((int(r['shape_pt_sequence']),xy(r['shape_pt_lon'],r['shape_pt_lat'])))
 routes={}
+progress={}
 for k,st in legs.items():
     line=[p for _,p in sorted(lines[min(shapes[k])])]
     def nearest(stop):
@@ -66,6 +75,8 @@ for k,st in legs.items():
     assert a<b
     poly=LineString(line[a:b+1]).simplify(7)
     routes[k]=compact(poly)
+    progress[k]=[0]+[round(poly.project(Point(stops[s][1:]),normalized=True),5) for s in st[1:-1]]+[1]
+    assert sorted(progress[k])==progress[k]
     print(k,[(s,int(Point(stops[s][1:]).distance(poly))) for s in st])
     assert all(Point(stops[s][1:]).distance(poly)<120 for s in st)
 walk=next(int(r['min_transfer_time']) for r in rows('transfers') if r['from_stop_id']=='D21' and r['to_stop_id']=='637')
@@ -76,5 +87,6 @@ assert not hydro.get('exceededTransferLimit')
 water=union_all([affine_transform(shape(f['geometry']),[84400,0,0,111100,74*84400,-40.705*111100]) for f in hydro['features']])
 shore=[compact(p.simplify(10).exterior) for p in get_parts(box(-600,-400,4700,4000).difference(water)) if p.area>40000]
 demand=[round(sum(float(r['n']) for r in od if int(r['hour_of_day'])==h)/3) for h in range(8,15)]
-data=dict(calendar=next(r for r in rows('calendar') if r['service_id']=='Weekday'),demand=demand,days=od,walk=walk,stops=stops,legs=legs,sched=sched,routes=routes,shore=shore)
+profiles={k:[calls[k][dep] for dep,arr in trains] for k,trains in sched.items()}
+data=dict(profiles=profiles,progress=progress,calendar=next(r for r in rows('calendar') if r['service_id']=='Weekday'),demand=demand,days=od,walk=walk,stops=stops,legs=legs,sched=sched,routes=routes,shore=shore)
 Path('lab/timetable.js').write_text('const Timetable='+json.dumps(data,separators=(',',':'))+'\nif(typeof module!=="undefined")module.exports=Timetable\n')

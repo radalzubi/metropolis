@@ -104,3 +104,6 @@ h1{font-size:25px}
 .chart{align-self:start;position:sticky;top:8px}
 #geo{flex:none;max-height:min(530px,60vh)}
 }
+#station:not(:empty){display:block;color:var(--lime);font-variant-numeric:tabular-nums}
+li:has(.calls){flex-wrap:wrap;row-gap:4px}
+.calls{flex-basis:100%;font-size:13px;color:#b7d0df;font-variant-numeric:tabular-nums}
