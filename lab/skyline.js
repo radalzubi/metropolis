@@ -470,6 +470,7 @@ function skyline(host){
  let w,h,level,f,cam,project,current,paused=matchMedia('(prefers-reduced-motion:reduce)').matches
  let token,last=0,dt=0,previousLamps=[]
  const lights=[]
+ let bankDepth
  let lane=[],flow=Number(host.dataset.flow??.7)
  function lamp(cx,x,y,r,color){
   const halo=cx.createRadialGradient(x,y,.1,x,y,r*4)
@@ -518,6 +519,7 @@ function skyline(host){
   }
   const args={cam,f,w,h,level,project,sun,haze}
   const depth=raster(render?null:flat.getContext("2d"),mesh,args)
+  bankDepth=depth.slice(level*w,(level+1)*w)
   if(render){render(args);base.drawImage(surface,0,0)}
   else base.drawImage(flat,0,0)
   lights.length=0
@@ -608,6 +610,74 @@ function skyline(host){
    }
   }
  }
+ // Illustrative passenger boat. This corridor clears the OTI shoreline and
+ // hydro structures. It has no relationship to dispatch or measured service.
+ function vessel(t,sun){
+  const y=((t*.006+530)%700)-510
+  const centre=[y+440,y,0]
+  const [u,v,d]=project(centre)
+  const scale=f/d
+  if(d<60||u<-30*scale||u>w+110*scale)return
+  // The direction of travel is northeast. Model the visible starboard
+  // wall and stern in local metres, projecting through the same camera.
+  const pt=(along,side,z)=>project([centre[0]+(along+side)*Math.SQRT1_2,
+    y+(along-side)*Math.SQRT1_2,z]).slice(0,2)
+  const path=(tone,points)=>{
+   ctx.beginPath()
+   for(const p of points)ctx.lineTo(...pt(...p))
+   ctx.fillStyle=tone
+   ctx.fill()
+  }
+  const side=(a,b,offset,low,high,tone)=>path(tone,[[a,offset,low],[a,offset,high],[b,offset,high],[b,offset,low]])
+  const stern=(a,offset,low,high,tone)=>path(tone,[[a,-offset,low],[a,-offset,high],[a,offset,high],[a,offset,low]])
+  ctx.save()
+  // The bridge piers are vertical here. Use the nearest opaque surface
+  // at the horizon to clip the boat as it passes behind a tower.
+  const left=Math.max(0,Math.floor(u-115*scale)),right=Math.min(w,Math.ceil(u+30*scale))
+  ctx.beginPath()
+  let first=left
+  for(let i=left;i<=right;i++){
+   if(i===right||bankDepth[i]>1/(d-6)){
+    if(i>first)ctx.rect(first,level,i-first,h-level)
+    first=i+1
+   }
+  }
+  ctx.clip()
+  for(const sign of [-1,1]){
+   for(let i=1;i<=65;i++){
+    const a=-13-i-rnd(i+46)*13
+    const b=sign*(3-i*.02-a*(.11+.11*rnd(i+34)))
+    const [x,z]=pt(a,b,0)
+    ctx.fillStyle='rgba(203,228,244,'+(.5*(1-i/66)*(.75+.25*Math.cos(i+t*.004)))+')'
+    ctx.fillRect(x,z,scale*(1+2*rnd(i)),1)
+   }
+  }
+  const white=sun>.7?'#f4f7ec':'#b5c4cc',blue=sun>.7?'#185680':'#132640'
+  const warm=sun>.7?'#375875':'#ffcf87'
+  path(blue,[[-15,4,0],[-15,4,2.4],[16,4,2.4],[13,4,0]])
+  stern(-15,4,0,2.4,'#152035')
+  side(-15,15,4,1.8,2.2,'#65d9ee')
+  side(-13,11,3.7,2.4,5.1,white)
+  stern(-13,3.7,2.4,5.1,'#697b91')
+  side(-13,11,3.7,3,4.8,blue)
+  for(let i=0;i<11;i++)side(-12+i*2.1,-10.36+i*2.1,3.7,3.3,4.55,i%4===2?'#53768a':warm)
+  side(-6,9,3,5.1,5.55,white)
+  stern(3,2.8,5.55,7.5,'#697b91')
+  side(3,8.4,2.8,5.55,7.5,white)
+  side(3.5,8.2,2.8,6,7.1,blue)
+  side(3.9,4.2,0,7.5,9.4,white)
+  if(sun<.85){
+   lamp(ctx,...pt(4,0,9.4),1,'#fffada')
+   lamp(ctx,...pt(9,3,5.6),1.2,'#52ecb1')
+   for(let j=0;j<26;j++){
+    const [x,z]=pt(rnd(j+11)*21-11,3,-3-j*.39)
+    ctx.globalAlpha=(1-j/26)*(.33+.19*Math.sin(t*.003+j))
+    ctx.fillStyle=warm
+    ctx.fillRect(x,z,scale*(.8+rnd(j+5)*3),1)
+   }
+  }
+  ctx.restore()
+ }
  function paint(t){
   const [,,,,river]=current
   const start=level+Math.floor(f*.015)
@@ -623,6 +693,7 @@ function skyline(host){
    previousLamps.push([Math.floor(x)-12,Math.floor(y)-12])
   }
   host.dataset.markers=previousLamps.length
+  ctx.drawImage(still,0,level,w,start-level,0,level,w,start-level)
   ctx.fillStyle=river;ctx.fillRect(0,start,w,h-start)
   ctx.globalAlpha=.56
   for(let y=start;y<h;y+=2){
@@ -643,6 +714,7 @@ function skyline(host){
    ctx.drawImage(shimmer,0,y,w,3,dx,y+start,w,3)
   }
   ctx.globalAlpha=1
+  vessel(t,current[5])
   ctx.drawImage(bank,0,start)
  }
  function animate(now){

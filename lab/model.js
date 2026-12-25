@@ -118,7 +118,11 @@ function run(events,plan=1,demand=1,isolate=false,baseline=null){
  for(let t=0;t<72;t++){
   const active=events.filter(e=>e.start<=t&&t<e.end)
   // Share only frames starting with identical empty queues and recovered power.
-  const normal=baseline?.frames[t]
+  // Baseline demand, mode share and link capacity repeat every 24 hours.
+  // Reuse a completed frame only when neither boundary carries a queue.
+  // A waiting cohort on day two must still dispatch on day three. In
+  // particular the last hour expires new unmet trips instead of queuing.
+  const normal=baseline?.frames[t]??(!plan&&t>=24?frames[t-24]:null)
   if(normal&&!active.length&&!waiting.length&&!residual.some(Boolean)&&
       !normal.rows.some(r=>r.wait||r.truckWait||r.carry||r.truckCarry)){
     frames.push(normal)

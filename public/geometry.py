@@ -2,7 +2,7 @@
 import json
 from urllib.parse import urlencode
 from pathlib import Path
-from shapely import box, Point, union_all, get_parts, normalize, constrained_delaunay_triangles
+from shapely import box, Point, LineString, union_all, get_parts, normalize, constrained_delaunay_triangles
 from shapely.geometry import shape
 from shapely.affinity import affine_transform
 from shapely.geometry.polygon import orient
@@ -29,7 +29,12 @@ bounds=box(-1760,-850,940,2060)
 water=union_all([g for _,g in layer('Hydrography_2022',8)])
 land=next(p for p in get_parts(bounds.difference(water)) if p.contains(Point(-1112,890))).simplify(4)
 bank=[coords(p.simplify(2)) for _,g in layer('Shoreline_2022',21) for p in get_parts(g.intersection(bounds)) if p.length>12 and p.distance(land)<10]
-piers=[ring(p.simplify(1.4)) for _,g in layer('Hydro_Structure_2022',7) for p in get_parts(g.intersection(bounds)) if p.area>120 and p.distance(land)<120]
+structures=[g for _,g in layer('Hydro_Structure_2022',7)]
+# Illustrative 8 m beam. Check the full hull sweep plus extra clearance
+# against the complete structure layer before simplifying for the renderer.
+sweep=LineString([(-90,-530),(650,210)]).buffer(10)
+assert water.contains(sweep) and not any(sweep.intersects(g) for g in structures)
+piers=[ring(p.simplify(1.4)) for g in structures for p in get_parts(g.intersection(bounds)) if p.area>120 and p.distance(land)<120]
 bridge=next(g for f,g in layer('Transport_Structure_2022',25) if f['NAME']=='Brooklyn Bridge')
 # Midpoints of widened stone bases, rounded to a metre against OTI deck polygon.
 towers=[[139,250],[477,-97]]

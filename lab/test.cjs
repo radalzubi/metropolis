@@ -200,3 +200,14 @@ assert(mixed.frames[8].rows.every(r=>r.trips>=0&&r.jobs===0&&r.loads===0))
 const paired=run(parse('Add 30000 homes in Queens and 50000 jobs in Midtown').events,1,1.2)
 check(paired)
 near(sum(paired.frames.slice(24,48).flatMap(f=>f.rows.map(r=>r.trips))),(2782477+36000+40000)*1.2)
+
+// Plan 1 with no events recomputes each hour. Cross-check the day cache at
+// low load, overload, disconnected edges and the final expiration boundary.
+for(const demand of [.75,1,1.3,2]){
+ for(const isolate of [false,true]){
+  const daily=run([],0,demand,isolate)
+  assert.deepEqual(daily,run([],1,demand,isolate))
+  if(isolate)assert.notEqual(daily.frames[71],daily.frames[47])
+  else if(demand===1)assert.equal(daily.frames[32],daily.frames[8])
+ }
+}
