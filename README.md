@@ -1,8 +1,12 @@
 # Metropolis
 
+**[Run Metropolis →](https://radalzubi.github.io/radalzubi/metropolis/index.html)** · [All six experiments](https://radalzubi.github.io/radalzubi/)
+
+Close the Brooklyn Bridge at 8am and suspend the L train until noon. Compare missed trips and freight under bus lanes versus freight priority.
+
 [![Verify](https://github.com/radalzubi/metropolis/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/radalzubi/metropolis/actions/workflows/check.yml)
 
-**[Try Metropolis in your browser](https://rad-alzubi.snugcactus.chatgpt.site/metropolis/)**
+**[Open the original Metropolis demo](https://rad-alzubi.snugcactus.chatgpt.site/metropolis/)**
 
 The browser replays two fixed challenges. For a different arrival pattern, [test six scheduled NYC Ferry calls](EXTERNAL.md) against 72 simulated shifts.
 
