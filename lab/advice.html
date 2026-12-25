@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Who gets the shortcut? · Metropolis</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="advice.css">
+<script defer src="timetable.js"></script><script defer src="corridor.js"></script>
+<script defer src="advice.js"></script><script defer src="board.js"></script>
+</head>
+<body>
+<header><a id="return" href="trip.html#decision=noon&via=M">← Follow trip 854</a><span>SIMULATION · BULLETIN V1</span></header>
+<main>
+<section class="lead"><div>
+<small><i>L</i> BEDFORD AV · 12:00</small>
+<h1>Who gets <br>the shortcut?</h1>
+<p>In the base case, switching to the M at noon saves you five and a half minutes. What if everyone in the L queue does it too?</p>
+</div>
+<div class="sign">
+<small>TRIP 854 · AT WORK BY</small>
+<div class="times"><span>No bulletin<b id="stay"></b></span><span>Switch alone<b id="solo"></b></span><span>This policy<b id="arrival"></b></span></div>
+<p id="summary" aria-live="polite"></p>
+<div id="rides"></div>
+</div></section>
+<section class="control">
+<label for="recipients">Tell the last <output id="group"></output> in line to switch</label>
+<div id="platform" aria-hidden="true"></div>
+<input id="recipients" type="range" min="0" max="121" value="121">
+<div class="presets">
+<button id="most" disabled>Save the most time</button>
+<button id="safe" disabled>Delay nobody</button>
+<button id="all">Tell everyone</button>
+</div>
+<p id="progress" role="status">Testing bulletin sizes locally…</p>
+</section>
+<section class="impact">
+<div>
+<small>WHO GAINS · AGAINST NO BULLETIN</small>
+<h2 id="total"></h2>
+<div id="strip" aria-hidden="true"></div>
+<p id="split"></p>
+<p id="recipientsCost"></p>
+</div>
+<div>
+<small>THE FIRST CONNECTION</small>
+<h2 id="bottleneck"></h2>
+<div id="manifest"></div>
+</div>
+</section>
+<section class="graph">
+<small>THE TRADEOFF · ALL BULLETIN SIZES</small>
+<h2>When does a bigger audience hurt?</h2>
+<svg id="curve" viewBox="0 0 660 200" role="img" aria-label="Net minutes saved by bulletin size. The text below gives the peak and reversal."></svg>
+<div class="axis"><span>No advice</span><span>Recipients →</span><span>Everyone</span></div>
+<p id="finding"></p>
+<p>Only people who finish both trips count toward time saved. Gray bars change who finishes. The two time objectives exclude those cases and break ties in favor of fewer messages. “Delay nobody” also rules out any later arrival.</p>
+</section>
+<details id="audit"><summary>Inspect changed arrivals</summary>
+<p>Trip numbers are synthetic. A dash means the person reached the wait limit.</p>
+<table><thead><tr><th>Trip</th><th>Told?</th><th>No advice</th><th>With advice</th></tr></thead><tbody id="changes"></tbody></table></details>
+<footer>
+<button id="share">Share this policy</button><input id="link" aria-label="Replay URL" hidden readonly>
+<h3>One fixed, simulated bulletin</h3>
+<p>This resets to the base corridor. All recipients follow the advice at noon and walk 18 minutes to Marcy for the M and 6. Equal arrival times use trip ID. Riders otherwise keep their original routes. We test the back of the line first, never a hand-picked subset. The L has 14 places left per train, the M has 12 and the 6 has 8. Each platform allows 90 minutes. These are assumptions. No notifications are sent.</p>
+<p><a href="https://github.com/radalzubi/metropolis/blob/main/public/CORRIDOR.md">Sources</a> · <a href="https://github.com/radalzubi/metropolis/blob/main/lab/advice.js">Policy engine</a> · <a href="https://github.com/radalzubi/metropolis/blob/main/public/check_advice.py">Independent check</a> · <a href="index.html">Back to the skyline</a></p>
+</footer></main></body></html>

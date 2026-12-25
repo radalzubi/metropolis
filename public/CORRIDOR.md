@@ -76,3 +76,21 @@ The timetable generator includes these checks. SHA-256 for the two unmodified pu
 
 - `bedford-all` — `ba827aa304280d6374d255ba58c8083ba6c58a77456743ce42baaea7fb8ef8f3`
 - `bedford-entries` — `100c417e31451e919d72a84e9ec8593075ed3910e187f3270b5fb4a8b90f3bae`
+
+## Platform bulletin v1 · who should get the shortcut?
+
+[Open the bulletin](https://radalzubi.github.io/radalzubi/metropolis/advice.html). Return from this separate experiment to the original trip via the upper-left link. Start with v2’s base timetable, 14 L places, 90 minutes of patience per platform, an 18-minute walk to Marcy and the averaged departure profile. Of the 1,141 riders, 121 are waiting for the L at noon. Simulate offering the walk to the last *k* people in that queue. All accept, and all start walking together. Their simultaneous arrival at the M is resolved by ID. Future L arrivals get no message.
+
+| Told | 854 at work | Earlier | Later | Newly finished | Minutes saved among common finishers |
+|---|---|---:|---:|---:|---:|
+| None | 12:47:00 | 0 | 0 | 0 | 0 |
+| 854 alone (separate comparison) | 12:41:30 | 11 | 0 | 0 | 55.5 |
+| Last 12 | 12:47:00 | 112 | 0 | 0 | 575 |
+| Last 41 | 12:57:30 | 116 | 41 | 0 | 1,060.5 |
+| All 121 | 13:49:30 | 116 | 117 | 4 | −3,664.5 |
+
+Last 41 maximizes time saved among these back-of-queue policies with **identical finishers**. Those told lose 419.5 minutes in total. Others gain 1,480. If no one may arrive later, 12 is best. These are conditional optima, with no search over arbitrary subsets. Four additional completions make the all-rider case incomparable on this objective. Without a value of time for missed trips, its minute balance only describes common finishers.
+
+Drag from 29 recipients to 30. Rider 854 falls from the 12th place to 13th at Marcy, misses the 12:19:30 M and reaches work at 12:53:30 instead of 12:45:30. The sharp boundary depends on the deterministic walk and tie order. This is a congestion experiment, not routing guidance.
+
+Run `python3 -B public/check_advice.py` from the repository root. The Python implementation assigns people to scheduled seats one line at a time using binary search. It recomputes all 122 cases from OD cells and the timetable and checks seven outputs per policy against [the browser implementation](../lab/advice.js). Run `python3 advice_browser.py` against the lab on 8234 to test selection, keyboard, manifest, share and return.

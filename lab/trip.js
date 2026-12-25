@@ -134,6 +134,7 @@ function display(){
  const totals=Corridor.count(run,time)
  $('inventory').innerHTML=Object.entries(totals).map(([k,n])=>'<span>'+k+' · '+n+'</span>').join('')
  $('balance').textContent=count(Object.values(totals).reduce((a,b)=>a+b))+' people accounted for at '+fmt(time)+'.'
+ $('bulletin').href='advice.html#trip='+encodeURIComponent(shareURL().split('#')[1])
  if(!$('link').hidden)$('link').value=shareURL()
 }
 function itinerary(){

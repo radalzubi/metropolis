@@ -21,6 +21,8 @@ jobs:
         run: node lab/decision.test.cjs
       - name: Check scheduled trips against a one-second reference
         run: node lab/corridor.test.cjs
+      - name: Check all bulletin policies by independent seat assignment
+        run: python3 -B public/check_advice.py
       - name: Recompute the second closure holdout
         run: |
           python3 -B public/gcheck/test_gcheck.py
