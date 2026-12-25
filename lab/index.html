@@ -1,32 +1,34 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Metropolis · New York City</title>
 <link rel="stylesheet" href="city.css">
-<header><strong><i>M</i> Metropolis</strong><nav><a href="https://rad-alzubi.snugcactus.chatgpt.site/metropolis/" id="shift">Original shuttle game</a> · <a href="https://github.com/radalzubi/metropolis/tree/main/lab">Code</a> · <a href="https://github.com/radalzubi/metropolis/blob/main/lab/test.cjs">Tests</a></nav></header>
+<header><strong><i>M</i> Metropolis</strong><nav><a href="https://radalzubi.github.io/radalzubi/">← Lab</a> · <a href="https://rad-alzubi.snugcactus.chatgpt.site/metropolis/" id="shift">Original shuttle game</a> · <a href="https://github.com/radalzubi/metropolis/tree/main/lab">Code</a> · <a href="https://github.com/radalzubi/metropolis/blob/main/lab/test.cjs">Tests</a></nav></header>
 <main><section>
-<small>NEW YORK CITY &nbsp; / &nbsp; 72 HOUR SIMULATION</small>
+<small>NYC / 72 HOURS / ILLUSTRATIVE MODEL</small>
 <h1>Can the city <br>take the hit?</h1>
 <label for="scenario">Change the scenario</label>
 <textarea id="scenario" maxlength="600" rows="3">Close the Brooklyn Bridge at 8am for six hours and shut the L train until noon.</textarea>
 <div id="examples"><button>Two closures</button><button>Storm</button><button>Growth</button><button>Concert</button></div>
 <button class="primary" id="run">Run all responses &nbsp; →</button>
 <p id="parsed" role="status"></p>
-<details><summary>How to write a scenario</summary>Separate events with “and”. Use whole hours, “at 8am”, “for six hours” or “until noon”. Events inherit the previous start, initially 8am. Default duration is 6 hours, or the remaining horizon for jobs and homes. Use a borough or CD 302. Omitted scope means citywide. Try “add 5000 jobs in Queens”. Only the Brooklyn Bridge and L train have named closures. Other supported shocks are transit shutdown, storm, power outage and crowd. Keyword parser. Check each interpretation below the run button, especially amounts, locations and qualifiers.</details>
+<details><summary>How to write a scenario</summary>Separate events with “and”. Use whole hours, “at 8am”, “for six hours” or “until noon”. Events inherit the previous start, initially 8am. Default duration is 6 hours, or the remaining horizon for jobs and homes. Use a borough or CD 302. Midtown means Manhattan CD 105. Name the scope for growth, including citywide. Other shocks default to citywide. Try “add 5000 jobs in Queens”. Only the Brooklyn Bridge and L train have named closures. Other supported shocks are transit shutdown, storm, power outage and crowd. Keyword parser. Check each interpretation below the run button, especially amounts, locations and qualifiers.</details>
 <div id="impact" aria-live="polite"></div>
+<details id="predict"><summary>Will bus lanes reduce total burden?</summary>
+<button id="yes">Yes</button> <button id="no">No</button> <button id="reveal">Reveal</button><p id="answer" role="status"></p></details>
 <label for="plan">Map a response</label><select id="plan"></select>
 </section>
 <article>
-<div class="bar"><label>Layer <select id="layer"><option value="hours">Burden hours</option><option value="missed">Missed trips</option><option value="shift">Mode switches</option><option value="offline">Jobs offline</option><option value="freight">Unserved loads</option><option value="trips">Travel demand</option></select></label><b id="time"></b></div>
+<div class="bar"><label>Layer <select id="layer"><option value="hours">Burden hours</option><option value="wait">Waiting trips</option><option value="truckWait">Waiting trucks</option><option value="jobs">Jobs</option><option value="missed">Missed trips</option><option value="shift">Mode switches</option><option value="offline">Jobs offline</option><option value="freight">Unserved loads</option><option value="trips">Travel demand</option></select></label><b id="time"></b></div>
 <svg id="map" viewBox="0 0 670 680" role="img" aria-label="New York community districts. Choose a district using the selector below."></svg>
 <div class="bar"><span id="key"></span><span>× Closed &nbsp; • Corridors</span></div>
 <div class="bar"><button id="play">▶ Play</button><input id="hour" type="range" min="0" max="71" value="8" aria-label="Simulation hour"></div>
 <div class="bar"><select id="district" aria-label="Community district"></select><span id="change"></span></div>
-<div id="local"></div></article>
+<div id="local"></div><p id="route"></p><button id="share">Create replay link</button> <input id="url" readonly hidden aria-label="Replay URL"></article>
 </main>
 <footer><small>DECISION BRIEF &nbsp; / &nbsp; 3 DAYS</small><h2>What would you protect?</h2>
 <label>Travel demand <input id="scale" type="range" min="75" max="130" step="5" value="100"> <output id="pct">100%</output></label>
-<div style="overflow:auto"><table><thead><tr><th>Map plan</th><th>Missed trips</th><th>Burden h</th><th>Loads lost</th><th>Job-hours offline</th><th>Mode shifts</th><th>Response $</th></tr></thead><tbody></tbody></table></div>
-<p id="advice"></p><button id="save">↓ Export consultant brief</button>
+<div style="overflow:auto"><table><thead><tr><th>Map plan</th><th>Missed trips</th><th>Burden h</th><th>Truck waits</th><th>Loads lost</th><th>Job-hours offline</th><th>Mode shifts</th><th>Response $</th></tr></thead><tbody></tbody></table></div>
+<p id="harm"></p><p id="advice"></p><button id="flip">Find nearest demand reversal</button><p id="flipped" role="status"></p><button id="save">↓ Export consultant brief</button>
 <h2>Behind the map</h2>
-<p>Illustrative stress test. The district outlines are real. Twelve shared corridors are schematic capacity pools. Lines connect representative district points. One missed trip counts as one hour of burden, each detour step adds 12 minutes and switching modes adds 9. The heat scale resets each hour. Job-hours offline measure power exposure.</p>
+<p>Illustrative stress test. The district outlines are real. 214 schematic links connect district points. The map highlights crossing groups and the pinned path. Queued trips get one retry next hour. One missed trip counts as one hour of burden, each hour waiting adds one hour and switching modes adds 9. The heat scale resets each hour. Job-hours offline measure power exposure.</p>
 <p>Bus lanes exchange 15% of road slots for a modeled 32% uplift to transit. Backup power reduces outages and speeds recovery. Freight priority gives trucks first use of each road at every allocation round. Costs are assumptions per active hour including recovery.</p>
 <p><a href="https://data.cityofnewyork.us/d/5crt-au7u">NYC Planning boundaries</a> · <a href="https://www.bls.gov/regions/northeast/news-release/countyemploymentandwages_newyork.htm">BLS employment</a> · <a href="https://comptroller.nyc.gov/reports/the-impact-of-hybrid-work-on-commuters-and-nyc-sales-tax/">Comptroller commuting</a> · <a href="https://github.com/radalzubi/metropolis/blob/main/CITY.md">Method and limits</a></p>
-</footer><script src="districts.js"></script><script src="model.js"></script><script src="city.js"></script></html>
+<p><a href="https://github.com/radalzubi/metropolis/blob/main/lab/network.js">Routing engine</a> · <a href="https://github.com/radalzubi/metropolis/blob/main/lab/model.js">Hourly model</a> · <a href="https://radalzubi.github.io/radalzubi/hindsight/index.html">Next experiment → Vote on the jobs report</a></p></footer><script src="districts.js"></script><script src="neighbors.js"></script><script src="network.js"></script><script src="model.js"></script><script src="city.js"></script></html>

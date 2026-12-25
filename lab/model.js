@@ -3,13 +3,9 @@ const City = (() => {
 const geo = typeof module==='undefined'?districts:require('./districts')
 const names=['Citywide','Manhattan','Bronx','Brooklyn','Queens','Staten Island']
 const jobs=[0,2543175,360872,935266,756774,139599]
-const routes={
-  Bridge:[302,101],L:[301,106],ManhattanBridge:[302,103],EastRiver:[301,103],
-  Queensboro:[402,108],QueensRail:[401,106],Harlem:[204,112],Lexington:[201,111],
-  Verrazzano:[501,310],Ferry:[501,101],WestSide:[107,104],Broadway:[109,105]
-}
-const alternatives=[null,['WestSide','Broadway'],['Harlem','Lexington'],['Bridge','L','ManhattanBridge','EastRiver','Queensboro','QueensRail'],['Queensboro','QueensRail','ManhattanBridge','EastRiver'],['Verrazzano','Ferry']]
-const road=new Set(['Bridge','ManhattanBridge','Queensboro','Harlem','Verrazzano','WestSide'])
+const net=typeof module==='undefined'?Network:require('./network')
+const routes=net.crossings
+const {edges,paths}=net.build()
 const words=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve']
 function parse(input){
  const events=[], skipped=[]
@@ -19,7 +15,14 @@ function parse(input){
   const s=raw.toLowerCase().replace(/\b[a-z]+\b/g,w=>words.includes(w)?words.indexOf(w):w)
   const kind=Object.entries({Bridge:/brooklyn bridge/,L:/\bl (train|line|subway)\b/,power:/blackout|power|outage/,storm:/storm|blizzard|snow|hurricane|flood|severe weather|heat wave/,homes:/homes?|housing|apartments?|units?/,jobs:/jobs?/,crowd:/crowd|concert|parade|festival|fans|people/,transit:/subway|transit/}).find(([,r])=>r.test(s))?.[0]
   const b=Math.max(0,names.findIndex(n=>s.includes(n.toLowerCase())))
-  const id=Number(s.match(/(?:cd|district)\s*(\d+)/)?.[1]||0)
+  const areas={midtown:105,dumbo:302,williamsburg:301,harlem:110,astoria:401,flushing:407,jamaica:412}
+  const alias=Object.keys(areas).find(key=>s.includes(key))
+  const id=Number(s.match(/(?:cd|district)\s*(\d+)/)?.[1]||areas[alias]||0)
+  const place=s.match(/\b(?:in|across|near|around)\s+(?:the )?(.+?)(?=\s+(?:at|for|until|from|starting)\b|$)/)?.[1]
+  const known=place&&[...names.map(n=>n.toLowerCase()),...Object.keys(areas),'nyc','new york city','cd '+id,'district '+id,'community district '+id].includes(place.trim())
+  if(place&&!known||id&&b&&Math.floor(id/100)!==b||!id&&!b&&['homes','jobs'].includes(kind)&&!/(citywide|nyc|new york city)/.test(s)){
+   skipped.push(raw.trim()+' (specify borough, CD or citywide)');continue
+  }
   const clock=w=>{let m=s.match(new RegExp('(?:'+w+')\\s+(noon|midnight|[0-9]+)\\s*(am|pm)?'))
    if(!m)return null
    if(m[1]==='noon')return 12
@@ -38,20 +41,22 @@ function parse(input){
 const zones=geo.map(([id,x,y])=>{
  const b=Math.floor(id/100), count=geo.filter(d=>Math.floor(d[0]/100)===b).length
  const j=jobs[b]/count
- const list=alternatives[b].slice()
- if(b===3&&x<350) [list[1],list[3]]=[list[3],list[1]]
- if(b===3&&x>=350) [list[0],list[2]]=[list[2],list[0]]
- return {id,b,j,list}
+ const {car,rail,truck}=paths[id]
+ return {id,b,j,car:car.concat(rail),rail:rail.concat(car),truck}
 })
 const profile=[1,1,1,1,2,4,9,17,22,14,6,3,2,2,2,2,2,2,2,1,1,1,1,1]
 const fraction=t=>profile[t%24]/profile.reduce((a,b)=>a+b)
 const base=z=>3700000*(.55/59+.45*z.j/jobs.reduce((a,b)=>a+b))
-const nominal=Object.fromEntries(Object.keys(routes).map(k=>[k,0]))
-for(const z of zones) for(const [i,p] of [.35,.60,.05].entries()) nominal[z.list[i===1?1:0]]+=base(z)*fraction(8)*p
+const index=new Map(zones.map((z,i)=>[z.id,i]))
+for(const z of zones){
+ for(const [type,n] of [['car',base(z)*.4],['rail',base(z)*.6],['truck',z.j*.038]])
+  for(const e of z[type][0].edges)e.peak+=n*fraction(8)
+}
 const plans=['Baseline','Shock','Bus lanes','Backup power','Freight first']
 function run(events,plan=1,demand=1,isolate=false){
  if(!plan)events=[]
- const frames=[],total={missed:0,hours:0,freight:0,offline:0,shift:0,reroute:0,cost:0,work:0}
+ let waiting=[]
+ const frames=[],total={wait:0,truckWait:0,missed:0,hours:0,freight:0,offline:0,shift:0,reroute:0,cost:0,work:0}
  const residual=zones.map(()=>0)
  for(let t=0;t<72;t++){
   const active=events.filter(e=>e.start<=t&&t<e.end)
@@ -79,63 +84,74 @@ function run(events,plan=1,demand=1,isolate=false){
   const responding=active.length||rows.some(r=>r.off)
   const bus=plan===2&&responding
   if(responding)total.cost+=[0,0,42000,65000,8000][plan]
-  const links={}
-  for(const [k,ends] of Object.entries(routes)){
-   const endpoints=rows.filter(r=>ends.includes(r.id))
-   const hit=active.some(e=>e.kind===k)
-   const factor=Math.min(...endpoints.map(r=>(1-r.storm)*(road.has(k)?1-.25*r.off:(1-r.transit)*(1-r.off))))
-   const cap=isolate||hit?0:Math.round(nominal[k]*1.08*factor*(bus?(road.has(k)?.85:1.32):1))
-   links[k]={cap,used:0}
+  const links={},space=new Float64Array(edges.length)
+  const edgeLoss=(r,road)=>(1-r.storm)*(road?1-.25*r.off:(1-r.transit)*(1-r.off))
+  for(const e of edges){
+   const road=e.mode==='road'
+   const factor=Math.min(edgeLoss(rows[index.get(e.a)],road),edgeLoss(rows[index.get(e.b)],road))
+   const closed=e.name&&active.some(a=>a.kind===e.name)
+   const cap=isolate||closed?0:Math.round((e.peak*1.06+1200)*factor*(bus?(road?.85:1.32):1))
+   space[e.num]=cap
+   if(e.name){
+    const l=links[e.name]??={cap:0,used:0}
+    l.cap+=cap
+   }
   }
-  // First allocate primary paths proportionally, then pool rejected flows by next choice.
-  let pending=[]
+  const incoming=[]
   zones.forEach((z,i)=>{
    const r=rows[i]
-   for(const [type,n] of [['car',r.trips*.4],['rail',r.trips*.6],['truck',r.loads]]){
-    const paths=z.list.filter(k=>type!=='truck'||road.has(k)).sort((a,b)=>Number(road.has(b)===(type!=='rail'))-Number(road.has(a)===(type!=='rail')))
-    pending.push({r,type,n,paths})
-   }
+   Object.assign(r,{carry:0,truckCarry:0,wait:0,truckWait:0,pin:null})
+   for(const [type,n] of [['car',r.trips*.4],['rail',r.trips*.6],['truck',r.loads]])
+    incoming.push({i,type,n,paths:z[type],born:t})
   })
-  for(let step=0;step<6&&pending.length;step++){
-   const groups={}
-   for(const f of pending){
-    const k=f.paths[step]
-    if(k)(groups[k]??=[]).push(f)
-    else f.r[f.type==='truck'?'freight':'missed']+=f.n
-   }
-   pending=[]
-   for(const [k,group] of Object.entries(groups)){
-    const link=links[k]
-    for(const batch of plan===4&&responding?[group.filter(f=>f.type==='truck'),group.filter(f=>f.type!=='truck')]:[group]){
-     const need=batch.reduce((s,f)=>s+f.n,0)
-     const share=need?Math.max(0,Math.min(1,(link.cap-link.used)/need)):0
-     for(const f of batch){
-      const {r,type}=f,truck=type==='truck'
-      const n=f.n*share
-      link.used+=n
-      r[truck?'delivered':'served']+=n
-      if(!truck){
-       const changed=road.has(k)!==(type==='car')
-       if(changed)r.shift+=n
-       if(step)r.reroute+=n
-       r.hours+=n*(step*12+changed*9+r.storm*30)/60
-      }
-      f.n-=n
-      if(f.n>0)pending.push(f)
-     }
-    }
-   }
+  for(const f of waiting)rows[f.i][f.type==='truck'?'truckCarry':'carry']+=f.n
+  function admit(f,path,n,step){
+   const r=rows[f.i],truck=f.type==='truck'
+   r[truck?'delivered':'served']+=n
+   if(truck)return
+   const changed=(path.mode==='road')!==(f.type==='car')
+   const duration=path.time+changed*9+r.storm*30
+   if(changed)r.shift+=n
+   if(step)r.reroute+=n
+   r.hours+=n*Math.max(0,duration-f.paths[0].time)/60
+   if(f.type==='car'&&f.born===t&&(!r.pin||n>r.pin.n))
+    r.pin={ids:path.ids,mode:path.mode,mins:duration,n}
   }
-  for(const f of pending)f.r[f.type==='truck'?'freight':'missed']+=f.n
+  for(const group of [waiting,incoming]){
+   if(plan===4&&responding){
+    net.allocate(group.filter(f=>f.type==='truck'),space,admit)
+    net.allocate(group.filter(f=>f.type!=='truck'),space,admit)
+   }else net.allocate(group,space,admit)
+  }
+  waiting=waiting.concat(incoming).filter(f=>{
+   if(f.n<=1e-8)return false
+   const queue=f.born===t&&t<71
+   rows[f.i][f.type==='truck'?(queue?'truckWait':'freight'):(queue?'wait':'missed')]+=f.n
+   return queue
+  })
+  let minSpace=Infinity
+  for(const e of edges){
+   minSpace=Math.min(minSpace,space[e.num])
+   if(e.name)links[e.name].used=links[e.name].cap
+  }
+  for(const e of edges)if(e.name)links[e.name].used-=space[e.num]
   for(const r of rows){
-   r.hours+=r.missed
+   r.hours+=r.missed+r.wait
    r.work=r.missed*(1-r.off)+r.off*r.trips
    for(const k in total)if(k!=='cost')total[k]+=r[k]
   }
-  frames.push({rows,links})
+  frames.push({rows,links,minSpace})
  }
  return {frames,total}
 }
-return {run,parse,zones,names,plans,routes}
+function flip(events,selected,delta){
+ const grid=Array.from({length:12},(_,i)=>75+i*5).filter(d=>d!==selected)
+ for(const d of grid.sort((a,b)=>Math.abs(a-selected)-Math.abs(b-selected))){
+  const change=run(events,2,d/100).total.hours-run(events,1,d/100).total.hours
+  if((delta<0)!==(change<0))return {d,change}
+ }
+ return null
+}
+return {run,parse,zones,names,plans,routes,flip}
 })()
 if(typeof module!=='undefined')module.exports=City

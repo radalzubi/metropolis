@@ -17,3 +17,12 @@ for f in json.loads(raw)['features']:
     rows.append([code,*point(*g.representative_point().coords[0]),path])
 assert len(rows)==59
 Path('lab/districts.js').write_text('const districts='+json.dumps(sorted(rows))+';\nif(typeof module!=="undefined") module.exports=districts;\n')
+
+# Adjacency before simplification. Restrict inter-borough movement to named links.
+shapes={int(f['properties']['boro_cd']):shape(f['geometry']) for f in json.loads(raw)['features']}
+edges=[]
+for a,*_ in sorted(rows):
+    for b,*_ in sorted(rows):
+        if a<b and a//100==b//100 and shapes[a].boundary.intersection(shapes[b].boundary).length>.0002:
+            edges.append([a,b])
+Path('lab/neighbors.js').write_text('const neighbors='+json.dumps(edges)+';\nif(typeof module!=="undefined") module.exports=neighbors;\n')
