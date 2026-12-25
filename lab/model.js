@@ -48,7 +48,13 @@ function parse(input){
 const od=typeof module==='undefined'?commute:require('./jobs')
 const dot=(typeof module==='undefined'?evidence:require('./evidence')).bridge
 const workplaces=[0,0,0,0,0,0]
-for(const [id,[n]] of Object.entries(od))workplaces[Math.floor(id/100)]+=n
+const hubs={},inbound={}
+for(const [id,[n,flows]] of Object.entries(od)){
+ const b=Math.floor(id/100)
+ workplaces[b]+=n
+ if(!hubs[b]||n>od[hubs[b]][0])hubs[b]=+id
+ for(const [hub,count] of Object.entries(flows))inbound[hub]=(inbound[hub]||0)+count
+}
 const zones=geo.map(([id])=>{
  const b=Math.floor(id/100)
  const [w,dests]=od[id]
@@ -57,10 +63,38 @@ const zones=geo.map(([id])=>{
  const groups=Object.entries(dests).map(([hub,n])=>{
   const {car,rail,truck}=paths[id][hub]
   const bridge=car[0].edges.some(e=>e.name==='Bridge')
-  return {dest:+hub,weight:n/base,bridge,car:car.concat(rail),rail:rail.concat(car),truck}
+  return {dest:+hub,weight:n/base,inboundWeight:n/inbound[hub],bridge,car:car.concat(rail),rail:rail.concat(car),truck}
  })
- return {id,b,j,groups,base}
+ // Match public/aggregate.py. A hub is a workplace catchment proxy.
+ const jobHub=[101,102,103].includes(id)?101:hubs[b]
+ return {id,b,j,groups,base,jobHub}
 })
+// Net workplace changes locally. Journeys follow the inbound catchment column,
+// never the distribution of destinations for residents of the workplace CD.
+function jobChanges(active){
+ const events=active.filter(e=>e.kind==='jobs')
+ if(!events.length)return null
+ const local=new Map(),toHub={}
+ for(const event of events){
+  const targets=zones.filter(z=>event.id?z.id===event.id:!event.b||z.b===event.b)
+  const stock=targets.reduce((sum,z)=>sum+z.j,0)
+  for(const z of targets){
+   // Preserve the equal split for additions. Remove in proportion to local jobs.
+   const share=event.amount<0?z.j/stock:1/targets.length
+   local.set(z.id,(local.get(z.id)||0)+event.amount*share)
+  }
+ }
+ for(const z of zones){
+  if(!local.has(z.id))continue
+  const change=Math.max(-z.j,local.get(z.id))
+  local.set(z.id,change)
+  // BLS covers more workers than this NYC-only LODES table. Even a complete
+  // shutdown cannot remove trips belonging to other CDs in the same catchment.
+  const journeys=Math.max(-od[z.id][0],change*.8)
+  toHub[z.jobHub]=(toHub[z.jobHub]||0)+journeys
+ }
+ return {local,toHub}
+}
 const profile=[1,1,1,1,2,4,9,17,22,14,6,3,2,2,2,2,2,2,2,1,1,1,1,1]
 const daily=profile.reduce((a,b)=>a+b)
 const fraction=t=>profile[t%24]/daily
@@ -91,15 +125,15 @@ function run(events,plan=1,demand=1,isolate=false,baseline=null){
     for(const r of normal.rows)for(const k in total)if(k!=='cost')total[k]+=r[k]
     continue
   }
+  const jobsActive=jobChanges(active)
   const rows=zones.map((z,i)=>{
-   let homes=0,added=0,crowd=0,storm=0,power=0,transit=0
+   let homes=0,crowd=0,storm=0,power=0,transit=0
    for(const e of active){
     const matches=q=>e.id?q.id===e.id:!e.b||q.b===e.b
-    if(!matches(z))continue
+    if(e.kind==='jobs'||!matches(z))continue
     const value=e.amount/zones.filter(matches).length
     switch(e.kind){
      case 'homes':homes+=value;break
-     case 'jobs':added+=value;break
      case 'crowd':crowd+=Math.max(0,value)/(e.end-e.start);break
      case 'power':power=.8;break
      case 'storm':storm=.45;power=Math.max(power,.22);break
@@ -108,9 +142,10 @@ function run(events,plan=1,demand=1,isolate=false,baseline=null){
    }
    residual[i]=Math.max(power,residual[i]-(plan===3?.4:.15),0)
    const off=residual[i]*(plan===3?.35:1)
-   const jobsHere=Math.max(0,z.j+added)
-   const trips=Math.max(0,z.base+homes*1.2+Math.max(-z.j,added)*.8)*fraction(t)*demand+crowd
-   return {id:z.id,trips,loads:jobsHere*fraction(t)*.038,jobs:jobsHere,off,offline:jobsHere*off,storm,transit,served:0,delivered:0,missed:0,freight:0,shift:0,reroute:0,hours:0,work:0}
+   const jobsHere=z.j+(jobsActive?.local.get(z.id)??0)
+   const residentTrips=Math.max(0,z.base+homes*1.2)*fraction(t)*demand
+   const trips=residentTrips+crowd
+   return {id:z.id,trips,residentTrips,jobTrips:0,loads:jobsHere*fraction(t)*.038,jobs:jobsHere,off,offline:jobsHere*off,storm,transit,served:0,delivered:0,missed:0,freight:0,shift:0,reroute:0,hours:0,work:0}
   })
   const responding=active.length||rows.some(r=>r.off)
   const bus=plan===2&&responding
@@ -132,14 +167,21 @@ function run(events,plan=1,demand=1,isolate=false,baseline=null){
   zones.forEach((z,i)=>{
    const r=rows[i]
    Object.assign(r,{carry:0,truckCarry:0,wait:0,truckWait:0,pin:null})
+   const initial=r.trips
    for(const g of z.groups){
     if(!g.weight)continue
     const cars=roadShare(g,t)
-    const trips=g.weight*r.trips
+    // Concurrent housing losses may already have removed a worker. Do not
+    // consume crowd arrivals or reassign any shortfall to a different hub.
+    const delta=jobsActive?Math.max(-g.weight*r.residentTrips,
+     (jobsActive.toHub[g.dest]||0)*g.inboundWeight*fraction(t)*demand):0
+    const trips=g.weight*initial+delta
+    r.jobTrips+=delta
     incoming.push({i,type:'car',n:trips*cars,paths:g.car,born:t},
       {i,type:'rail',n:trips*(1-cars),paths:g.rail,born:t},
       {i,type:'truck',n:r.loads*g.weight,paths:g.truck,born:t})
    }
+   r.trips=Math.max(0,initial+r.jobTrips)
   })
   for(const f of waiting)rows[f.i][f.type==='truck'?'truckCarry':'carry']+=f.n
   function admit(f,path,n,step){
@@ -197,6 +239,6 @@ function value(total,penalty){
  if(!Number.isFinite(penalty)||penalty<0||penalty>24)throw RangeError('Invalid missed-trip hours')
  return total.hours+(penalty-1)*total.missed
 }
-return {compare,run,parse,zones,names,plans,routes,flip,feeder,value,occupancy,paths}
+return {compare,run,parse,zones,jobChanges,names,plans,routes,flip,feeder,value,occupancy,paths}
 })()
 if(typeof module!=='undefined')module.exports=City

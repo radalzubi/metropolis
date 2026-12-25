@@ -136,3 +136,67 @@ assert.equal(g.filter(r=>r[4]===null).length,6)
 assert(g.every(r=>(r[5]===18)===(r[4]!==null)))
 const terminal=g.find(r=>r[0]===289)
 assert(terminal[2]<terminal[3] && terminal[2]>terminal[4])
+
+// Workplace shocks change inbound commuting to the matching LODES hub, while
+// workplace stock and freight generation stay in the named district.
+const near=(a,b)=>assert(Math.abs(a-b)<1e-6,a+' differs from '+b)
+const sum=a=>a.reduce((s,v)=>s+v,0)
+const ids=Object.keys(od)
+for(const hub of Object.keys(od[101][1]).map(Number)){
+ const destinationJobs=sum(zones.filter(z=>z.jobHub===hub).map(z=>od[z.id][0]))
+ const inbound=sum(ids.map(id=>od[id][1][hub]))
+ assert.equal(destinationJobs,inbound)
+ near(sum(zones.map(z=>z.groups.find(g=>g.dest===hub).inboundWeight)),1)
+}
+assert.equal(zones.find(z=>z.id===103).jobHub,101)
+assert.equal(zones.find(z=>z.id===112).jobHub,105)
+assert.equal(zones.find(z=>z.id===412).jobHub,407)
+const midWorkers=sum(ids.map(id=>od[id][1][105]))
+assert.equal(midWorkers,1047720)
+const addJobs=run(mid.events),loseJobs=run(parse('remove 50000 jobs in Midtown').events)
+for(const [trial,direction] of [[addJobs,1],[loseJobs,-1]]){
+ check(trial)
+ assert.deepEqual(trial.frames.slice(0,8),baseline.frames.slice(0,8))
+ const peak=trial.frames[8].rows
+ for(const [i,r] of peak.entries()){
+  near(r.jobTrips,direction*8800*od[r.id][1][105]/midWorkers)
+  near(r.trips,baseline.frames[8].rows[i].trips+r.jobTrips)
+  near(r.loads-baseline.frames[8].rows[i].loads,r.id===105?direction*418:0)
+  near(r.jobs-zones[i].j,r.id===105?direction*50000:0)
+  assert(r.trips>0)
+ }
+ near(sum(trial.frames.slice(24,48).flatMap(f=>f.rows.map(r=>r.jobTrips))),direction*40000)
+}
+const observedAssignments=events=>{
+ const allocated={},dispatch=Net.allocate
+ try{
+  Net.allocate=(batch,space,admit)=>{
+   for(const flow of batch)if(flow.born===8&&flow.type!=='truck'){
+    const key=zones[flow.i].id+'-'+flow.paths[0].ids.at(-1)
+    allocated[key]=(allocated[key]||0)+flow.n
+   }
+   dispatch(batch,space,admit)
+  }
+  run(events)
+ }finally{ Net.allocate=dispatch }
+ return allocated
+}
+const original=observedAssignments([]),growth=observedAssignments(mid.events)
+for(const id of ids)for(const hub of Object.keys(od[id][1])){
+ const key=id+'-'+hub
+ near(growth[key]-original[key],hub==='105'?8800*od[id][1][105]/midWorkers:0)
+}
+const severe=parse('remove 5000000 jobs in Midtown').events
+const loss=city.jobChanges(severe)
+near(loss.toHub[105],-od[105][0])
+near(loss.local.get(105),-zones.find(z=>z.id===105).j)
+const borough=city.jobChanges(parse('remove 50000 jobs in Brooklyn').events)
+for(const z of zones.filter(z=>z.b===3))near(borough.local.get(z.id)/z.j,-50000/935266)
+near(borough.toHub[302],-40000)
+const mixed=run(parse('remove 5000000 jobs in NYC and remove 5000000 homes in Midtown and concert with 6000 fans in Midtown for 3 hours').events)
+check(mixed)
+near(sum(mixed.frames[8].rows.map(r=>r.trips)),2000)
+assert(mixed.frames[8].rows.every(r=>r.trips>=0&&r.jobs===0&&r.loads===0))
+const paired=run(parse('Add 30000 homes in Queens and 50000 jobs in Midtown').events,1,1.2)
+check(paired)
+near(sum(paired.frames.slice(24,48).flatMap(f=>f.rows.map(r=>r.trips))),(2782477+36000+40000)*1.2)
