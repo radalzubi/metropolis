@@ -60,6 +60,7 @@
  }
  try{
   if(!scene.dataset.hour){
+   if(typeof crossing!=='function')return fail()
    const original=draw
    const update=()=>crossing(+document.getElementById('hour').value,+document.getElementById('plan').value)
    draw=function(){original();update()}

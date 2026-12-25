@@ -18,7 +18,7 @@ $('plan').value=1
 function draw(){
  const t=+$('hour').value,p=+$('plan').value,k=$('layer').value
  const {rows,links}=runs[p].frames[t]
- crossing(t,p)
+ if(typeof crossing==='function')crossing(t,p)
  const peak={hours:6000,wait:5000,truckWait:500,jobs:600000,missed:4000,shift:5000,offline:100000,freight:500,trips:25000}[k]
  const metric=r=>k==='hours'?City.value(r,+$('penalty').value):r[k]
  $('time').textContent=stamp(t)
@@ -58,7 +58,7 @@ function simulate(reset=true){
  $('parsed').textContent=[...assumptions,...skipped.map(s=>'Unsupported, ignored — '+s),...(!events.length?['No events applied.']:[])].join('\n')
  if(reset)$('hour').value=events[0]?.start??8
  runs=City.compare(events,scale)
- scoreDispatch()
+ if(typeof scoreDispatch==='function')scoreDispatch()
  rescore()
  function rescore(){
  const penalty=+$('penalty').value
