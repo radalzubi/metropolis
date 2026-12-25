@@ -58,6 +58,27 @@ assert.deepEqual(space,[4,0,0,4])
 assert.deepEqual(batch.map(f=>f.n),[1.5,1.5])
 Net.allocate(batch,[8,4,3,7],()=>{})
 assert.deepEqual(batch.map(f=>f.n),[0,0])
+// A path blocked at either end cannot reserve capacity on the shared edge.
+// Reversing request order must give the same result, even after an earlier
+// cohort exhausts the bottleneck in this hour.
+for(const reverse of [false,true])for(const blockedFirst of [false,true]){
+ const shared={num:1},blocked={num:0}
+ const through={n:10,paths:[{edges:blockedFirst?[blocked,shared]:[shared,blocked]}]}
+ const local={n:10,paths:[{edges:[shared]}]}
+ const slots=[4,10]
+ Net.allocate([{n:4,paths:[{edges:[blocked]}]}],slots,()=>{})
+ Net.allocate(reverse?[local,through]:[through,local],slots,()=>{})
+ assert.deepEqual(slots,[0,0])
+ assert.deepEqual([through.n,local.n],[10,0])
+}
+// Every primary path is blocked. The next round must still reach a detour.
+const stranded=[{n:6,paths:[direct,detour]}]
+const closedSlots=[0,10,6,6]
+const admissions=[]
+Net.allocate(stranded,closedSlots,(_,path,n,step)=>admissions.push([path.ids,n,step]))
+assert.deepEqual(admissions,[[[1,3,4],6,1]])
+assert.deepEqual(closedSlots,[0,10,0,0])
+assert.equal(stranded[0].n,0)
 const mid=parse('50,000 jobs in Midtown')
 assert.equal(mid.events[0].id,105)
 const changed=run(mid.events).frames[8].rows.filter((r,i)=>r.jobs!==baseline.frames[8].rows[i].jobs)

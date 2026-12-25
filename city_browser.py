@@ -13,7 +13,7 @@ with sync_playwright() as w:
         page.context.set_offline(True)
         assert page.locator('#map path').count()==59
         assert '302 → 103 → 101' in page.locator('#route').inner_text()
-        assert '151,085' in page.locator('#impact').inner_text()
+        assert '151,262' in page.locator('#impact').inner_text()
         assert not page.evaluate('document.documentElement.scrollWidth>innerWidth')
         page.locator('#run').focus()
         page.keyboard.press('Enter')

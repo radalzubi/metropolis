@@ -88,7 +88,11 @@ function allocate(batch,space,admit){
   for(const f of batch){
    const path=f.paths[i]
    if(!path||f.n<=1e-8)continue
+   // A blocked route must not dilute another cohort's share of an open edge.
+   // Still advance the round when every route here is blocked. Its demand
+   // can take the next alternative. Blocked edges retain a zero share below.
    any=true
+   if(path.edges.some(e=>space[e.num]<=1e-8))continue
    for(const e of path.edges)requested[e.num]+=f.n
   }
   if(!any)break
