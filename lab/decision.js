@@ -36,6 +36,33 @@ const Decision=(()=>{
    return {steps,served,remaining:steps[0].attempt-served}
   })
  }
- return {decode,text,contrast,pathway,bridge,both}
+ // Keep just one matched pair. The alternate needs shock and bus lanes only
+ // until selected. Shared baseline frames are read-only after dispatch.
+ function pairedDispatch(){
+  let pair
+  return (scenario,scale)=>{
+   const mode=decode(scenario)
+   if(!mode){
+    pair=null
+    return {selected:engine.compare(engine.parse(scenario).events,scale),alternate:null}
+   }
+   if(!pair||pair.scale!==scale||pair.bridge!==mode.bridge){
+    const baseline=engine.run([],0,scale)
+    pair={scale,bridge:mode.bridge,cases:[[baseline],[baseline]]}
+   }
+   function fill(train,length){
+    const dispatch=pair.cases[+train]
+    if(dispatch.length<length){
+     const events=engine.parse(text(mode.bridge,train)).events
+     while(dispatch.length<length){
+      dispatch.push(engine.run(events,dispatch.length,scale,false,dispatch[0]))
+     }
+    }
+    return dispatch
+   }
+   return {selected:fill(mode.train,engine.plans.length),alternate:fill(!mode.train,3)}
+  }
+ }
+ return {decode,text,contrast,pathway,bridge,both,pairedDispatch}
 })()
 if(typeof module!=='undefined')module.exports=Decision

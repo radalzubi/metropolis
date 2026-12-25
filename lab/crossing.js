@@ -69,13 +69,11 @@ function scoreDispatch(){
 }
 
 let sibling=null
-function preparePair(scale){
- const mode=Decision.decode(scenario)
- sibling=null
- if(!mode)return
- const alternate=City.parse(Decision.text(mode.bridge,!mode.train)).events
- // Same baseline object, demand, occupancy and capacities. Only L service changes.
- sibling=[runs[0],...[1,2].map(plan=>City.run(alternate,plan,scale,false,runs[0]))]
+const resolveDispatch=Decision.pairedDispatch()
+function pairedRuns(scenario,scale){
+ const {selected,alternate}=resolveDispatch(scenario,scale)
+ sibling=alternate
+ return selected
 }
 function renderChoice(t,mode,penalty){
  const result=Decision.contrast(runs,penalty)

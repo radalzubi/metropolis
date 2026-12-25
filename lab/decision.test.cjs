@@ -71,3 +71,21 @@ for(const demand of [.75,.95,1,1.3]){
  }
 }
 console.log('400 independent network comparisons and matched scenario checks passed')
+
+// A warm toggle must reproduce every plan, district, edge and clock tick of
+// a fresh dispatch, including changes to scale or a return from custom input.
+{
+ const resolve=Decision.pairedDispatch()
+ let last
+ for(const [scenario,scale] of [[Decision.bridge,1],[Decision.both,1],[Decision.bridge,1],
+    [Decision.both,.95],['',.95],['Add 50000 jobs in Midtown',1],[Decision.both,1]]){
+  const {selected,alternate}=resolve(scenario,scale)
+  assert.deepEqual(selected,City.compare(City.parse(scenario).events,scale))
+  if(last?.scale===scale&&last.alternate&&Decision.decode(scenario)?.bridge===Decision.decode(last.scenario).bridge){
+   assert.equal(last.alternate,selected)
+   assert.equal(last.selected,alternate)
+  }
+  if(alternate)assert.equal(selected[0],alternate[0])
+  last={scenario,scale,selected,alternate}
+ }
+}

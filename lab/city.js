@@ -3,7 +3,7 @@ const fmt=n=>Math.round(n).toLocaleString('en-US')
 const stamp=t=>'D'+(1+Math.floor(t/24))+' · '+String(t%24).padStart(2,'0')+':00'
 const cases=[$('scenario').value,'Severe storm in Queens at 6am for 10 hours and blackout in Brooklyn for 4 hours','Add 30000 homes in Queens and 50000 jobs in Midtown','Concert with 90000 fans in Bronx at 6pm for 3 hours and transit shutdown in Bronx for two hours','Power outage in Brooklyn and shut the L train']
 const colors=['#255266','#258785','#56b992','#d9cd60','#ff944f','#ff5946']
-let runs,scenario,report,timer
+let runs,scenario,report,timer,assumptionText
 const map=$('map')
 const pos=id=>districts.find(d=>d[0]===id).slice(1,3)
 districts.forEach(([id,x,y,path])=>{
@@ -55,10 +55,10 @@ function simulate(reset=true){
  const scale=+$('scale').value/100
  $('pct').textContent=$('scale').value+'%'
  const assumptions=events.map(e=>({Bridge:'Brooklyn Bridge closed',L:'L train closed',transit:'Transit closed',storm:'Severe storm',power:'Power outage'}[e.kind]||fmt(e.amount)+' '+e.kind)+' · '+(e.id?(e.id===105?'Midtown proxy · ':'')+'CD '+e.id:City.names[e.b])+' · '+stamp(e.start)+' – '+(e.end===72?'end':stamp(e.end)))
- $('parsed').textContent=[...assumptions,...skipped.map(s=>'Unsupported, ignored — '+s),...(!events.length?['No events applied.']:[])].join('\n')
+ $('parsed').textContent=assumptionText=[...assumptions,...skipped.map(s=>'Unsupported, ignored — '+s),...(!events.length?['No events applied.']:[])].join('\n')
  if(reset)$('hour').value=events[0]?.start??8
- runs=City.compare(events,scale)
- if(typeof preparePair==='function')preparePair(scale)
+ $('scale').disabled=false
+ runs=typeof pairedRuns==='function'?pairedRuns(scenario,scale):City.compare(events,scale)
  if(typeof scoreDispatch==='function')scoreDispatch()
  rescore()
  function rescore(){
@@ -109,7 +109,7 @@ function simulate(reset=true){
  const worst=losses[0]
  const harm='Bus lanes cut road slots by 15% while trucks cannot switch to transit. '+(worst.extra>.5?City.names[worst.b]+' CD '+worst.id+' takes the largest increase, '+fmt(worst.extra)+' additional one-hour truck waits versus shock.':'No district gains a full truck-hour of delay.')+' Citywide, bus lanes change missed trips by '+fmt(runs[2].total.missed-runs[1].total.missed)+'.'
  $('harm').textContent=harm
- const summary=$('parsed').textContent,percent=$('pct').textContent
+ const summary=assumptionText,percent=$('pct').textContent
  report=()=>['METROPOLIS / 72 HOUR CONSULTANT BRIEF','Illustrative model. No live feeds.\n',scenario,summary,'Travel demand '+percent,'Hours per miss '+penalty,$('ranking').textContent,advice,harm,'\nPlan | '+keys.join(' | '),...scores.map((total,i)=>[City.plans[i],...keys.map(k=>fmt(total[k]))].join(' | ')),'\nSensitivity — missed trips at 90% and 110% of selected commuter demand',...City.plans.slice(1).map((n,j)=>n+' '+[.9,1.1].map(x=>fmt(City.run(events,j+1,scale*x).total.missed)).join(' / ')),document.querySelector('footer h2:last-of-type + p').textContent,'Method and sources https://github.com/radalzubi/metropolis/blob/main/CITY.md'].join('\n')
  draw()
  }
@@ -127,8 +127,8 @@ $('scale').onchange=()=>simulate(false)
 $('scale').oninput=()=>$('pct').textContent=$('scale').value+'%'
 $('scenario').oninput=()=>{
  const dirty=$('scenario').value!==scenario
- $('parsed').textContent=dirty?'Run to apply edits. Results still use the last run.':'Showing the last run.'
- for(const id of ['oneBridge','alsoL','riverDemand'])if($(id))$(id).disabled=dirty
+ $('parsed').textContent=dirty?'Run to apply edits. Results still use the last run.':assumptionText
+ for(const id of ['oneBridge','alsoL','riverDemand','scale'])if($(id))$(id).disabled=dirty
 }
 ;['hour','district','layer','plan','miles'].forEach(id=>$(id).oninput=draw)
 document.querySelectorAll('#examples button').forEach((b,i)=>b.onclick=()=>{$('scenario').value=cases[i];simulate()})

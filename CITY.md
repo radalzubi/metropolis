@@ -43,3 +43,9 @@ The [paired decision](lab/decision.js) uses a common baseline. Only the L event 
 The [allocator](lab/network.js) records a fresh CD 301 → 105 rail cohort before mutating capacity in each pass. A blocked path contributes no request. A feasible path admits the minimum ratio of remaining space to current requests along it, capped at one. Previous-hour retries run first. At 08:00 and 100% demand the L closure sends 4,471 riders via 103. Link 103–105 has 2,381 slots left against 16,427 requests. With the transit allocation it has 9,440. Admissions rise from 648 to 2,570. This illustrates one mechanism in the aggregate ranking. It cannot attribute all citywide changes to one edge. Without the L closure the direct route fits the group, and reduced road capacity induces extra mode changes elsewhere. No actual bus-lane intervention was measured.
 
 Run `node lab/decision.test.cjs` for four demand levels and 400 seeded randomized networks compared against a separately implemented allocation reference.
+
+### Replaying the paired case
+
+The browser keeps one pair of compatible scenarios in memory. Both share the same baseline and demand. The comparison initially runs only shock and bus lanes on the other side. Selecting it fills in the remaining plans once. Changing demand, changing the bridge closure or entering a custom case discards the pair. Keep all returned frames read-only, including recovery frames shared with baseline.
+
+Run `node lab/decision.test.cjs` to compare every selected frame against fresh runs. With local Chromium, Playwright and git history, `python3 toggle_browser.py` compares four alternating runs per revision against `8571c6d` at 390 px. The first click and eight subsequent changes per visit measure synchronous event handling through DOM update. These exclude the next paint and network time.
