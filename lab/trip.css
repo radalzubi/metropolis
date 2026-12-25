@@ -89,3 +89,18 @@ li{font-size:14px;gap:6px}
 #exchanges td,#exchanges th{padding:9px 3px}
 #exchanges td:first-of-type{color:#f4b584}
 @media(max-width:410px){.ripple table{font-size:13px}}
+#switchPoint{margin-bottom:16px}
+#switchPoint button{width:100%;background:transparent;color:#154e43;border-color:#41665a}
+#switchPoint button:hover{background:#deeada}
+#switchPoint #edge{background:#154e43;color:white}
+#margin{border-left:3px solid #d86736;padding-left:14px}
+@media(max-width:374px){
+header{gap:5px}
+header>span{font-size:0}
+#edition{font-size:11px}
+h1{font-size:25px}
+}
+@media(min-width:801px){
+.chart{align-self:start;position:sticky;top:8px}
+#geo{flex:none;max-height:min(530px,60vh)}
+}

@@ -137,3 +137,39 @@ for(const slots of [8,14,36])for(const limit of [15,30,45,90,120]){
  assert.equal(diff.saved-diff.failed,runs.switch.arrived-runs.wait.arrived-
    Number(!!runs.switch.pin.finish)+Number(!!runs.wait.pin.finish))
 }
+
+// A noon decision preserves the complete history through the last canceled L.
+// Synthetic transfer walk from Bedford to Marcy. A place at the departure
+// second is valid, one second later means waiting for the following train.
+{
+ const before=C.compare({walkAtNoon:1170})
+ const after=C.compare({walkAtNoon:1171})
+ const standard=C.compare({walkAtNoon:1080})
+ for(const run of [before,after,standard]){
+  verify(run.switch)
+  assert.deepEqual(run.wait,g.wait)
+  const history=r=>r.services.filter(s=>s.departure<C.noon)
+  assert.deepEqual(history(run.wait),history(run.switch))
+  assert.equal(C.position(run.switch.pin,C.noon-1).kind,'queue')
+  assert.equal(C.position(run.switch.pin,C.noon).kind,'transfer')
+  assert.equal(run.switch.pin.log[1].to-run.switch.pin.log[1].from,837)
+  assert.equal(run.switch.services.find(t=>t.line==='L'&&!t.closed).waiting,120)
+ }
+ assert.equal(before.switch.pin.finish,45690)
+ assert.equal(after.switch.pin.finish,46410)
+ assert.equal(standard.switch.pin.finish,45690)
+ assert.equal(standard.switch.pin.wait,987)
+ assert.equal(standard.wait.pin.finish-standard.switch.pin.finish,330)
+ assert.equal(after.wait.pin.finish-after.switch.pin.finish,-390)
+ assert.equal(C.spillover(standard).seconds,3000)
+ assert.equal(C.compare({walkAtNoon:1080,limit:15}).switch.pin.finish,45690)
+ assert.equal(C.compare({walkAtNoon:1080,limit:13}).switch.pin.expired,42363+13*60)
+ assert.equal(C.compare({walkAtNoon:1080,reopen:8*3600}).switch.pin.finish,g.normal.pin.finish)
+ // At an equal decision and departure timestamp, a platform exit is first.
+ const divert=at=>C.simulate({A:[[5,8]],B:[[5,9]]},
+  [{...one(9,1),redirect:{at,route:[leg('B')]}}],{capacity,limit})
+ assert.equal(divert(5).riders[0].finish,9)
+ assert.equal(divert(6).riders[0].finish,8)
+ assert.equal(divert(0).riders[0].finish,8)
+ assert.throws(()=>divert(-1),RangeError)
+}

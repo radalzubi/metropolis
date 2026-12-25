@@ -8,11 +8,11 @@
 <script defer src="timetable.js"></script><script defer src="corridor.js"></script><script defer src="trip.js"></script>
 </head>
 <body>
-<header><a id="back" href="index.html">← Skyline &amp; 59 districts</a><span>METROPOLIS / CORRIDOR V1</span></header>
+<header><a id="back" href="index.html">← Skyline &amp; 59 districts</a><span>METROPOLIS / <span id="edition">CORRIDOR V1</span></span></header>
 <main>
 <div class="intro">
  <div><small>WILLIAMSBURG → UNION SQUARE</small><h1>The L reopens at noon.<br>Can you get on?</h1></div>
- <p>You leave home at <b id="homeTime">…</b>. Wait for the L or walk to Marcy Avenue for the M and 6. One simulated rider on a published weekday timetable.</p>
+ <p id="intro">You leave home at <b id="homeTime">…</b>. Wait for the L or walk to Marcy Avenue for the M and 6. One simulated rider on a published weekday timetable.</p>
 </div>
 <div class="spread">
  <section class="chart" aria-label="Trip through time">
@@ -35,6 +35,13 @@
   <div id="arrivals"></div>
   <button class="take" id="choose" disabled>Take the M and 6 →</button>
   <p id="difference"></p>
+  <div id="switchPoint">
+   <button id="when">What if you’ve already waited until noon?</button>
+   <div id="margin" hidden>
+    <p id="window"></p>
+    <button id="edge"></button>
+   </div>
+  </div>
   <div class="receipt"><b id="stamp"></b><p id="load"></p><div id="queueDots" aria-hidden="true"></div><p id="queueNote"></p></div>
  </section>
 </div>

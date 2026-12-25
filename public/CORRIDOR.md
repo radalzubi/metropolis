@@ -33,3 +33,17 @@ Run `python3 trip_browser.py` with the static lab served on port 8234. It checks
 ## Who gets the place?
 
 Compare two runs with the same queue rules and person IDs. In the default run, 854 changing route **at home** lets 874 board the 12:37 L. That frees 874’s 12:42 place for 890, and so on through 1002. Ten other riders arrive five minutes earlier each. The change affects 13 departure manifests, including the M and 6. No one gains a second arrival. The replay shows every changed manifest, including any newly empty place. Timed-out riders are counted separately from time gains. The test reconstructs all changed boardings from passenger logs for 15 capacity and patience combinations.
+
+## Noon decision v2
+
+[Start on the platform](https://radalzubi.github.io/radalzubi/metropolis/trip.html#decision=noon&via=M). Links without a decision time still compare choices made at home. In v2, walk to Bedford and wait 13 minutes 57 seconds. Both plans now share every canceled service through 11:57:30. At noon, rider 854 is 104th in the live queue. That becomes 100th at the next departure as people reach their wait limits. The ticket shows the departure snapshot separately from the clock.
+
+The redirect event removes the rider from the queue before departures at that second. It cannot bring someone back from a train or a timeout. Patience resets on reaching each new platform. An illustrative 18-minute walk between stations about 997 m apart puts the rider at Marcy at 12:18. The walk is an assumption. It includes street and station access. The map line shows direction only.
+
+| Walk from Bedford | M | 6 at Bleecker | Arrival at work | Against staying |
+|---|---|---|---|---|
+| 18 min | 12:19:30 | 12:34:30 | 12:41:30 | 5m30s earlier |
+| 19m30s | 12:19:30 | 12:34:30 | 12:41:30 | 5m30s earlier |
+| 19m31s | 12:27:30 | 12:46:30 | 12:53:30 | 6m30s later |
+
+One second changes the connection because the simulator permits boarding at the exact departure second. This sharp boundary tests the model. Actual dwell, walking and service times vary. Default residual capacity and patience only. At 17 places on the L, staying already wins over the 18-minute walk.
