@@ -40,6 +40,7 @@ function crossing(t,p){
  $('riverMap').onclick=()=>{ $('scenario').focus({preventScroll:true});document.querySelector('main').scrollIntoView() }
  $('riverTime').oninput=()=>{$('hour').value=$('riverTime').value;draw()}
  scene.dataset.closed=String(closed)
+ scene.dataset.flow=String(link.cap?Math.min(1,link.used/link.cap):0)
  const h=t%24
  const light=scene.dataset.hour!=null&&+scene.dataset.hour!==t?
   h<5||h>=21?'night':h<8?'dawn':h>=18?'blue':'day':scene.querySelector('[data-light]').value

@@ -45,7 +45,7 @@ function geometry(data,low){
    for(let j=0;j<n;j++){
     const pt=mix(a,b,j/n)
     lights.push([[...pt,7.2],1.4,0])
-    if(!low)bar([...pt,3],[...pt,7.2],.35,6)
+    bar([...pt,3],[...pt,7.2],.35,6)
    }
   }
  }
@@ -58,23 +58,35 @@ function geometry(data,low){
   if(id===1114961){
    // One WTC. Rotate the smaller roof 45° relative to the podium.
    const lower=layer(p,59)
-   const upper=layer(p.map((a,i)=>mix(a,p[(i+1)%4],.5)),top)
+   const upper=layer(scaled(.92,p.map((a,i)=>mix(a,p[(i+1)%4],.5))),top)
    prism(p,2,59,3,id)
    for(let i=0;i<4;i++){
     const j=(i+1)%4
     face([lower[i],lower[j],upper[i]],4,id)
     face([upper[i],upper[j],lower[j]],4,id+2)
     bar(upper[i],upper[j],.9,10)
-    bar(lower[j],upper[i],.6,3)
+    bar(lower[j],upper[i],.72,10)
+    bar(lower[i],upper[i],.65,10)
+    for(let q=1;q<12;q++){
+     const u=q/12
+     bar(mix(lower[i],lower[j],u),mix(upper[i],upper[j],u),.34,3)
+    }
+    for(const z of [top-9,top-4,top]){
+     const f=(z-59)/(top-59)
+     bar(mix(lower[i],upper[i],f),mix(lower[j],upper[i],f),1.1,10)
+     bar(mix(lower[j],upper[i],f),mix(lower[j],upper[j],f),1.1,10)
+    }
    }
    prism(scaled(.72,upper),top,top+6,3,id)
    for(let i=0;i<16;i++){
     const rim=a=>[x+15*Math.cos(a),y+15*Math.sin(a),top+12]
-    bar(rim(i*TAU/16),rim((i+1)*TAU/16),1,3)
+    bar(rim(i*TAU/16),rim((i+1)*TAU/16),1,10)
+    const p=rim(i*TAU/16)
+    bar(p,[p[0],p[1],top],.65,3)
    }
    const apex=z+1776*.3048
    for(const [a,b,r] of [[top,top+32,3.3],[top+32,apex-22,2.1],[apex-22,apex,1.2]])bar([x,y,a],[x,y,b],r,10)
-   lights.push([[x,y,apex],2.2,1])
+   lights.push([[x,y,apex],2.2,1],[ [x,y,top+12],.7,1 ])
    continue
   }
   const glass=id>=1000000&&h>95
@@ -100,38 +112,52 @@ function geometry(data,low){
  const [a,b]=data.towers,L=1595.5*.3048
  const heading=Math.atan2(b[1]-a[1],b[0]-a[0]),c=Math.cos(heading),s=Math.sin(heading)
  const P=(t,u,z=0)=>[(a[0]+b[0])/2+(t-L/2)*c-u*s,(a[1]+b[1])/2+(t-L/2)*s+u*c,z]
- const deck=t=>135*.3048+3-5.3*Math.pow(2*t/L-1,2)
+ const deck=t=>{
+  if(t>=0&&t<=L)return 135*.3048+3-5.3*Math.pow(2*t/L-1,2)
+  const approach=Math.max(-t,t-L)
+  return Math.max(9,135*.3048+3-5.3-.046*approach)
+ }
  const box=(t,u,w,d,z,h,kind)=>prism(rect(t,u,w,d).map(([i,j])=>P(i,j)),z,h,kind,t+u,kind)
  for(const t of [0,L]){
   box(t,0,10.3,20,-1,4,5)
   box(t,0,9.4,18.8,4,9,8)
   box(t,0,8.6,18.3,9,36.2,8)
+  box(t,0,8.1,17.9,36,38.8,8)
+  for(const z of [10,18,26,32,35.6])box(t,0,8.77,18.42,z,z+.21,9)
+  for(const z of [70.8,71.4,73.8,75.4])box(t,0,4.3,18.42,z,z+.29,9)
   for(const z of [5,9,34.5,37])box(t,0,9.6,19,z,z+.85,9)
   for(const u of [-15.4,0,15.4]){
-   box(t,u,8,2.8,36,77,8)
-   box(t,u,8.6,3.1,72,78.5,9)
-   box(t,u,8,2.7,78.5,80,8)
+   box(t,u,3.6,2.3,36,77,8)
+   box(t,u,4.1,2.6,37,39,9)
+   box(t,u,4.1,2.55,52,52.65,9)
+   for(const d of [-1,1]){
+    for(const v of [-2.24,2.24]){
+     bar(P(t+d*3.66,u+v,39),P(t+d*3.66,u+v,52),.2,9)
+    }
+   }
+   box(t,u,4.6,3.1,72,78.5,9)
+   box(t,u,4,2.7,78.5,80,8)
    lights.push([P(t,u,80.2),1.4,1])
   }
   // Build the masonry above four pointed half-arches, leaving the openings empty.
   for(const u of [-7.7,7.7])for(const sign of [-1,1]){
-   const arch=q=>[u+sign*5.0*(1-Math.pow(q,2.15)),52.2+16.6*q]
+   const arch=q=>[u+sign*5.45*(1-Math.pow(q,2.35)),52.2+17.2*q]
    for(let j=0;j<12;j++){
     const [x,z]=arch(j/12),[xx,zz]=arch((j+1)/12)
     const edge=k=>[P(t+k,x,z),P(t+k,xx,zz),P(t+k,xx,73),P(t+k,x,73)]
-    for(const k of [-8,8]){
+    for(const k of [-3.6,3.6]){
      face(edge(k),8,t)
-     bar(P(t+k*1.02,x,z),P(t+k*1.02,xx,zz),.48,9)
+     bar(P(t+k*1.055,x,z),P(t+k*1.055,xx,zz),.48,9)
     }
-    face([P(t-8,x,z),P(t+8,x,z),P(t+8,xx,zz),P(t-8,xx,zz)],5)
+    face([P(t-3.6,x,z),P(t+3.6,x,z),P(t+3.6,xx,zz),P(t-3.6,xx,zz)],5)
    }
   }
-  box(t,0,8.4,18,72,75,8)
-  box(t,0,8.9,18.4,74.6,75.5,9)
-  for(let j=-8;j<=8;j++)box(t,j*2,8.45,.24,71.8,74.6,9)
+  box(t,0,3.9,18,72,75,8)
+  box(t,0,4.5,18.4,74.6,75.5,9)
+  for(let j=-8;j<=8;j++)box(t,j*2,4.15,.24,71.8,74.6,9)
   bar(P(t,0,78),P(t,0,86),.14,6)
   for(const d of [-1,1])for(const u of [-15.4,0,15.4]){
-   bar(P(t+d*8.1,u,41),P(t+d*8.1,u,64),.17,7)
+   bar(P(t+d*3.71,u,40),P(t+d*3.71,u,53),.13,7)
   }
  }
  // Cross-bracing, stays, vertical suspenders and four main cable runs.
@@ -146,13 +172,21 @@ function geometry(data,low){
    bar(P(t,u,y-2.8),P(v,u,z+1.8),.17,9)
    if(!low)bar(P(v,u,z-2.8),P(t,u,y+1.8),.13,6)
    if(i%4===0){
-    bar(P(t,u,y),P(t,u,y+5.7),.12,6)
+    bar(P(t,u,y),P(t,u,y+5.7),.28,6)
     lights.push([P(t,u,y+5.7),1.15,0])
    }
   }
-  if((i<-39||i>107)&&i%5===0)box(t,0,2.5,12.4,0,y-2,8)
+  if((i<-25||i>96)&&i%5===0){
+   box(t,0,4,12.4,-1,y-2,8)
+   box(t,0,5,13,y-5,y-3,9)
+  }
+  if(i===-39||i===109){
+   box(t,0,25,16,-1,y-1,8)
+   box(t,0,26,17,y-5,y-3,9)
+   for(const side of [-1,1])box(t,side*14,19,2,y-1,y+6,8)
+  }
  }
- const height=t=>t<0||t>L?78-54*Math.pow(Math.min(1,Math.max(-t,t-L)/280),.78):47+31*(2*t/L-1)**2
+ const height=t=>t<0||t>L?78-49*Math.pow(Math.min(1,Math.max(-t,t-L)/280),.78):47+31*(2*t/L-1)**2
  for(const u of [-14,-2,2,14]){
   if(low&&Math.abs(u)===2)continue
   for(let i=-40;i<110;i++){
@@ -162,9 +196,9 @@ function geometry(data,low){
    if(i%3===0&&Math.abs(u)===14)lights.push([P(t,u,height(t)+.45),.85,0])
   }
   for(const t of [0,L])for(const side of [-1,1]){
-   for(let i=1;i<=12;i++){
-    const v=t+side*(i*10+4)
-    bar(P(t,u,76),P(v,u,deck(v)),.13,6)
+   for(let i=1;i<=9;i++){
+    const v=t+side*(i*12+12)
+    bar(P(t,u,76),P(v,u,deck(v)),.095,6)
    }
   }
  }
@@ -211,7 +245,7 @@ void main(){
    vec3 sky=mix(vec3(.19,.36,.55),vec3(.69,.84,.96),sun);
    vec3 brick=mix(vec3(.095,.106,.155),vec3(.57,.46,.39),sun);
    color=glass?mix(ink,sky,.12+tilt*.66):mix(ink,brick,side*.7+group*.3);
-   if(type==4.)color=mix(ink,sky,side*.92+.07);
+   if(type==4.)color=mix(ink,sky,side*.81+.06)*(.82+.30*step(.5,mod(id,4.)));
    color+=.022*(group-.4);
    vec2 w=vec2(loc.x/(glass?2.65:3.15),height/(glass?3.98:3.4));
    vec2 cell=floor(w);
@@ -229,6 +263,7 @@ void main(){
     color+=.12*sky*step(.965,fract(w.x*.19));
    }
    if(type==4.)color+=vec3(.1,.13,.19)*step(.95,fract(height/23.));
+   color*=.82+.18*smoothstep(0.,140.,height);
  }else if(type==3.){
   color=ink+vec3(.06,.11,.16)*side;
  }else if(type==5.)color=ink*.62;
@@ -285,37 +320,84 @@ function gpu(gl,mesh){
   gl.drawArrays(gl.TRIANGLES,0,n)
  }
 }
-function fallback(ctx,mesh,{project,w,h,sun}){
- const list=[]
- for(const face of mesh.faces){
-  const pts=face.pts.map(project)
-  if(pts.some(p=>p[2]<5)||pts.every(p=>p[0]<0)||pts.every(p=>p[0]>w))continue
-  list.push({...face,pts,d:pts.reduce((s,p)=>s+p[2],0)/pts.length})
- }
- list.sort((a,b)=>b.d-a.d)
- ctx.clearRect(0,0,w,h)
- for(const {pts,kind,id,side,d} of list){
-  const [a,b,c]=pts,lit=side*.5+.5
-  const glass=kind===2||kind===4
-  const tone=kind===7?65:kind===10?90:kind===8||kind===9?20+lit*11+sun*32:
-   (glass?14+18*lit:6+7*lit)+clamp(d/3000)*19+sun*22
-  ctx.fillStyle='hsl('+(kind===7||kind===8||kind===9?32:211)+' '+(kind===7?90:glass?42:28)+'% '+tone+'%)'
-  ctx.beginPath();ctx.moveTo(a[0],a[1])
-  for(const p of pts.slice(1))ctx.lineTo(p[0],p[1])
-  ctx.closePath();ctx.fill()
-  if(kind===6){ctx.strokeStyle='#0a1628';ctx.lineWidth=.55;ctx.stroke()}
-  if(kind>=1&&kind<=2&&Math.abs(a[0]-b[0])>3&&b[1]-c[1]>5){
-   const count=Math.abs(a[0]-b[0])/2.5,rows=(b[1]-c[1])/2.8
-   ctx.fillStyle='rgba(255,205,129,'+(.74-.5*sun)+')'
-   for(let j=1;j<rows;j++){
-    if(rnd(j+id)<.42)continue
-    for(let i=1;i<count;i++)if(rnd(id+j*31+i)>.65){
-     const u=i/count,v=j/rows
-     ctx.fillRect(a[0]*(1-u)+b[0]*u,((1-u)*a[1]+u*b[1])*(1-v)+((1-u)*pts[3][1]+u*c[1])*v,1.4,1.2)
+// Software triangle rasterizer. Interpolate reciprocal depth at pixel centres,
+// then reconstruct perspective-correct wall coordinates for the masonry and windows.
+// WebGL uses the same coarse depth pass for light occlusion, without shading.
+function raster(ctx,mesh,{project,w,h,sun,haze}){
+ const depth=new Float32Array(w*h)
+ const img=ctx?.createImageData(w,h),pix=img?.data
+ const sky=haze.map(v=>255*v)
+ const hash=(x,y)=>((Math.imul(x,73856093)^Math.imul(y,19349663))>>>0)%1021/1021
+ for(const {pts,kind:k,id,side,w:width} of mesh.faces){
+  if(!ctx&&k===6&&width<12)continue
+  const v=pts.map((point,i)=>{
+   const [x,y,d]=project(point)
+   return [x,y,1/d,point[2]/d,(i===1||i===2?width:0)/d]
+  })
+  if(v.some(p=>p[2]<=0))continue
+  const s=.5+side*.5,g=rnd(id+1),glass=k===2||k===4,stone=k===8||k===9
+  let R=12+sun*33,G=21+sun*41,B=36+sun*42
+  if(k===1){
+   R+=s*(17+sun*76)+g*10;G+=s*(8+sun*49)+g*8;B+=s*(7+sun*32)
+  }else if(glass){
+   const sheen=(k===4?.7+.25*(id%4>1):.56)*s*s+.12
+   R+=sheen*(52+sun*95);G+=sheen*(86+sun*86);B+=sheen*(134+sun*52)
+  }else if(k===3){R+=7;G+=16;B+=26}
+  else if(k===5||k===6){R*=.59;G*=.57;B*=.58}
+  else if(k===7||k===10){R=245;G=k===7?171:232;B=k===7?91:252}
+  else if(stone){
+   const scale=(k===9?1.24:1)*(.45+.59*s)
+   R=(65+134*sun)*scale;G=(61+116*sun)*scale;B=(65+79*sun)*scale
+  }
+  for(let j=1;j<v.length-1;j++){
+   const a=v[0],b=v[j],c=v[j+1]
+   const left=Math.max(0,Math.ceil(Math.min(a[0],b[0],c[0])-.5))
+   const right=Math.min(w-1,Math.floor(Math.max(a[0],b[0],c[0])-.5))
+   if(left>right)continue
+   const top=Math.max(0,Math.ceil(Math.min(a[1],b[1],c[1])-.5))
+   const bottom=Math.min(h-1,Math.floor(Math.max(a[1],b[1],c[1])-.5))
+   if(top>bottom)continue
+   const bx=b[0]-a[0],by=b[1]-a[1],cx=c[0]-a[0],cy=c[1]-a[1]
+   const area=bx*cy-cx*by
+   if(Math.abs(area)<.00001)continue
+   const dx=cy/area,ex=-by/area
+   for(let y=top;y<=bottom;y++){
+    let u=(left+.5-a[0])*dx-(y+.5-a[1])*cx/area
+    let q=(left+.5-a[0])*ex+(y+.5-a[1])*bx/area
+    for(let x=left;x<=right;x++,u+=dx,q+=ex){
+     if(u<0||q<0||u+q>1)continue
+     const m=1-u-q,i=y*w+x,D=m*a[2]+u*b[2]+q*c[2]
+     if(D<=depth[i])continue
+     depth[i]=D
+     if(!pix)continue
+     const d=1/D,z=(m*a[3]+u*b[3]+q*c[3])*d,t=(m*a[4]+u*b[4]+q*c[4])*d
+     let r=R,l=G,bv=B
+     if(stone){
+      const row=z/.82,floor=Math.floor(row),col=t/2.2+.5*(floor%2)
+      const grout=row-floor<.10||col%1<.055
+      const f=grout?.71:.88+.22*hash(Math.floor(col),floor)
+      const lamp=(1-sun)*Math.max(0,1-Math.abs(44-z)/29)*(.25+.75*s)
+      r=f*r+111*lamp;l=f*l+61*lamp;bv=f*bv+24*lamp
+     }else if(k===1||glass){
+      const row=z/(glass?3.94:3.45),col=t/(glass?2.6:3.2),F=Math.floor(row),C=Math.floor(col)
+      if(col%1<.17||row%1<.2){r*=.8;l*=.79;bv*=.8}
+      else if(hash(F,id)>.35&&hash(C>>2,F+id)>.62+.18*g&&hash(C,F+id)>.18){
+       const power=(.55+.45*hash(F,C))*(1-.89*sun)
+       r+=240*power;l+=185*power;bv+=120*power
+      }
+     }
+     if(k===1||glass){const shade=.8+.2*clamp(z/150);r*=shade;l*=shade;bv*=shade}
+     const mist=Math.min(.52,Math.max(0,(d-500)/4500))*(1-.34*Math.min(1,z/240))
+     pix[i*4]=r+(sky[0]-r)*mist
+     pix[i*4+1]=l+(sky[1]-l)*mist
+     pix[i*4+2]=bv+(sky[2]-bv)*mist
+     pix[i*4+3]=255
     }
    }
   }
  }
+ if(ctx)ctx.putImageData(img,0,0)
+ return depth
 }
 const palette={
  blue:['#091733','#244e89','#906e99','#faad88','#152c47',0],
@@ -333,13 +415,15 @@ function skyline(host){
  let render=null
  if(gl)try{render=gpu(gl,mesh)}catch(e){console.warn('Using simplified skyline',e.message)}
  const flat=create()
+ const shimmer=create(),texture=shimmer.getContext('2d')
  const label=host.querySelector('[data-view]')
  const metrics={renderer:render?'WebGL':'Canvas',faces:mesh.faces.length,frames:[],intervals:[],builds:[]}
  host.metrics=metrics
  let phase=host.querySelector('[data-light]')?.value||'blue' ,pan=0,zoom=1,down=null,shown=false,closed=host.dataset.closed==="true"
  let w,h,level,f,cam,project,current,paused=matchMedia('(prefers-reduced-motion:reduce)').matches
- let token,last=0,dt=0
+ let token,last=0,dt=0,previousLamps=[]
  const lights=[]
+ let lane=[],flow=Number(host.dataset.flow??.7)
  function lamp(cx,x,y,r,color){
   const halo=cx.createRadialGradient(x,y,.1,x,y,r*4)
   halo.addColorStop(0,color);halo.addColorStop(.27,color+'6d');halo.addColorStop(1,color+'00')
@@ -350,15 +434,15 @@ function skyline(host){
   const start=performance.now()
   const size=view.getBoundingClientRect()
   if(size.width<1)return
-  const ratio=Math.min(1.65,devicePixelRatio,1900/size.width)
+  const ratio=size.width<590?2:Math.min(1.65,devicePixelRatio,1900/size.width)
   w=Math.round(size.width*ratio);h=Math.round(size.height*ratio)
   for(const canvas of [view,still,render?surface:flat]){
    if(canvas.width!==w)canvas.width=w
    if(canvas.height!==h)canvas.height=h
   }
   level=Math.round(h*.705)
-  f=Math.min(w*.80,h*2.10)*zoom
-  cam=[812+pan*80,-70+pan*118,12,.11-pan*.16]
+  f=Math.min(w*.88,h*2.15)*zoom
+  cam=[787+pan*58,-158+pan*96,11,.319-pan*.15]
   const [x,y,z,a]=cam,c=Math.cos(a),s=Math.sin(a)
   project=([X,Y,Z])=>{
    const depth=(x-X)*c+(Y-y)*s
@@ -374,6 +458,9 @@ function skyline(host){
    base.fillStyle='rgba(237,245,255,'+rnd(i+38)*(.46-sun*.4)+')'
    base.fillRect(x,y,1,1)
   }
+  // Carry water to the far horizon, behind every bulkhead and jetty.
+  base.fillStyle=river
+  base.fillRect(0,level,w,h-level)
   // Fine cirrus and warm atmospheric bands.
   for(let i=1;i<70;i++){
    const x=rnd(i)*w,y=(.28+.67*rnd(i+33))*level
@@ -383,32 +470,88 @@ function skyline(host){
    base.fillStyle=stripe;base.fillRect(x-extent,y,2*extent,1+rnd(i)*4)
   }
   const args={cam,f,w,h,level,project,sun,haze}
+  const depth=raster(render?null:flat.getContext("2d"),mesh,args)
   if(render){render(args);base.drawImage(surface,0,0)}
-  else{fallback(flat.getContext('2d'),mesh,args);base.drawImage(flat,0,0)}
+  else base.drawImage(flat,0,0)
   lights.length=0
   for(const [point,r,type] of mesh.lights){
    const [u,v,d]=project(point)
    if(d<50||u<0||u>w||v<0||v>h)continue
+   if(depth[Math.floor(v)*w+Math.floor(u)]>1/(d-3))continue
+   // A subpixel lamp post may disappear in the software depth pass.
+   if(!render&&!type&&r===1.15&&sun<.85){
+    const [x,y]=project([point[0],point[1],point[2]-5.7])
+    base.strokeStyle='#19243b';base.lineWidth=.8
+    base.beginPath();base.moveTo(x,y);base.lineTo(u,v);base.stroke()
+   }
    const col=type?'#ff5244':'#ffcc83'
    if(sun<.85)lamp(base,u,v,r*clamp(f/d,.64,1.55),col)
    if(!type&&(point[2]<10||d<650&&r>1))lights.push([u,v,col,d])
   }
+  // Keep the thin antenna legible even below one physical pixel.
+  const tower=window.NYHarbor.blocks.find(b=>b[0]===1114961)
+  const crown=unpack(tower.slice(3))
+  const antenna=z=>project([0,1].map(i=>crown.reduce((v,p)=>v+p[i],0)/4).concat(z+tower[1]))
+  const [ax,ay]=antenna(1776*.3048),[bx,by]=antenna(tower[2]+12)
+  base.strokeStyle='#e9f4ffae';base.lineWidth=Math.max(1,f/1100)
+  base.beginPath();base.moveTo(ax,ay);base.lineTo(bx,by);base.stroke()
+  // Visibility along the near railing. The moving points are illustrative
+  // commuter equivalents from this model hour. No individual trip is tracked.
+  lane=[]
+  previousLamps=[]
+  for(let t=-260;t<=mesh.L+240;t++){
+   const [x,y,d]=project(mesh.P(t,13.4,mesh.deck(t)+1.65))
+   lane.push(d>18&&x>=0&&x<w&&y>0&&y<h&&depth[Math.floor(y)*w+Math.floor(x)]<=1/(d-1)?[x,y,clamp(f/d,.65,2)]:null)
+  }
   if(closed){
-   for(const t of [0,mesh.L]){
-    const [x,y]=project(mesh.P(t,0,mesh.deck(t)+3))
-    lamp(base,x,y,3,'#ff5d43')
+   for(const t of [-17,mesh.L+17]){
+    const [x,y,d]=project(mesh.P(t,13.8,mesh.deck(t)+2.5))
+    if(d>0)lamp(base,x,y,clamp(f/d*2.1,2.1,4),'#ff563d')
    }
   }
-  if(label)label.textContent=metrics.renderer==='Canvas'?'Simplified 3D':'3D'
+  if(label)label.textContent=metrics.renderer==='Canvas'?'3D · Canvas':'3D · WebGL'
+  // Cache the static city once per camera change. Only the river is repainted.
+  ctx.drawImage(still,0,0)
+  const waterline=level+Math.floor(f*.015)
+  shimmer.width=w
+  shimmer.height=h-waterline
+  ripples(texture,w,h-waterline,sun)
   paint(dt)
   if(metrics.builds.length<100)metrics.builds.push(performance.now()-start)
   host.dataset.ready=metrics.renderer
   if(!metrics.ready)metrics.ready=performance.now()
  }
+ function ripples(surface,w,height,sun){
+  for(let i=0;i<w*.9;i++){
+   const v=rnd(i+91),u=rnd(i+47)*w
+   surface.fillStyle=i%3?'#071b3540':'#a3d0f536'
+   surface.fillRect(u,v*height,2+v*rnd(i)*29,1+v*.8)
+  }
+  if(sun<.85)for(let i=0;i<lights.length;i++){
+   const [x,y,color,d]=lights[i]
+   for(let j=1;j<(d<700?48:33);j++){
+    const v=rnd(51*i+j)
+    surface.fillStyle=color
+    surface.globalAlpha=(1-v)*(.32+.45*rnd(j+i))*(.7+.3*Math.sin(3*v+j))
+    surface.fillRect(x+Math.sin(16*j+i)*(1+9*v),v*height*(d<700?1:.6),1+v*9,1+v)
+   }
+  }
+ }
  function paint(t){
-  ctx.drawImage(still,0,0)
-  const [,,,,river,sun]=current
+  const [,,,,river]=current
   const start=level+Math.floor(f*.015)
+  for(const [x,y] of previousLamps)ctx.drawImage(still,x,y,24,24,x,y,24,24)
+  previousLamps=[]
+  const n=closed||!flow?0:Math.ceil(5+21*flow)
+  for(let i=0;i<n;i++){
+   const q=(rnd(i+144)+(i%2?-1:1)*t*.000027+10000)%1
+   const p=lane[Math.floor(q*lane.length)]
+   if(!p)continue
+   const [x,y,r]=p
+   lamp(ctx,x,y,r*1.18,i%2?'#fff4c9':'#ff9272')
+   previousLamps.push([Math.floor(x)-12,Math.floor(y)-12])
+  }
+  host.dataset.markers=previousLamps.length
   ctx.fillStyle=river;ctx.fillRect(0,start,w,h-start)
   ctx.globalAlpha=.56
   for(let y=start;y<h;y+=2){
@@ -422,19 +565,11 @@ function skyline(host){
   const gradient=ctx.createLinearGradient(0,start,0,h)
   gradient.addColorStop(0,river+'40');gradient.addColorStop(1,river+'b8')
   ctx.fillStyle=gradient;ctx.fillRect(0,start,w,h-start)
-  for(let i=0;i<w*.9;i++){
-   const v=rnd(i+91),u=(rnd(i+47)*w+Math.sin(t*.001+v*50)*10+w)%w
-   ctx.fillStyle=i%3?'#071b3540':'#a3d0f536'
-   ctx.fillRect(u,start+v*(h-start),2+v*rnd(i)*29,1+v*.8)
-  }
-  if(sun<.85)for(let i=0;i<lights.length;i+=2){
-   const [x,y,color,d]=lights[i]
-   for(let j=1;j<(d<700?55:26);j++){
-    const v=rnd(51*i+j)
-    ctx.fillStyle=color
-    ctx.globalAlpha=(1-v)*(.32+.45*rnd(j+i))*(.7+.3*Math.sin(3*v+t*.002+j))
-    ctx.fillRect(x+Math.sin(16*j+t*.002+i)*(1+9*v),start+v*(h-start)*(d<700?1:.6),1+v*9,1+v)
-   }
+  // Offset bands independently to break up the vertical lamp streaks.
+  for(let y=0;y<h-start;y+=3){
+   const q=y/(h-start),dx=Math.sin(y*.6+t*.002)*(1+q*6)
+   ctx.globalAlpha=.8+.2*Math.cos(t*.003+y*4)
+   ctx.drawImage(shimmer,0,y,w,3,dx,y+start,w,3)
   }
   ctx.globalAlpha=1
  }
@@ -454,7 +589,7 @@ function skyline(host){
   cancelAnimationFrame(token);last=0
   if(!paused&&shown&&!document.hidden)token=requestAnimationFrame(animate)
   const b=host.querySelector('[data-pause]')
-  if(b){b.textContent=paused?'Play water':'Pause water';b.setAttribute('aria-pressed',!paused)}
+  if(b){b.textContent=paused?'Play motion':'Pause motion';b.setAttribute('aria-pressed',!paused)}
  }
  let queued=false
  function move(v){pan=clamp(v,-1,1);if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;rebuild()})}}
@@ -496,6 +631,11 @@ function skyline(host){
  host.querySelector('[data-reset]')?.addEventListener('click',()=>{zoom=1;move(0)})
  host.querySelector('[data-light]')?.addEventListener('change',e=>{phase=e.target.value;rebuild()})
  host.setSky=(next,blocked)=>{
+  const nextFlow=Number(host.dataset.flow??.7)
+  if(flow!==nextFlow&&w){
+   flow=nextFlow
+   if(next===phase&&closed===blocked)paint(dt)
+  }
   if(next===phase&&closed===blocked)return
   phase=next;closed=blocked
   const select=host.querySelector('[data-light]')
@@ -508,6 +648,7 @@ function skyline(host){
  document.addEventListener('visibilitychange',sync)
  sync()
 }
+if(typeof module!=="undefined"){module.exports={geometry,raster};return}
 // Let the controls paint before constructing the mesh, including on software GL.
 requestAnimationFrame(()=>setTimeout(()=>{
  document.querySelectorAll('[data-sky]').forEach(skyline)

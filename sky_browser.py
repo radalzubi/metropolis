@@ -23,6 +23,7 @@ with sync_playwright() as pw:
    assert sky.evaluate('h=>h.metrics.frames.length===0')
    p.screenshot(path=folder/f'{renderer}-{w}.png')
    assert '151,262' in p.inner_text('#impact')
+   assert sky.get_attribute("data-markers")=="0"
    p.tap('#oneBridge')
    assert p.input_value('#scenario').endswith('six hours')
    assert 'CLOSED' in p.inner_text('#gate') and p.inner_text('#riverFlow').startswith('0 crossings')
@@ -32,10 +33,13 @@ with sync_playwright() as pw:
    p.locator('#recovery').press('Enter')
    assert 'OPEN' in p.inner_text('#gate') and p.input_value('#hour')=='14'
    assert p.input_value('#riverTime')=='14'
+   assert int(sky.get_attribute("data-markers"))>0
    p.locator('#riverTime').press('ArrowLeft')
    assert 'CLOSED' in p.inner_text('#gate') and p.input_value('#hour')=='13'
+   assert sky.get_attribute("data-markers")=="0"
    p.tap('#oneBridge')
-   assert 'OPEN' in p.inner_text('#gate') and '0 rerouted' in p.inner_text('#impact')
+   assert int(sky.get_attribute("data-markers"))>0
+   assert 'OPEN'  in p.inner_text('#gate') and '0 rerouted' in p.inner_text('#impact')
    p.locator('canvas').press('ArrowRight')
    p.locator('canvas').press('Home')
    if w==1440:
