@@ -10,12 +10,16 @@ function crossing(t,p){
  const displaced=runs[0].frames.reduce((sum,f,i)=>sum+
    (p&&events.some(e=>i>=e.start&&i<e.end)?f.links.Bridge.used:0),0)
  const mode=Decision.decode(scenario)
+ // Replacing the example must be explicit when a custom input is pending.
  const switchCase=(bridge,train)=>{
   if(timer)$('play').click()
   $('scenario').value=Decision.text(bridge,train)
   simulate(false)
  }
- $('oneBridge').textContent=mode?.bridge?(closed?'Reopen bridge →':'Remove closure →'):'Close the bridge →'
+ const edited=$('scenario').value!==scenario
+ $('oneBridge').disabled=edited
+ $('alsoL').disabled=edited
+ $('oneBridge').textContent=!mode?'Load bridge example →':mode.bridge?(closed?'Reopen bridge →':'Remove closure →'):'Close the bridge →'
  $('oneBridge').onclick=()=>{
   if(!mode){$('plan').value=1;$('hour').value=8}
   switchCase(!mode?.bridge,mode?.train||false)
@@ -40,6 +44,7 @@ function crossing(t,p){
  $('riverPlan').onclick=()=>{$('plan').value=p===2?1:2;draw()}
  $('riverMap').onclick=()=>{ $('layer').focus({preventScroll:true});document.querySelector('article').scrollIntoView() }
  $('riverDemand').value=$('scale').value
+ $('riverDemand').disabled=edited
  $('riverDemand').onchange=()=>{$('scale').value=$('riverDemand').value;simulate(false)}
  $('riverShare').onclick=()=>{
   $('riverURL').hidden=false
@@ -74,16 +79,16 @@ function preparePair(scale){
 function renderChoice(t,mode,penalty){
  const result=Decision.contrast(runs,penalty)
  const verb=h=>Math.abs(h)<.5?'break even':(h<0?'save ':'add ')+fmt(Math.abs(h))+' h'
- const signed=n=>(Math.round(n)>0?'+':'')+fmt(n)
+ const signed=n=>Math.round(n)===0?'0':(n>0?'+':'')+fmt(n)
  const active=mode?[mode.bridge?'Bridge 08–14':'',mode.train?'L 08–12':''].filter(Boolean).join(' + ')||'No closures':'Custom scenario'
- $('laneLabel').textContent=active+' · 72 h vs no intervention'
+ $('laneLabel').textContent=active+' · 72 h passenger burden vs shock alone'
  $('laneResult').textContent='Bus lanes '+verb(result.hours)
  $('laneResult').dataset.gain=String(result.hours<0)
  const alt=sibling&&Decision.contrast(sibling,penalty)
  const reversal=alt&&Math.sign(alt.hours)*Math.sign(result.hours)<0
  $('counter').textContent=(alt?(mode.train?'With the L running':'With the L suspended')+', lanes '+verb(alt.hours)+'. ':'')+
    (reversal?'The choice flips. ':'')+signed(result.freight)+' truck waits in this case.'
- $('groupsCost').textContent='Across 72 hours, lanes change passenger waits by '+signed(result.waiting)+', missed trips by '+signed(result.missed)+' and truck waits by '+signed(result.freight)+'. This ranking counts passenger time. It excludes freight and the $'+fmt(result.cost)+' response. '+$('harm').textContent
+ $('groupsCost').textContent='Across 72 hours, lanes change passenger waits by '+signed(result.waiting)+', missed trips by '+signed(result.missed)+' and truck waits by '+signed(result.freight)+'. This ranking counts passenger time. It excludes freight and the $'+fmt(result.cost)+' response. '+$('harm').textContent.split(' Citywide,')[0]
  const target=$('bottleneck')
  target.replaceChildren()
  if(!mode)return

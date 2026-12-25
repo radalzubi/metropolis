@@ -253,9 +253,11 @@ void main(){
    float floorLight=hash(vec2(cell.y,id));
    float cluster=hash(vec2(floor(cell.x*.25)+id,cell.y));
    float bulb=hash(cell+id);
-   float on=step(.28,floorLight)*step(.56+.3*group,cluster)*step(.23,bulb);
+   float band=hash(vec2(floor(cell.y/3.),id+41.));
+   float on=step(.24,floorLight)*step(.48+.31*group+.21*step(.77,band),cluster)*step(.18,bulb);
    float pane=step(.14,uv.x)*step(.15,uv.y)*step(uv.x,.87)*step(uv.y,.79);
-   vec3 glow=mix(vec3(.63,.82,1.),vec3(1.,.76,.45),step(.28,cluster+floorLight-.7));
+   vec3 glow=mix(vec3(.52,.8,1.),vec3(1.,.70,.34),step(.40,band+.12*floorLight));
+   if(type!=4.&&fract(height/61.)>.94)on*=.28;
    color*=1.-pane*(glass?.06:.37);
    color+=glow*on*pane*(.48+bulb*.65)*(1.-sun*.85);
    if(glass){
@@ -265,7 +267,7 @@ void main(){
    if(type==4.)color+=vec3(.1,.13,.19)*step(.95,fract(height/23.));
    color*=.82+.18*smoothstep(0.,140.,height);
  }else if(type==3.){
-  color=ink+vec3(.06,.11,.16)*side;
+  color=ink+vec3(.05,.09,.13)*side;
  }else if(type==5.)color=ink*.62;
  else if(type==6.)color=ink*.45+vec3(.042,.045,.063)*side;
  else if(type==7.)color=vec3(.98,.59,.25)*(.95-sun*.4);
@@ -381,9 +383,10 @@ function raster(ctx,mesh,{project,w,h,sun,haze}){
      }else if(k===1||glass){
       const row=z/(glass?3.94:3.45),col=t/(glass?2.6:3.2),F=Math.floor(row),C=Math.floor(col)
       if(col%1<.17||row%1<.2){r*=.8;l*=.79;bv*=.8}
-      else if(hash(F,id)>.35&&hash(C>>2,F+id)>.62+.18*g&&hash(C,F+id)>.18){
+      else if(hash(F,id)>.29&&hash(C>>2,F+id)>.53+.21*g&&hash(C,F+id)>.18){
        const power=(.55+.45*hash(F,C))*(1-.89*sun)
-       r+=240*power;l+=185*power;bv+=120*power
+       const cool=hash(Math.floor(F/3),id+41)<.32
+       r+=(cool?131:250)*power;l+=(cool?205:182)*power;bv+=(cool?255:99)*power
       }
      }
      if(k===1||glass){const shade=.8+.2*clamp(z/150);r*=shade;l*=shade;bv*=shade}
@@ -398,6 +401,49 @@ function raster(ctx,mesh,{project,w,h,sun,haze}){
  }
  if(ctx)ctx.putImageData(img,0,0)
  return depth
+}
+function foreground(ctx,w,h,pan,sun){
+ // The corner is an approximate park railing, not a surveyed street feature.
+ // Place the vanishing point above the near water. The railing moves faster
+ // than the distant towers but never occludes the road or the closure lights.
+ const px=w*(.81-pan*.055),py=h*.89
+ const point=(q,rise=0)=>[px+w*.27*q,py+h*.17*q-h*rise*(1+q*1.5)]
+ const line=(a,b,width,tone)=>{
+  ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b)
+  ctx.strokeStyle=tone;ctx.lineWidth=width;ctx.stroke()
+ }
+ const shade=sun>.7?'#344551':'#0a172a'
+ const lit=sun>.7?'#cad2ce':'#6a7990'
+ ctx.fillStyle=shade
+ ctx.beginPath();ctx.moveTo(...point(0));ctx.lineTo(...point(1.8));ctx.lineTo(w,h);ctx.lineTo(w,py-h*.05);ctx.closePath();ctx.fill()
+ // The curb meets the water below the walking surface. Timber piles and
+ // the far rail give the little foreground wedge a visible bearing.
+ for(const q of [0,.14,.38,.8]){
+  const a=point(q)
+  line(a,[a[0],h],h*(.018+.018*q),shade)
+  line(a,[a[0],h],h*.004,lit)
+ }
+ for(let j=0;j<=8;j++){
+  const x=px+(w-px)*j/8,y=py-h*.05*j/8
+  line([x,y],[x,y-h*.051],h*.006,shade)
+ }
+ for(const z of [.029,.053])line(point(0,z),[w,py-h*(z+.05)],h*.006,shade)
+ line(point(0),point(1.8),h*.031,shade)
+ line(point(0),point(1.8),h*.005,lit)
+ line(point(0),[w,py-h*.05],h*.012,lit)
+ for(let j=0;j<12;j++){
+  const q=j/(17-j)
+  const a=point(q),b=point(q,.051)
+  line(a,b,Math.max(2,h*.008*(1+q)),shade)
+  line([b[0]-1,b[1]],[a[0]-1,a[1]],.9,lit)
+  if(j%3===0){
+   line(point(q,.011),point(q+.05,.011),h*.006,sun>.7?'#bacac7':'#ecad69')
+  }
+ }
+ for(const z of [.029,.053]){
+  line(point(0,z),point(1.8,z),h*(z>.04?.009:.004),shade)
+  line(point(0,z+.003),point(1.8,z+.003),1,lit)
+ }
 }
 const palette={
  blue:['#091733','#244e89','#906e99','#faad88','#152c47',0],
@@ -416,6 +462,7 @@ function skyline(host){
  if(gl)try{render=gpu(gl,mesh)}catch(e){console.warn('Using simplified skyline',e.message)}
  const flat=create()
  const shimmer=create(),texture=shimmer.getContext('2d')
+ const bank=create(),railing=bank.getContext('2d')
  const label=host.querySelector('[data-view]')
  const metrics={renderer:render?'WebGL':'Canvas',faces:mesh.faces.length,frames:[],intervals:[],builds:[]}
  host.metrics=metrics
@@ -516,6 +563,10 @@ function skyline(host){
   shimmer.width=w
   shimmer.height=h-waterline
   ripples(texture,w,h-waterline,sun)
+  // The near bank only changes with the camera, never with the water clock.
+  bank.width=w;bank.height=h-waterline
+  railing.translate(0,-waterline)
+  foreground(railing,w,h,pan,sun)
   paint(dt)
   if(metrics.builds.length<100)metrics.builds.push(performance.now()-start)
   host.dataset.ready=metrics.renderer
@@ -526,6 +577,26 @@ function skyline(host){
    const v=rnd(i+91),u=rnd(i+47)*w
    surface.fillStyle=i%3?'#071b3540':'#a3d0f536'
    surface.fillRect(u,v*height,2+v*rnd(i)*29,1+v*.8)
+  }
+  // Broad glints align with projected tower centres, then the animated
+  // displacement field breaks them into short streaks on the water.
+  if(sun<.85)for(const [id,z,roof,...ring] of window.NYHarbor.blocks){
+   if(roof<226)continue
+   const p=unpack(ring),mid=[0,1].map(i=>p.reduce((v,a)=>v+a[i],0)/p.length)
+   const [x,y,d]=project([...mid,z+roof])
+   if(x<0||x>w||d<0)continue
+   const rgb=id===1114961?'183,227,255':id%3?'255,186,91':'133,192,255'
+   const radius=Math.max(9,36*f/d)
+   surface.save()
+   surface.translate(x,0)
+   surface.transform(1,0,(rnd(id)-.5)*.16,height/radius,0,0)
+   const strip=surface.createRadialGradient(0,0,0,0,0,radius)
+   strip.addColorStop(0,'rgba('+rgb+',.39)')
+   strip.addColorStop(.33,'rgba('+rgb+',.2)')
+   strip.addColorStop(1,'rgba('+rgb+',0)')
+   surface.fillStyle=strip
+   surface.fillRect(-radius,0,2*radius,radius)
+   surface.restore()
   }
   if(sun<.85)for(let i=0;i<lights.length;i++){
    const [x,y,color,d]=lights[i]
@@ -572,6 +643,7 @@ function skyline(host){
    ctx.drawImage(shimmer,0,y,w,3,dx,y+start,w,3)
   }
   ctx.globalAlpha=1
+  ctx.drawImage(bank,0,start)
  }
  function animate(now){
   token=0

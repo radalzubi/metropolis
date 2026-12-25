@@ -49,3 +49,8 @@ for(const low of [true,false]){
   assert(near(u,18))
  }
 }
+
+const fs=require('node:fs'),path=require('node:path')
+const bytes=['harbor.js','skyline.js','river.css'].reduce((total,name)=>total+fs.statSync(path.join(__dirname,name)).size,0)
+assert(bytes<100*1024)
+console.log('East River assets',bytes,'bytes')

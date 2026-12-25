@@ -125,7 +125,11 @@ $('save').onclick=()=>{
 $('run').onclick=()=>simulate()
 $('scale').onchange=()=>simulate(false)
 $('scale').oninput=()=>$('pct').textContent=$('scale').value+'%'
-$('scenario').oninput=()=>{$('parsed').textContent='Run to apply edits. Results still use the last run.'}
+$('scenario').oninput=()=>{
+ const dirty=$('scenario').value!==scenario
+ $('parsed').textContent=dirty?'Run to apply edits. Results still use the last run.':'Showing the last run.'
+ for(const id of ['oneBridge','alsoL','riverDemand'])if($(id))$(id).disabled=dirty
+}
 ;['hour','district','layer','plan','miles'].forEach(id=>$(id).oninput=draw)
 document.querySelectorAll('#examples button').forEach((b,i)=>b.onclick=()=>{$('scenario').value=cases[i];simulate()})
 $('play').onclick=()=>{
@@ -151,5 +155,5 @@ function restore(){
  }
  simulate(!state.has('hour'))
 }
-window.onhashchange=restore
+window.onhashchange=()=>{if(location.hash.startsWith('#scenario='))restore()}
 restore()
