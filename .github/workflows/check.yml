@@ -15,6 +15,8 @@ jobs:
           persist-credentials: false
       - name: Verify NYC corridor assignment
         run: node lab/test.cjs
+      - name: Check geometry and bridge dispatch
+        run: node lab/geometry.test.cjs
       - name: Recompute the second closure holdout
         run: |
           python3 -B public/gcheck/test_gcheck.py

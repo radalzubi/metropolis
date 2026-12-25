@@ -1,0 +1,32 @@
+[data-sky]{background:#0c2036;color:#f7fbff;border-radius:16px;overflow:hidden;isolation:isolate;margin-top:16px;font:15px/1.4 system-ui;box-shadow:0 16px 36px #07183419}
+.riverScene{position:relative}
+.riverScene canvas{display:block;width:100%;height:clamp(172px,35vw,480px);touch-action:pan-y;cursor:grab;background:linear-gradient(#0a1a34,#32619b 55%,#eead8f 72%,#0f2946 73%);outline-offset:-4px}
+.riverScene canvas:active{cursor:grabbing}
+.riverScene .mast{position:absolute;left:3%;top:6%;pointer-events:none;text-shadow:0 2px 10px #071529;color:white;letter-spacing:-.055em;font:bold clamp(24px,3.5vw,57px)/1.14 system-ui}
+.mast span,.riverTools,.sceneNote{font:600 12px/1.5 monospace;letter-spacing:.045em}
+.mast span{display:block;color:#c7e2ff;letter-spacing:.13em}
+[data-sky] .riverAction,[data-sky] button,[data-sky] select{border:1px solid #7491ad;background:#10283f;color:#fff;border-radius:7px;font:600 14px system-ui;min-height:40px;padding:8px 12px;cursor:pointer}
+[data-sky] .riverAction{position:absolute;bottom:5%;left:3%;background:#d0ff79;color:#0a1927;text-decoration:none;border:0;box-shadow:0 2px 12px #07172988;display:inline-flex;align-items:center;min-height:44px;font-size:16px;padding:10px 18px}
+.riverTools,.riverData,.riverRead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 3%}
+.riverData{border-bottom:1px solid #34516c;font-variant-numeric:tabular-nums}
+.riverData input{min-width:104px;width:22%;flex:1;accent-color:#ccfc74;min-height:30px}
+#gate{color:#ceff78;font-weight:bold}
+#riverFlow{font-size:17px}
+.riverRead{padding-bottom:0;justify-content:space-between}
+.riverRead div{flex:1 1 400px}
+.riverRead b{display:block;color:#d0ff79}
+.riverTools{color:#c3d4e6;letter-spacing:0;font-weight:400}
+.riverTools button,.riverTools select{font-size:13px;padding:6px 9px}
+.riverTools a,.sceneNote{color:#deecff}
+[data-sky] :focus-visible{outline:3px solid #ffcc71;outline-offset:-3px}
+[data-sky] button:hover,[data-sky] a.riverAction:hover{background:#fff;color:#09243d}
+@media(max-width:680px){
+.riverScene .mast{font-size:5.4vw;top:4%}
+.mast span{font-size:10px}
+.riverScene canvas{height:54vw}
+[data-sky] .riverAction{bottom:2%;font-size:14px;padding:8px 11px}
+.riverTools,.riverRead,.riverData{gap:6px;padding:10px 4%}
+.riverTools{padding-top:5px}
+#riverFlow{width:100%;font-size:15px}
+.riverTools button,.riverTools select{font-size:12px;padding:5px}
+}

@@ -18,6 +18,7 @@ $('plan').value=1
 function draw(){
  const t=+$('hour').value,p=+$('plan').value,k=$('layer').value
  const {rows,links}=runs[p].frames[t]
+ crossing(t,p)
  const peak={hours:6000,wait:5000,truckWait:500,jobs:600000,missed:4000,shift:5000,offline:100000,freight:500,trips:25000}[k]
  const metric=r=>k==='hours'?City.value(r,+$('penalty').value):r[k]
  $('time').textContent=stamp(t)
@@ -36,6 +37,7 @@ function draw(){
  $('change').textContent=fmt(metric(r))+' ('+(delta>0?'+':'')+fmt(delta)+' vs base)'
  $('local').textContent=fmt(r.served)+' of '+fmt(r.trips+r.carry)+' trips served · '+fmt(r.reroute)+' rerouted · '+fmt(r.wait)+' waiting · '+fmt(r.truckWait)+' trucks queued · '+fmt(r.off*100)+'% power loss'
  const zone=City.zones[i]
+ if(rows.some(x=>x.jobTrips))$('local').textContent+=' · Jobs change trips leaving this district by '+fmt(r.jobTrips)+' ('+fmt(rows.reduce((s,x)=>s+x.jobTrips,0))+' across NYC). Workplaces here route to hub '+zone.jobHub+'.'
  $('od').textContent=fmt(zone.base)+' primary workers · '+zone.groups.map(g=>'CD '+g.dest+' '+(100*g.weight).toFixed(1)+'%').join(' · ')+'. Destination districts stand in for larger catchments.'
  const base=runs[0].frames[t].rows[i].pin
  $('route').textContent='Pinned commuter · '+(r.pin?r.pin.ids.join(' → ')+' · '+r.pin.mode+' · '+fmt(r.pin.mins)+' min':'No new car trip admitted')+(base?' (base '+fmt(base.mins)+' min)':'')+'. Largest admitted car-origin group to CD '+(r.id===302||r.id===105?101:105)+'.'
@@ -56,6 +58,7 @@ function simulate(reset=true){
  $('parsed').textContent=[...assumptions,...skipped.map(s=>'Unsupported, ignored — '+s),...(!events.length?['No events applied.']:[])].join('\n')
  if(reset)$('hour').value=events[0]?.start??8
  runs=City.compare(events,scale)
+ scoreDispatch()
  rescore()
  function rescore(){
  const penalty=+$('penalty').value
