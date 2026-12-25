@@ -94,3 +94,11 @@ Last 41 maximizes time saved among these back-of-queue policies with **identical
 Drag from 29 recipients to 30. Rider 854 falls from the 12th place to 13th at Marcy, misses the 12:19:30 M and reaches work at 12:53:30 instead of 12:45:30. The sharp boundary depends on the deterministic walk and tie order. This is a congestion experiment, not routing guidance.
 
 Run `python3 -B public/check_advice.py` from the repository root. The Python implementation assigns people to scheduled seats one line at a time using binary search. It recomputes all 122 cases from OD cells and the timetable and checks seven outputs per policy against [the browser implementation](../lab/advice.js). Run `python3 advice_browser.py` against the lab on 8234 to test selection, keyboard, manifest, share and return.
+
+### Is the result just a tie-break?
+
+The [41-recipient case](https://radalzubi.github.io/radalzubi/metropolis/advice.html#last=41) has 41 later arrivals under the default tie order. By 12:52 all 41 recipients originally reached work. After switching, just 12 of their arrival slots are that early. No reassignment of the same slots can leave fewer than 29 late. The twelve-recipient case has zero later arrivals even in its worst reassignment.
+
+For each recipient, treat the original arrival as a deadline. A person previously timed out has no finite deadline. For each deadline, count how many people were due by then and subtract the number of available arrival slots through that second. The largest positive deficit is a lower bound on lateness. Sorting both lists and assigning each earliest slot to the earliest deadline it can meet attains that bound. An earlier slot can always replace a later one without harming the earlier deadline. For the opposite extreme, pair each slot with the earliest remaining deadline it strictly misses if there is one. [Independent tests](../lab/advice.test.cjs) check both extrema against maximum bipartite matching for 500 generated cases and all 122 policies.
+
+This is a relaxation. It permits trading complete arrival times, even between people who would have made different connections. It keeps the same slots, including every recipient finishing the advised trip. It cannot establish a guaranteed policy under variable walks, missed connections or partial participation.

@@ -20,9 +20,13 @@ with sync_playwright() as pw:
         page.tap('#most')
         assert page.input_value('#recipients')=='41'
         assert '41 of 41' in page.inner_text('#recipientsCost')
+        assert '29 and 41' in page.inner_text('#bounds')
+        assert '12:52:00' in page.inner_text('#deadline')
+        assert page.locator('#proof b').all_inner_texts()==['41','12']
         assert '1,060.5' in page.inner_text('#total')
         page.locator('#safe').press('Enter')
         assert page.input_value('#recipients')=='12'
+        assert 'No delays' in page.inner_text('#bounds')
         assert '0 later' in page.inner_text('#split')
         page.locator('#recipients').fill('29')
         assert page.inner_text('#arrival')=='12:45:30'

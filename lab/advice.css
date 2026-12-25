@@ -63,3 +63,7 @@ td,th{font-size:13px}
 #platform #you{background:var(--ink);transform:scale(1.5,1.55)}
 #platform span:nth-child(10n){margin-right:2px}
 @media(max-width:655px){#platform{gap:.7px}#platform span:nth-child(10n){margin-right:.7px}}
+#proof>div{display:grid;grid-template-columns:105px auto 32px;gap:10px;align-items:center;font-size:14px}
+#proof i{height:14px;border-radius:0;background:var(--ink)}
+#proof div:last-child i{background:#ca5625}
+#proof b{text-align:right}

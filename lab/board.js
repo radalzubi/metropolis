@@ -32,9 +32,28 @@ const places=Array.from({length:Advice.size},(_,i)=>{
  $('platform').append(span)
  return span
 })
+function tieProof({k,ties:{minimum,maximum,witness}}){
+ $('ties').hidden=!k
+ $('bounds').textContent=minimum===maximum?
+   (minimum?minimum+' later under every assignment':'No delays under any assignment'):
+   'Between '+minimum+' and '+maximum+' recipients arrive later'
+ $('proof').replaceChildren()
+ if(!witness){
+  $('deadline').textContent='Sort recipients by their old arrival times. The new slots can match every deadline.'
+  return
+ }
+ const {time,due,available}=witness
+ $('deadline').textContent='By '+fmt(time)+', '+due+' recipients had reached work without advice. Only '+available+' detour arrivals fit by then. Even the best reshuffle leaves '+minimum+' later.'
+ for(const [label,n] of [['Due by then',due],['Available',available]]){
+  const line=document.createElement('div')
+  line.innerHTML='<span>'+label+'</span><i style="width:'+100*n/k+'%"></i><b>'+n+'</b>'
+  $('proof').append(line)
+ }
+}
 function show(){
  const k=+slider.value
  const r=row(k)
+ tieProof(r)
  places.forEach((place,i)=>place.classList.toggle('told',i>=Advice.size-k))
  $('group').value=k+' of '+Advice.size
  $('arrival').textContent=fmt(r.pin)
