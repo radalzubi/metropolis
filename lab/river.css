@@ -30,3 +30,6 @@
 #riverFlow{width:100%;font-size:15px}
 .riverTools button,.riverTools select{font-size:12px;padding:5px}
 }
+[data-sky] [hidden]{display:none!important}
+#riverError{margin:1rem 3%}
+.riverScene .mast{letter-spacing:-.029em}
