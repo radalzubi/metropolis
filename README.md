@@ -1,5 +1,7 @@
 # Metropolis
 
+[Watch 18 seconds](https://radalzubi.github.io/radalzubi/previews/?project=metropolis) · [Compare the rides](https://radalzubi.github.io/radalzubi/metropolis/trip.html) · [All projects](https://radalzubi.github.io/radalzubi/)
+
 [The queue at Bedford Avenue](https://radalzubi.github.io/radalzubi/metropolis/trip.html) follows rider 854 through a simulated L suspension. Four riders ahead time out between noon and 12:02:30. At departure 121 people compete for 14 places. Shortening the wait limit from 90 to 30 minutes gets this rider to work 29½ minutes earlier while 82 more trips end without arrival.
 
 [![The Bedford queue, showing rider 854’s position, available seats and boarding time](docs/bedford-departures.jpg)](https://radalzubi.github.io/radalzubi/metropolis/trip.html)
@@ -8,13 +10,35 @@
 
 [Queue logic](lab/corridor.js) · [Departure ledger](lab/ledger.js) · [Independent boarding and timeout checks](lab/ledger.test.cjs) · [Assumptions](public/CORRIDOR.md)
 
+## Who gains from a shorter wait limit?
+
+I paired all 1,141 simulated riders by ID and departure from home. With 14 spare places per L train, changing the limit from 90 to 30 minutes gives this breakdown.
+
+| Outcome | Riders |
+| --- | ---: |
+| Arrive earlier, including rider 854 | 151 |
+| Arrive at the same time | 438 |
+| Time out only under the shorter limit | 82 |
+| Time out under both limits | 470 |
+
+Nobody arrives later or newly reaches work in this run. The shorter queue comes at a cost to the riders who stop waiting.
+
+Run the [comparison](bedford.cjs) from a checkout with Node 20 or newer. The first command prints the queue, arrival times and totals as JSON. The second gives one row per rider.
+
+```sh
+node bedford.cjs
+node bedford.cjs --from 90 --to 30 --seats 14 --csv > riders.csv
+```
+
+Try `--to 15` and rider 854 times out. Arrival time and seconds saved stay blank in the CSV whenever the corresponding trip or comparison is missing. [Tests](bedford.test.cjs) reconcile the paired outcomes with the simulation totals across five wait limits and both capacity bounds.
+
 ## Separate citywide model
 
 [Close the bridge at 8 am](https://radalzubi.github.io/radalzubi/metropolis/index.html#scenario=Close+the+Brooklyn+Bridge+at+8am+for+six+hours&hour=8&plan=1&district=302) and select **Also suspend the L**. With the L running, the lane costs riders 1,166 passenger hours. Without the L, it saves 13,030. More riders use the extra transit capacity, while trucks have less road space.
 
 These are three-day simulations at 100% demand compared with the same closures without a new lane. [How the hours are counted](lab/model.js) · [Check both results](lab/decision.test.cjs) · [Change the scenario](https://radalzubi.github.io/radalzubi/metropolis/index.html)
 
-[Follow one commuter at noon](https://radalzubi.github.io/radalzubi/metropolis/trip.html). At noon the rider is 104th and at departure 100th. [Try the shortcut](https://radalzubi.github.io/radalzubi/metropolis/trip.html#decision=noon&via=M), then tell the crowd and see who misses the train. [Timetable assumptions](public/CORRIDOR.md) · [All projects](https://radalzubi.github.io/radalzubi/)
+[Follow one commuter at noon](https://radalzubi.github.io/radalzubi/metropolis/trip.html). At noon the rider is 104th and at departure 100th. [Try the shortcut](https://radalzubi.github.io/radalzubi/metropolis/trip.html#decision=noon&via=M), then tell the crowd and see who misses the train. [Timetable assumptions](public/CORRIDOR.md)
 
 [![Verify](https://github.com/radalzubi/metropolis/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/radalzubi/metropolis/actions/workflows/check.yml)
 

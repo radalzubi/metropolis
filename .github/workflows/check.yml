@@ -21,6 +21,8 @@ jobs:
         run: node lab/decision.test.cjs
       - name: Check scheduled trips against a one-second reference
         run: node lab/corridor.test.cjs
+      - name: Reconcile paired rider results and the CSV export
+        run: node --test bedford.test.cjs
       - name: Verify interval exits and pinned ranks
         run: node lab/ledger.test.cjs
       - name: Check all bulletin policies by independent seat assignment
