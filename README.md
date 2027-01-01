@@ -2,6 +2,10 @@
 
 [The queue at Bedford Avenue](https://radalzubi.github.io/radalzubi/metropolis/trip.html) follows rider 854 through a simulated L suspension. Four riders ahead time out between noon and 12:02:30. At departure 121 people compete for 14 places. Shortening the wait limit from 90 to 30 minutes gets this rider to work 29½ minutes earlier while 82 more trips end without arrival.
 
+[![The Bedford queue, showing rider 854’s position, available seats and boarding time](docs/bedford-departures.jpg)](https://radalzubi.github.io/radalzubi/metropolis/trip.html)
+
+*Simulated departures with a 90-minute wait limit. Select the image to compare the same rider under a shorter limit.*
+
 [Queue logic](lab/corridor.js) · [Departure ledger](lab/ledger.js) · [Independent boarding and timeout checks](lab/ledger.test.cjs) · [Assumptions](public/CORRIDOR.md)
 
 ## Separate citywide model
