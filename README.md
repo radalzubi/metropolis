@@ -1,6 +1,6 @@
 # Metropolis
 
-[Watch 18 seconds](https://radalzubi.github.io/radalzubi/previews/?project=metropolis) · [Compare the rides](https://radalzubi.github.io/radalzubi/metropolis/trip.html) · [All projects](https://radalzubi.github.io/radalzubi/)
+[Watch the transit simulation · 0:42](https://radalzubi.github.io/radalzubi/previews/?project=metropolis) · [Compare the rides](https://radalzubi.github.io/radalzubi/metropolis/trip.html) · [All projects](https://radalzubi.github.io/radalzubi/)
 
 [The queue at Bedford Avenue](https://radalzubi.github.io/radalzubi/metropolis/trip.html) follows rider 854 through a simulated L suspension. Four riders ahead time out between noon and 12:02:30. At departure 121 people compete for 14 places. Shortening the wait limit from 90 to 30 minutes gets this rider to work 29½ minutes earlier while 82 more trips end without arrival.
 
